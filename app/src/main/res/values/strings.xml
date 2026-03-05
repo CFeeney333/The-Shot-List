@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">The Shot List</string>
+    <string name="title_activity_shot_list">ShotListActivity</string>
+    <string name="shot_list_activity_placeholder">Shot List Activity!</string>
 </resources>
