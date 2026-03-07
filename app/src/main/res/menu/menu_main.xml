@@ -7,4 +7,9 @@
         android:icon="@android:drawable/ic_menu_add"
         android:title="@string/menu_addShot"
         app:showAsAction="always" />
+
+    <item
+        android:id="@+id/item_deleteAll"
+        android:title="@string/menu_deleteAll"
+        app:showAsAction="never" />
 </menu>
