@@ -2,4 +2,12 @@
     <string name="app_name">The Shot List</string>
     <string name="title_activity_shot_list">ShotListActivity</string>
     <string name="shot_list_activity_placeholder">Shot List Activity!</string>
+    <string name="button_addShot">Create Shot</string>
+    <string name="button_updateShot">Update Shot</string>
+    <string name="hint_shotName">Shot Name</string>
+    <string name="hint_shotDescription">Shot Description</string>
+    <string name="hint_shotSize">Shot Size</string>
+    <string name="hint_shotMovement">Shot Movement</string>
+    <string name="menu_cancelShot">Cancel</string>
+    <string name="menu_addShot">Add Shot</string>
 </resources>
