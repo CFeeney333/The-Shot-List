@@ -2,10 +2,12 @@ package ie.setu.theshotlist.helpers
 
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
+import androidx.core.net.toUri
 import com.google.gson.*
+import ie.setu.theshotlist.R
 import java.io.*
 import java.lang.reflect.Type
-import androidx.core.net.toUri
 
 fun write(context: Context, fileName: String, data: String) {
     try {
@@ -13,7 +15,7 @@ fun write(context: Context, fileName: String, data: String) {
         outputStreamWriter.write(data)
         outputStreamWriter.close()
     } catch (e: Exception) {
-        // Log error
+        Toast.makeText(context, R.string.error_file_write, Toast.LENGTH_SHORT).show()
     }
 }
 
@@ -35,7 +37,7 @@ fun read(context: Context, fileName: String): String {
             str = partialStr.toString()
         }
     } catch (e: Exception) {
-        // Log error
+        Toast.makeText(context, R.string.error_file_read, Toast.LENGTH_SHORT).show()
     }
     return str
 }
