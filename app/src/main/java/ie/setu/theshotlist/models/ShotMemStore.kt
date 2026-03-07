@@ -15,6 +15,7 @@ class ShotMemStore : ShotStore {
     }
 
     override fun create(shot: ShotModel) {
+        shot.id = getId()
         shots.add(shot)
     }
 
@@ -26,5 +27,9 @@ class ShotMemStore : ShotStore {
             foundShot.size = shot.size
             foundShot.movement = shot.movement
         }
+    }
+
+    override fun delete(shot: ShotModel) {
+        shots.remove(shot)
     }
 }
