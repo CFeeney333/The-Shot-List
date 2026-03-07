@@ -13,6 +13,7 @@ class MainApp : Application() {
         super.onCreate()
         shots = ShotJSONStore(applicationContext)
 
+        // TODO: remove these dummy shots
         if (shots.findAll().isEmpty()) {
             shots.create(ShotModel(name = "Opening Scene", description = "Establishing shot of the city", size = "Extreme Wide", movement = "Static"))
             shots.create(ShotModel(name = "Dialogue A", description = "Close up of the main character", size = "Close Up", movement = "Pan"))
