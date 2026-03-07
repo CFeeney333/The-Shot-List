@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Semantic Theme Colors (Will switch to Dark based on qualifier) -->
+    <color name="bg_primary">@color/gh_dark_bg</color>
+    <color name="text_primary">@color/gh_dark_text_primary</color>
+    <color name="text_secondary">@color/gh_dark_text_secondary</color>
+    <color name="border_primary">@color/gh_dark_border</color>
+    <color name="btn_bg">@color/gh_dark_btn_bg</color>
+    <color name="btn_text">@color/gh_dark_btn_text</color>
+    <color name="accent_primary">@color/gh_dark_accent</color>
+
+    <!-- Legacy / Fallback Colors -->
+    <color name="colorPrimary">@color/gh_dark_bg</color>
+    <color name="colorPrimaryDark">#010409</color>
+    <color name="colorAccent">@color/gh_dark_accent</color>
+
+    <!-- Filter Bar for Dark Mode -->
+</resources>
