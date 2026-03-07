@@ -18,6 +18,7 @@ import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
+import androidx.core.view.isGone
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
@@ -132,7 +133,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun toggleFilters() {
-        if (binding.filterLayout.visibility == View.GONE) {
+        if (binding.filterLayout.isGone) {
             binding.filterLayout.visibility = View.VISIBLE
         } else {
             binding.filterLayout.visibility = View.GONE
