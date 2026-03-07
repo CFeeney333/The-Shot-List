@@ -15,5 +15,4 @@
     <color name="colorAccent">@color/gh_dark_accent</color>
 
     <!-- Filter Bar for Dark Mode -->
-    <color name="colorFilterBackground">@color/gh_dark_bg</color>
 </resources>

@@ -35,8 +35,8 @@
             android:contentDescription="@string/content_description_delete"
             android:minHeight="48dp"
             android:minWidth="48dp"
-            android:tint="@color/text_secondary"
-            android:src="@android:drawable/ic_menu_delete" />
+            android:src="@android:drawable/ic_menu_delete"
+            app:tint="@color/text_secondary" />
 
         <TextView
             android:id="@+id/shotDescription"
