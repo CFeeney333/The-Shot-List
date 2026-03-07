@@ -80,7 +80,8 @@
                     android:maxLines="3"
                     android:padding="8dp"
                     android:textColor="@color/colorPrimaryDark"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    tools:ignore="TextFields" />
 
                 <EditText
                     android:id="@+id/shotMovement"

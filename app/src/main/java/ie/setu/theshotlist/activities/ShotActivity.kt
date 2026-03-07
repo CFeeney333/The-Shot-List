@@ -26,7 +26,7 @@ class ShotActivity : AppCompatActivity() {
 
         app = application as MainApp
 
-        var update: Boolean = false
+        var update = false
         if (intent.hasExtra("shot_edit")) {
             update = true
             shot = intent.extras?.getParcelable("shot_edit")!!
