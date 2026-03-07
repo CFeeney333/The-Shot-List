@@ -4,9 +4,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import android.widget.AdapterView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.adapters.ShotAdapter
@@ -14,11 +17,13 @@ import ie.setu.theshotlist.adapters.ShotListener
 import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ShotModel
+import java.util.*
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
     lateinit var app: MainApp
     private lateinit var binding: ActivityShotListBinding
+    private var currentSearchText: String = ""
 
     override fun onShotClick(shot: ShotModel) {
         val launcherIntent = Intent(this, ShotActivity::class.java)
@@ -28,7 +33,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     override fun onDeleteClick(shot: ShotModel) {
         app.shots.delete(shot)
-        binding.recyclerView.adapter?.notifyDataSetChanged()
+        applyFilters()
     }
 
     private val getClickResult =
@@ -36,7 +41,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
-                (binding.recyclerView.adapter)?.notifyItemRangeChanged(0, app.shots.findAll().size)
+                applyFilters()
             }
         }
 
@@ -52,11 +57,62 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = ShotAdapter(app.shots.findAll(), this)
+
+        setupSpinners()
+    }
+
+    private fun setupSpinners() {
+        val filterListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                applyFilters()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        binding.spinnerSizeFilter.onItemSelectedListener = filterListener
+        binding.spinnerMovementFilter.onItemSelectedListener = filterListener
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)
+        val searchItem = menu.findItem(R.id.item_search)
+        val searchView = searchItem.actionView as SearchView
+
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                currentSearchText = newText ?: ""
+                applyFilters()
+                return true
+            }
+        })
+
         return super.onCreateOptionsMenu(menu)
+    }
+
+    private fun applyFilters() {
+        val selectedSize = binding.spinnerSizeFilter.selectedItem.toString()
+        val selectedMovement = binding.spinnerMovementFilter.selectedItem.toString()
+        
+        val allShots = app.shots.findAll()
+        val filteredList = ArrayList<ShotModel>()
+
+        for (shot in allShots) {
+            val matchesSearch = shot.name.lowercase(Locale.getDefault())
+                .contains(currentSearchText.lowercase(Locale.getDefault()))
+            
+            val matchesSize = selectedSize == "Not Specified" || shot.size == selectedSize
+            val matchesMovement = selectedMovement == "Not Specified" || shot.movement == selectedMovement
+
+            if (matchesSearch && matchesSize && matchesMovement) {
+                filteredList.add(shot)
+            }
+        }
+        
+        (binding.recyclerView.adapter as ShotAdapter).filterList(filteredList)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -65,11 +121,26 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 val launcherIntent = Intent(this, ShotActivity::class.java)
                 getResult.launch(launcherIntent)
             }
+            R.id.item_filter -> {
+                toggleFilters()
+            }
             R.id.item_deleteAll -> {
                 showDeleteAllConfirmationDialog()
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun toggleFilters() {
+        if (binding.filterLayout.visibility == View.GONE) {
+            binding.filterLayout.visibility = View.VISIBLE
+        } else {
+            binding.filterLayout.visibility = View.GONE
+            // Clear filters when hiding
+            binding.spinnerSizeFilter.setSelection(0)
+            binding.spinnerMovementFilter.setSelection(0)
+            applyFilters() // Force update list after clearing selections
+        }
     }
 
     private fun showDeleteAllConfirmationDialog() {
@@ -78,7 +149,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         builder.setMessage(R.string.dialog_message_delete_all)
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             app.shots.deleteAll()
-            binding.recyclerView.adapter?.notifyDataSetChanged()
+            applyFilters()
         }
         builder.setNegativeButton(R.string.dialog_negative_cancel, null)
         builder.show()
@@ -89,7 +160,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
-                (binding.recyclerView.adapter)?.notifyItemRangeChanged(0,app.shots.findAll().size)
+                applyFilters()
             }
         }
 }
