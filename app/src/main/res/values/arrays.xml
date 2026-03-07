@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="shot_sizes">
+        <item>Extreme Wide Shot (EWS)</item>
+        <item>Wide Shot (WS)</item>
+        <item>Full Shot (FS)</item>
+        <item>Medium Wide Shot (MWS)</item>
+        <item>Cowboy Shot (CS)</item>
+        <item>Medium Shot (MS)</item>
+        <item>Medium Close Up (MCU)</item>
+        <item>Close Up (CU)</item>
+        <item>Extreme Close Up (ECU)</item>
+    </string-array>
+
+    <string-array name="shot_movements">
+        <item>Static / Fixed</item>
+        <item>Pan (Horizontal)</item>
+        <item>Tilt (Vertical)</item>
+        <item>Dolly (Forward/Backward)</item>
+        <item>Truck (Left/Right)</item>
+        <item>Pedestal (Up/Down)</item>
+        <item>Crane / Jib</item>
+        <item>Handheld</item>
+        <item>Steadicam</item>
+        <item>Gimbal</item>
+        <item>Zoom (Lens only)</item>
+        <item>Dolly Zoom (Vertigo Effect)</item>
+        <item>Tracking Shot</item>
+        <item>Whip Pan</item>
+    </string-array>
+</resources>
