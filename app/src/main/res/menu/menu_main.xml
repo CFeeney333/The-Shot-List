@@ -9,6 +9,18 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/item_search"
+        android:icon="@android:drawable/ic_menu_search"
+        android:title="@string/menu_search"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always|collapseActionView" />
+
+    <item
+        android:id="@+id/item_filter"
+        android:title="Toggle Filters"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/item_deleteAll"
         android:title="@string/menu_deleteAll"
         app:showAsAction="never" />
