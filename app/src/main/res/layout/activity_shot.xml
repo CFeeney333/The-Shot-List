@@ -38,7 +38,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="8dp">
 
                 <EditText
                     android:id="@+id/shotName"
@@ -68,34 +69,37 @@
                     android:textColor="@color/colorPrimaryDark"
                     android:textSize="16sp" />
 
-                <EditText
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/hint_shotSize"
+                    android:textSize="12sp" />
+
+                <Spinner
                     android:id="@+id/shotSize"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_margin="8dp"
-                    android:autofillHints="hint"
-                    android:hint="@string/hint_shotSize"
-                    android:inputType="text"
-                    android:maxLength="100"
-                    android:maxLines="3"
-                    android:padding="8dp"
-                    android:textColor="@color/colorPrimaryDark"
-                    android:textSize="16sp"
-                    tools:ignore="TextFields" />
+                    android:entries="@array/shot_sizes"
+                    android:padding="8dp" />
 
-                <EditText
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/hint_shotMovement"
+                    android:textSize="12sp" />
+
+                <Spinner
                     android:id="@+id/shotMovement"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_margin="8dp"
-                    android:autofillHints="hint"
-                    android:hint="@string/hint_shotMovement"
-                    android:inputType="text"
-                    android:maxLength="100"
-                    android:maxLines="3"
-                    android:padding="8dp"
-                    android:textColor="@color/colorPrimaryDark"
-                    android:textSize="16sp" />
+                    android:entries="@array/shot_movements"
+                    android:padding="8dp" />
 
                 <Button
                     android:id="@+id/btnAdd"
