@@ -16,4 +16,6 @@
     <string name="dialog_message_delete_all">Are you sure you want to delete all shots? This action cannot be undone.</string>
     <string name="dialog_positive_delete">Delete</string>
     <string name="dialog_negative_cancel">Cancel</string>
+    <string name="error_file_read">Error reading from file</string>
+    <string name="error_file_write">Error writing to file</string>
 </resources>
