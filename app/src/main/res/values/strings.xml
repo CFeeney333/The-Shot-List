@@ -19,4 +19,5 @@
     <string name="error_file_read">Error reading from file</string>
     <string name="error_file_write">Error writing to file</string>
     <string name="menu_search">Search</string>
+    <string name="toggle_filters">Toggle Filters</string>
 </resources>
