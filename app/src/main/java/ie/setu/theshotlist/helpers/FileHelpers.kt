@@ -14,7 +14,7 @@ fun write(context: Context, fileName: String, data: String) {
         val outputStreamWriter = OutputStreamWriter(context.openFileOutput(fileName, Context.MODE_PRIVATE))
         outputStreamWriter.write(data)
         outputStreamWriter.close()
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         Toast.makeText(context, R.string.error_file_write, Toast.LENGTH_SHORT).show()
     }
 }
@@ -36,7 +36,7 @@ fun read(context: Context, fileName: String): String {
             inputStream.close()
             str = partialStr.toString()
         }
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         Toast.makeText(context, R.string.error_file_read, Toast.LENGTH_SHORT).show()
     }
     return str
