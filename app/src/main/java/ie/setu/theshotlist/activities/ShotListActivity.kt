@@ -25,6 +25,11 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         getClickResult.launch(launcherIntent)
     }
 
+    override fun onDeleteClick(shot: ShotModel) {
+        app.shots.delete(shot)
+        binding.recyclerView.adapter?.notifyDataSetChanged()
+    }
+
     private val getClickResult =
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
