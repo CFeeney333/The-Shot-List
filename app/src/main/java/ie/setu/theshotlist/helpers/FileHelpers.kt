@@ -5,6 +5,7 @@ import android.net.Uri
 import com.google.gson.*
 import java.io.*
 import java.lang.reflect.Type
+import androidx.core.net.toUri
 
 fun write(context: Context, fileName: String, data: String) {
     try {
@@ -50,7 +51,7 @@ class UriParser : JsonDeserializer<Uri>, JsonSerializer<Uri> {
         typeOfT: Type,
         context: JsonDeserializationContext
     ): Uri {
-        return Uri.parse(json.asString)
+        return json.asString.toUri()
     }
 
     override fun serialize(
