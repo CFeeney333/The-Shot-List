@@ -32,4 +32,8 @@ class ShotMemStore : ShotStore {
     override fun delete(shot: ShotModel) {
         shots.remove(shot)
     }
+
+    override fun deleteAll() {
+        shots.clear()
+    }
 }
