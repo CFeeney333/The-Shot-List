@@ -8,6 +8,7 @@ import ie.setu.theshotlist.models.ShotModel
 
 interface ShotListener {
     fun onShotClick(shot: ShotModel)
+    fun onDeleteClick(shot: ShotModel)
 }
 
 class ShotAdapter(private var shots: List<ShotModel>, private val listener: ShotListener) :
@@ -33,6 +34,7 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
             binding.shotSize.text = shot.size
             binding.shotMovement.text = shot.movement
             binding.root.setOnClickListener { listener.onShotClick(shot) }
+            binding.btnDelete.setOnClickListener { listener.onDeleteClick(shot) }
         }
     }
 }
