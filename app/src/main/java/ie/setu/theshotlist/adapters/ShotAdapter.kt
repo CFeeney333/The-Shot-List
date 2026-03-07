@@ -26,6 +26,11 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
 
     override fun getItemCount(): Int = shots.size
 
+    fun filterList(filteredList: List<ShotModel>) {
+        shots = filteredList
+        notifyDataSetChanged()
+    }
+
     class MainHolder(private val binding: CardShotBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(shot: ShotModel, listener: ShotListener) {

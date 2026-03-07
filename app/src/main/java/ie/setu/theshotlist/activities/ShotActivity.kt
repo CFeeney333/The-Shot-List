@@ -32,16 +32,26 @@ class ShotActivity : AppCompatActivity() {
             shot = intent.extras?.getParcelable("shot_edit")!!
             binding.shotName.setText(shot.name)
             binding.shotDescription.setText(shot.description)
-            binding.shotSize.setText(shot.size)
-            binding.shotMovement.setText(shot.movement)
+            
+            val sizeIndex = resources.getStringArray(R.array.shot_sizes).indexOf(shot.size)
+            if (sizeIndex >= 0) {
+                binding.shotSize.setSelection(sizeIndex)
+            }
+            
+            val movementIndex = resources.getStringArray(R.array.shot_movements).indexOf(shot.movement)
+            if (movementIndex >= 0) {
+                binding.shotMovement.setSelection(movementIndex)
+            }
+            
             binding.btnAdd.setText(R.string.button_updateShot)
         }
 
         binding.btnAdd.setOnClickListener() {
             shot.name = binding.shotName.text.toString()
             shot.description = binding.shotDescription.text.toString()
-            shot.size = binding.shotSize.text.toString()
-            shot.movement = binding.shotMovement.text.toString()
+            shot.size = binding.shotSize.selectedItem.toString()
+            shot.movement = binding.shotMovement.selectedItem.toString()
+            
             if (shot.name.isNotEmpty()) {
                 if (update) {
                     app.shots.update(shot.copy())
