@@ -11,11 +11,12 @@ class MainApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        shots.create(ShotModel(1234L, "1A", "Establishing the world", "Extreme Wide", "Drone"))
-        shots.create(ShotModel(1245L, "1B", "Main character standing on edge of cliff", "Wide", "Drone"))
-    }
-}
         shots = ShotJSONStore(applicationContext)
 
+        if (shots.findAll().isEmpty()) {
+            shots.create(ShotModel(name = "Opening Scene", description = "Establishing shot of the city", size = "Extreme Wide", movement = "Static"))
+            shots.create(ShotModel(name = "Dialogue A", description = "Close up of the main character", size = "Close Up", movement = "Pan"))
+            shots.create(ShotModel(name = "Action Sequence", description = "Fast tracking shot of the car chase", size = "Medium", movement = "Tracking"))
+        }
     }
 }
