@@ -106,12 +106,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="16dp"
-                    android:background="@color/colorAccent"
                     android:padding="8dp"
                     android:stateListAnimator="@null"
                     android:text="@string/button_addShot"
-                    android:textColor="@color/colorPrimary"
-                    android:textSize="20sp" />
+                    android:textColor="@color/white"
+                    android:textSize="20sp"
+                    app:backgroundTint="@color/colorAccent" />
             </LinearLayout>
         </ScrollView>
 
