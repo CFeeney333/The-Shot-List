@@ -11,4 +11,9 @@
     <string name="menu_cancelShot">Cancel</string>
     <string name="menu_addShot">Add Shot</string>
     <string name="content_description_delete">Delete Shot</string>
+    <string name="menu_deleteAll">Delete All</string>
+    <string name="dialog_title_delete_all">Delete All Shots?</string>
+    <string name="dialog_message_delete_all">Are you sure you want to delete all shots? This action cannot be undone.</string>
+    <string name="dialog_positive_delete">Delete</string>
+    <string name="dialog_negative_cancel">Cancel</string>
 </resources>

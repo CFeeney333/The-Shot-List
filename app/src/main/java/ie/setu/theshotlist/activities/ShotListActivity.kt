@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import ie.setu.theshotlist.R
@@ -64,8 +65,23 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 val launcherIntent = Intent(this, ShotActivity::class.java)
                 getResult.launch(launcherIntent)
             }
+            R.id.item_deleteAll -> {
+                showDeleteAllConfirmationDialog()
+            }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun showDeleteAllConfirmationDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_all)
+        builder.setMessage(R.string.dialog_message_delete_all)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            app.shots.deleteAll()
+            binding.recyclerView.adapter?.notifyDataSetChanged()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getResult =

@@ -5,4 +5,5 @@ interface ShotStore {
     fun create(shot: ShotModel)
     fun update(shot: ShotModel)
     fun delete(shot: ShotModel)
+    fun deleteAll()
 }
