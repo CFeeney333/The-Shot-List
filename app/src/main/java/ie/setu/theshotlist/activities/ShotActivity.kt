@@ -3,6 +3,7 @@ package ie.setu.theshotlist.activities
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -26,31 +27,31 @@ class ShotActivity : AppCompatActivity() {
 
         app = application as MainApp
 
+        // Setup Dropdowns
+        val shotSizes = resources.getStringArray(R.array.shot_sizes)
+        val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
+        binding.shotSize.setAdapter(sizeAdapter)
+
+        val shotMovements = resources.getStringArray(R.array.shot_movements)
+        val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
+        binding.shotMovement.setAdapter(movementAdapter)
+
         var update = false
         if (intent.hasExtra("shot_edit")) {
             update = true
             shot = intent.extras?.getParcelable("shot_edit")!!
             binding.shotName.setText(shot.name)
             binding.shotDescription.setText(shot.description)
-            
-            val sizeIndex = resources.getStringArray(R.array.shot_sizes).indexOf(shot.size)
-            if (sizeIndex >= 0) {
-                binding.shotSize.setSelection(sizeIndex)
-            }
-            
-            val movementIndex = resources.getStringArray(R.array.shot_movements).indexOf(shot.movement)
-            if (movementIndex >= 0) {
-                binding.shotMovement.setSelection(movementIndex)
-            }
-            
+            binding.shotSize.setText(shot.size, false) // `false` prevents dropdown from showing on load
+            binding.shotMovement.setText(shot.movement, false)
             binding.btnAdd.setText(R.string.button_updateShot)
         }
 
         binding.btnAdd.setOnClickListener() {
             shot.name = binding.shotName.text.toString()
             shot.description = binding.shotDescription.text.toString()
-            shot.size = binding.shotSize.selectedItem.toString()
-            shot.movement = binding.shotMovement.selectedItem.toString()
+            shot.size = binding.shotSize.text.toString()
+            shot.movement = binding.shotMovement.text.toString()
             
             if (shot.name.isNotEmpty()) {
                 if (update) {

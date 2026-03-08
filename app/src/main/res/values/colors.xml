@@ -1,38 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- GitHub Light Theme Colors -->
-    <color name="gh_light_bg">#FFFFFF</color>
-    <color name="gh_light_text_primary">#1F2328</color>
-    <color name="gh_light_text_secondary">#656D76</color>
-    <color name="gh_light_border">#D0D7DE</color>
-    <color name="gh_light_btn_bg">#F6F8FA</color>
-    <color name="gh_light_btn_text">#24292F</color>
-    <color name="gh_light_accent">#0969DA</color>
-    <color name="gh_light_success">#1F883D</color>
+    <!-- Studio Slate - Base (Light) -->
+    <color name="studio_bg">#F5F5F5</color>
+    <color name="studio_surface">#FFFFFF</color>
+    <color name="studio_text_primary">#1A1A1A</color>
+    <color name="studio_text_secondary">#666666</color>
+    <color name="studio_accent">#CC8400</color> <!-- Technical Muted Amber -->
+    <color name="studio_border">#D1D1D1</color>
+    <color name="studio_error">#B00020</color>
 
-    <!-- GitHub Dark Theme Colors (Definitions for Light Mode Fallback) -->
-    <color name="gh_dark_bg">#0D1117</color>
-    <color name="gh_dark_text_primary">#E6EDF3</color>
-    <color name="gh_dark_text_secondary">#848D97</color>
-    <color name="gh_dark_border">#30363D</color>
-    <color name="gh_dark_btn_bg">#21262D</color>
-    <color name="gh_dark_btn_text">#C9D1D9</color>
-    <color name="gh_dark_accent">#2F81F7</color>
-    <color name="gh_dark_success">#238636</color>
+    <!-- Semantic Mappings -->
+    <color name="bg_primary">@color/studio_bg</color>
+    <color name="text_primary">@color/studio_text_primary</color>
+    <color name="text_secondary">@color/studio_text_secondary</color>
+    <color name="border_primary">@color/studio_border</color>
+    <color name="accent_primary">@color/studio_accent</color>
 
-    <!-- Semantic Theme Colors (Will switch based on Day/Night) -->
-    <color name="bg_primary">@color/gh_light_bg</color>
-    <color name="text_primary">@color/gh_light_text_primary</color>
-    <color name="text_secondary">@color/gh_light_text_secondary</color>
-    <color name="border_primary">@color/gh_light_border</color>
-    <color name="btn_bg">@color/gh_light_btn_bg</color>
-    <color name="btn_text">@color/gh_light_btn_text</color>
-    <color name="accent_primary">@color/gh_light_accent</color>
-
-    <!-- Legacy / Fallback Colors -->
+    <!-- Legacy / Fallback -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="colorPrimary">@color/gh_light_bg</color>
-    <color name="colorPrimaryDark">@color/gh_light_border</color>
-    <color name="colorAccent">@color/gh_light_accent</color>
+    <color name="colorPrimary">@color/bg_primary</color>
+    <color name="colorPrimaryDark">@color/border_primary</color>
+    <color name="colorAccent">@color/accent_primary</color>
+    <color name="colorFilterBackground">@color/bg_primary</color>
 </resources>
