@@ -66,11 +66,13 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val shotSizes = resources.getStringArray(R.array.shot_sizes)
         val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
         binding.spinnerSizeFilter.setAdapter(sizeAdapter)
+        binding.spinnerSizeFilter.setText("-", false)
         binding.spinnerSizeFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
 
         val shotMovements = resources.getStringArray(R.array.shot_movements)
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.spinnerMovementFilter.setAdapter(movementAdapter)
+        binding.spinnerMovementFilter.setText("-", false)
         binding.spinnerMovementFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
     }
 
@@ -105,8 +107,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val matchesSearch = shot.name.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize.isEmpty() || selectedSize == "-" || shot.size == selectedSize
-            val matchesMovement = selectedMovement.isEmpty() || selectedMovement == "-" || shot.movement == selectedMovement
+            val matchesSize = selectedSize == "-" || shot.size == selectedSize
+            val matchesMovement = selectedMovement == "-" || shot.movement == selectedMovement
 
             if (matchesSearch && matchesSize && matchesMovement) {
                 filteredList.add(shot)
@@ -138,8 +140,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         } else {
             binding.filterLayout.visibility = View.GONE
             // Clear filters when hiding
-            binding.spinnerSizeFilter.setText("", false)
-            binding.spinnerMovementFilter.setText("", false)
+            binding.spinnerSizeFilter.setText("-", false)
+            binding.spinnerMovementFilter.setText("-", false)
             applyFilters()
         }
     }

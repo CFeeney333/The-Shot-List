@@ -36,6 +36,10 @@ class ShotActivity : AppCompatActivity() {
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.shotMovement.setAdapter(movementAdapter)
 
+        // Set Defaults for new shot
+        binding.shotSize.setText("-", false)
+        binding.shotMovement.setText("-", false)
+
         var update = false
         if (intent.hasExtra("shot_edit")) {
             update = true
