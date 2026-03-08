@@ -1,8 +1,10 @@
 package ie.setu.theshotlist.adapters
 
+import android.text.Html
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardShotBinding
 import ie.setu.theshotlist.models.ShotModel
 
@@ -36,8 +38,11 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
         fun bind(shot: ShotModel, listener: ShotListener) {
             binding.shotName.text = shot.name
             binding.shotDescription.text = shot.description
-            binding.shotSize.text = shot.size
-            binding.shotMovement.text = shot.movement
+            
+            val context = binding.root.context
+            binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
+            binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
+
             binding.root.setOnClickListener { listener.onShotClick(shot) }
             binding.btnDelete.setOnClickListener { listener.onDeleteClick(shot) }
         }
