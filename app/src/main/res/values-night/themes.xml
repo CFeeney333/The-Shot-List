@@ -1,10 +1,25 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme for Dark Mode. -->
+    <!-- We inherit from the main Base theme to ensure monospace and technical styling are preserved -->
     <style name="Base.Theme.TheShotList" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <item name="colorPrimary">@color/colorAccent</item>
-        <item name="colorSecondary">@color/colorAccent</item>
-    </style>
+        <item name="colorPrimary">@color/accent_primary</item>
+        <item name="android:windowBackground">@color/bg_primary</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorSecondary">@color/accent_primary</item>
+        <item name="colorAccent">@color/accent_primary</item>
 
-    <style name="Theme.TheShotList" parent="Base.Theme.TheShotList" />
+        <!-- Standard Material 3 tokens -->
+        <item name="colorSurface">@color/studio_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOutline">@color/border_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+
+        <!-- Monospace font configuration -->
+        <item name="android:fontFamily">monospace</item>
+
+        <!-- ToolBar and Popup Menu styling -->
+        <item name="actionBarTheme">@style/ThemeOverlay.TheShotList.Toolbar</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.TheShotList.Popup</item>
+    </style>
 </resources>

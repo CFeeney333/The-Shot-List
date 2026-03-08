@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.TheShotList" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
         <item name="colorPrimary">@color/accent_primary</item>
         <item name="android:windowBackground">@color/bg_primary</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
@@ -11,42 +10,62 @@
         <item name="colorAccent">@color/accent_primary</item>
 
         <!-- Standard Material 3 tokens -->
-        <item name="colorSurface">@color/bg_primary</item>
+        <item name="colorSurface">@color/studio_surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorOutline">@color/border_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+
+        <!-- Monospace font configuration -->
+        <item name="android:fontFamily">monospace</item>
 
         <!-- ToolBar and Popup Menu styling -->
         <item name="actionBarTheme">@style/ThemeOverlay.TheShotList.Toolbar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.TheShotList.Popup</item>
+
+        <!-- Apply custom TextInputLayout style globally -->
+        <item name="textInputStyle">@style/Widget.TheShotList.TextInputLayout</item>
     </style>
 
     <style name="Theme.TheShotList" parent="Base.Theme.TheShotList" />
 
-    <!-- GitHub style Toolbar Overlay -->
+    <!-- Custom TextInputLayout Style -->
+    <style name="Widget.TheShotList.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/accent_primary</item>
+        <item name="hintTextColor">@color/accent_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="fontFamily">monospace</item>
+    </style>
+
+    <!-- Technical/Studio style Toolbar Overlay -->
     <style name="ThemeOverlay.TheShotList.Toolbar" parent="ThemeOverlay.Material3.ActionBar">
         <item name="colorControlNormal">@color/text_primary</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:fontFamily">monospace</item>
     </style>
 
-    <!-- GitHub style Popup Overlay -->
-    <style name="ThemeOverlay.TheShotList.Popup" parent="ThemeOverlay.Material3.Light">
+    <!-- Unified Popup Overlay (Day/Night Aware) -->
+    <style name="ThemeOverlay.TheShotList.Popup" parent="ThemeOverlay.Material3">
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:colorBackground">@color/bg_primary</item>
+        <item name="android:colorBackground">@color/studio_surface</item>
+        <item name="android:fontFamily">monospace</item>
     </style>
 
-    <!-- GitHub style Card -->
+    <!-- Professional Studio style Card -->
     <style name="Widget.TheShotList.Card" parent="Widget.Material3.CardView.Elevated">
-        <item name="cardBackgroundColor">@color/bg_primary</item>
-        <item name="cardCornerRadius">6dp</item>
+        <item name="cardBackgroundColor">@color/studio_surface</item>
+        <item name="cardCornerRadius">2dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">@color/border_primary</item>
         <item name="strokeWidth">1dp</item>
     </style>
 
-    <!-- Custom theme for the filter bar -->
     <style name="ThemeOverlay.ShotList.FilterBar" parent="">
         <item name="android:background">@color/bg_primary</item>
     </style>
 
-    <style name="ThemeOverlay.ShotList.Spinner" parent="ThemeOverlay.Material3.Dark">
+    <style name="ThemeOverlay.ShotList.Spinner" parent="ThemeOverlay.Material3">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">monospace</item>
     </style>
 </resources>
