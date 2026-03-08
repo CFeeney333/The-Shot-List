@@ -2,7 +2,6 @@ package ie.setu.theshotlist.main
 
 import android.app.Application
 import ie.setu.theshotlist.models.ShotJSONStore
-import ie.setu.theshotlist.models.ShotModel
 import ie.setu.theshotlist.models.ShotStore
 
 class MainApp : Application() {
