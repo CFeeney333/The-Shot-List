@@ -13,9 +13,9 @@ App for directors to track scenes and shots before, during, and after the filmin
 ### 1. View All Shots
 On launch, the app opens the **Shot List** screen, which displays all shots in a scrollable, card-based list. Each card shows:
 - **Shot Name** — short identifier (e.g., `1A`, `2B`)
-- **Shot Description** — a brief note about the shot content
-- **Shot Size** — the camera framing (e.g., `Wide Shot (WS)`, `Close Up (CU)`)
-- **Shot Movement** — the camera technique (e.g., `Pan (Horizontal)`, `Dolly (Forward/Backward)`)
+- **Shot Description** — a brief note about the shot content; shows *No description* in italics when none has been entered
+- **Size:** label + camera framing value (e.g., `Wide Shot`, `Close Up`)
+- **Movement:** label + camera technique value (e.g., `Pan`, `Dolly`)
 
 Three sample shots are created automatically the first time the app is run on a new device.
 
@@ -30,16 +30,16 @@ Fill in the following fields and tap **Create Shot** to save:
 |-------|------------|-------------|------------|
 | Shot Name | Text field | Short identifier for the shot (e.g., `1A`) | 25 characters |
 | Shot Description | Text field | Brief description of what happens in the shot | 100 characters |
-| Shot Size | Dropdown | Select a camera framing type from a predefined list | — |
-| Shot Movement | Dropdown | Select a camera motion technique from a predefined list | — |
+| Shot Size | Exposed dropdown | Select a camera framing type from a predefined list | — |
+| Shot Movement | Exposed dropdown | Select a camera motion technique from a predefined list | — |
 
 > **Note:** Shot Name is required. If left blank, a validation message — *"Please Enter a Shot Name"* — will appear.
 
 **Available Shot Sizes:**
-Not Specified, Extreme Wide Shot (EWS), Wide Shot (WS), Full Shot (FS), Medium Wide Shot (MWS), Cowboy Shot (CS), Medium Shot (MS), Medium Close Up (MCU), Close Up (CU), Extreme Close Up (ECU)
+`-`, Extreme Wide Shot, Wide Shot, Full Shot, Medium Wide Shot, Cowboy Shot, Medium Shot, Medium Close Up, Close Up, Extreme Close Up
 
 **Available Shot Movements:**
-Not Specified, Static / Fixed, Pan (Horizontal), Tilt (Vertical), Dolly (Forward/Backward), Truck (Left/Right), Pedestal (Up/Down), Crane / Jib, Handheld, Steadicam, Gimbal, Zoom (Lens only), Dolly Zoom (Vertigo Effect), Tracking Shot, Whip Pan
+`-`, Static, Pan, Tilt, Dolly, Truck, Pedestal, Crane, Handheld, Steadicam, Gimbal, Zoom, Dolly Zoom, Tracking, Whip Pan
 
 ---
 
@@ -64,11 +64,11 @@ Tap the **Search** (🔍) icon in the toolbar to expand the search bar. Type any
 ---
 
 ### 7. Filter Shots by Size and/or Movement
-Open the overflow menu (⋮) and tap **Toggle Filters** to reveal the filter panel below the toolbar. Two dropdown spinners appear:
-- **Shot Size filter** — select a size to show only shots with that camera framing
-- **Shot Movement filter** — select a movement to show only shots with that camera technique
+Open the overflow menu (⋮) and tap **Toggle Filters** to reveal the filter panel below the toolbar. Two labelled exposed dropdowns appear:
+- **Shot Size** dropdown — select a size to show only shots with that camera framing
+- **Shot Movement** dropdown — select a movement to show only shots with that camera technique
 
-Selecting **Not Specified** in either spinner disables that filter and shows shots of any value. Filters can be combined with each other and with the search bar. Tapping **Toggle Filters** again hides the panel and clears both filter selections.
+Selecting **-** in either dropdown disables that filter and shows shots of any value. Filters can be combined with each other and with the search bar. Tapping **Toggle Filters** again hides the panel and clears both filter selections.
 
 ---
 
@@ -97,8 +97,8 @@ App Launch
             ├─→ [Tap 🔍 Search icon]   → Type to filter list by shot name in real time
             │
             └─→ [Menu → Toggle Filters] → Filter panel shown/hidden
-                    ├─→ [Select Shot Size spinner]     → List filters by size
-                    └─→ [Select Shot Movement spinner] → List filters by movement
+                    ├─→ [Select Shot Size dropdown]     → List filters by size
+                    └─→ [Select Shot Movement dropdown] → List filters by movement
 ```
 
 ---
@@ -119,9 +119,47 @@ Each shot is stored with the following attributes:
 
 ---
 
+## Theme & Design
+
+The app uses a **Studio Slate** colour palette — a technical, storyboard-inspired aesthetic that directors and cinematographers will find familiar — layered on top of **Material Design 3 (Material You)**, with full support for both light and dark modes.
+
+### Light Mode
+| Role | Colour | Hex |
+|------|--------|-----|
+| Background | Light Slate | `#F5F5F5` |
+| Surface (cards) | White | `#FFFFFF` |
+| Primary Text | Near Black | `#1A1A1A` |
+| Secondary Text | Medium Grey | `#666666` |
+| Accent | Technical Muted Amber | `#CC8400` |
+| Border | Light Grey | `#D1D1D1` |
+
+### Dark Mode
+| Role | Colour | Hex |
+|------|--------|-----|
+| Background | Near Black | `#0F0F0F` |
+| Surface (cards) | Dark Grey | `#1A1A1A` |
+| Primary Text | Off-White | `#E0E0E0` |
+| Secondary Text | Mid Grey | `#AAAAAA` |
+| Accent | Technical Muted Amber | `#CC8400` |
+| Border | High-Visibility Grey | `#BDBDBD` |
+
+The amber accent is consistent across both modes, giving the UI a warm, technical feel reminiscent of a film slate or clapperboard annotation. The theme extends `Theme.Material3.DayNight.NoActionBar`, meaning the app **automatically switches between light and dark palettes** based on the device's system setting.
+
+**Typography:** All text uses a **monospace font**, reinforcing the technical/production-document aesthetic.
+
+**Cards:** Shot cards use a sharp 2 dp corner radius and 0 dp elevation (flat, border-only style) with a 1 dp outline border — clean and clipboard-like on set.
+
+---
+
 ## Tech Stack
 
-- **Language:** Kotlin
-- **UI:** AndroidX Views with ViewBinding, RecyclerView, CardView, Material Design
-- **Architecture:** Activity-based with a JSON file-backed data store (Gson)
-- **Min SDK:** 30 (Android 11)
+| Component | Details |
+|-----------|---------|
+| **Language** | Kotlin |
+| **UI** | AndroidX Views with ViewBinding, RecyclerView, CardView, Material Design 3 |
+| **Architecture** | Activity-based with a JSON file-backed data store (Gson) |
+| **Persistence** | Gson — shots serialised to `shots.json` on internal storage |
+| **Serialisation** | Kotlin `@Parcelize` (kotlin-parcelize plugin) |
+| **Dark Mode** | Full `DayNight` theme support — automatic light/dark switching |
+| **Min SDK** | 30 (Android 11) |
+| **Target SDK** | 36 (Android 15) |
