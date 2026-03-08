@@ -119,9 +119,42 @@ Each shot is stored with the following attributes:
 
 ---
 
+## Theme & Design
+
+The app uses a **GitHub-inspired colour palette** layered on top of **Material Design 3 (Material You)**, with full support for both light and dark modes.
+
+### Light Mode
+| Role | Colour | Hex |
+|------|--------|-----|
+| Background | White | `#FFFFFF` |
+| Primary Text | Dark Charcoal | `#1F2328` |
+| Secondary Text | Medium Grey | `#656D76` |
+| Accent / Links | GitHub Blue | `#0969DA` |
+| Card Border | Light Grey | `#D0D7DE` |
+| Success / Positive | GitHub Green | `#1F883D` |
+
+### Dark Mode
+| Role | Colour | Hex |
+|------|--------|-----|
+| Background | Almost Black | `#0D1117` |
+| Primary Text | Off-White | `#E6EDF3` |
+| Secondary Text | Mid Grey | `#848D97` |
+| Accent / Links | Lighter Blue | `#2F81F7` |
+| Card Border | Dark Grey | `#30363D` |
+
+The theme extends `Theme.Material3.DayNight.NoActionBar`, meaning the app **automatically switches between light and dark palettes** based on the device's system setting. Shot cards use a subtle 6 dp corner radius and a 1 dp outline border, keeping the UI clean and readable on set.
+
+---
+
 ## Tech Stack
 
-- **Language:** Kotlin
-- **UI:** AndroidX Views with ViewBinding, RecyclerView, CardView, Material Design
-- **Architecture:** Activity-based with a JSON file-backed data store (Gson)
-- **Min SDK:** 30 (Android 11)
+| Component | Details |
+|-----------|---------|
+| **Language** | Kotlin |
+| **UI** | AndroidX Views with ViewBinding, RecyclerView, CardView, Material Design 3 |
+| **Architecture** | Activity-based with a JSON file-backed data store (Gson) |
+| **Persistence** | Gson — shots serialised to `shots.json` on internal storage |
+| **Serialisation** | Kotlin `@Parcelize` (kotlin-parcelize plugin) |
+| **Dark Mode** | Full `DayNight` theme support — automatic light/dark switching |
+| **Min SDK** | 30 (Android 11) |
+| **Target SDK** | 36 (Android 15) |
