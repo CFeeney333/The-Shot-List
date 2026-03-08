@@ -14,8 +14,8 @@ App for directors to track scenes and shots before, during, and after the filmin
 On launch, the app opens the **Shot List** screen, which displays all shots in a scrollable, card-based list. Each card shows:
 - **Shot Name** — short identifier (e.g., `1A`, `2B`)
 - **Shot Description** — a brief note about the shot content
-- **Shot Size** — the camera framing (e.g., `Wide Shot (WS)`, `Close Up (CU)`)
-- **Shot Movement** — the camera technique (e.g., `Pan (Horizontal)`, `Dolly (Forward/Backward)`)
+- **Size:** label + camera framing value (e.g., `Wide Shot (WS)`, `Close Up (CU)`)
+- **Movement:** label + camera technique value (e.g., `Pan (Horizontal)`, `Dolly (Forward/Backward)`)
 
 Three sample shots are created automatically the first time the app is run on a new device.
 
@@ -30,8 +30,8 @@ Fill in the following fields and tap **Create Shot** to save:
 |-------|------------|-------------|------------|
 | Shot Name | Text field | Short identifier for the shot (e.g., `1A`) | 25 characters |
 | Shot Description | Text field | Brief description of what happens in the shot | 100 characters |
-| Shot Size | Dropdown | Select a camera framing type from a predefined list | — |
-| Shot Movement | Dropdown | Select a camera motion technique from a predefined list | — |
+| Shot Size | Exposed dropdown | Select a camera framing type from a predefined list | — |
+| Shot Movement | Exposed dropdown | Select a camera motion technique from a predefined list | — |
 
 > **Note:** Shot Name is required. If left blank, a validation message — *"Please Enter a Shot Name"* — will appear.
 
@@ -121,28 +121,33 @@ Each shot is stored with the following attributes:
 
 ## Theme & Design
 
-The app uses a **GitHub-inspired colour palette** layered on top of **Material Design 3 (Material You)**, with full support for both light and dark modes.
+The app uses a **Studio Slate** colour palette — a technical, storyboard-inspired aesthetic that directors and cinematographers will find familiar — layered on top of **Material Design 3 (Material You)**, with full support for both light and dark modes.
 
 ### Light Mode
 | Role | Colour | Hex |
 |------|--------|-----|
-| Background | White | `#FFFFFF` |
-| Primary Text | Dark Charcoal | `#1F2328` |
-| Secondary Text | Medium Grey | `#656D76` |
-| Accent / Links | GitHub Blue | `#0969DA` |
-| Card Border | Light Grey | `#D0D7DE` |
-| Success / Positive | GitHub Green | `#1F883D` |
+| Background | Light Slate | `#F5F5F5` |
+| Surface (cards) | White | `#FFFFFF` |
+| Primary Text | Near Black | `#1A1A1A` |
+| Secondary Text | Medium Grey | `#666666` |
+| Accent | Technical Muted Amber | `#CC8400` |
+| Border | Light Grey | `#D1D1D1` |
 
 ### Dark Mode
 | Role | Colour | Hex |
 |------|--------|-----|
-| Background | Almost Black | `#0D1117` |
-| Primary Text | Off-White | `#E6EDF3` |
-| Secondary Text | Mid Grey | `#848D97` |
-| Accent / Links | Lighter Blue | `#2F81F7` |
-| Card Border | Dark Grey | `#30363D` |
+| Background | Near Black | `#0F0F0F` |
+| Surface (cards) | Dark Grey | `#1A1A1A` |
+| Primary Text | Off-White | `#E0E0E0` |
+| Secondary Text | Mid Grey | `#AAAAAA` |
+| Accent | Technical Muted Amber | `#CC8400` |
+| Border | High-Visibility Grey | `#BDBDBD` |
 
-The theme extends `Theme.Material3.DayNight.NoActionBar`, meaning the app **automatically switches between light and dark palettes** based on the device's system setting. Shot cards use a subtle 6 dp corner radius and a 1 dp outline border, keeping the UI clean and readable on set.
+The amber accent is consistent across both modes, giving the UI a warm, technical feel reminiscent of a film slate or clapperboard annotation. The theme extends `Theme.Material3.DayNight.NoActionBar`, meaning the app **automatically switches between light and dark palettes** based on the device's system setting.
+
+**Typography:** All text uses a **monospace font**, reinforcing the technical/production-document aesthetic.
+
+**Cards:** Shot cards use a sharp 2 dp corner radius and 0 dp elevation (flat, border-only style) with a 1 dp outline border — clean and clipboard-like on set.
 
 ---
 
