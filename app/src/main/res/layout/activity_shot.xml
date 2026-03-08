@@ -17,16 +17,15 @@
             android:id="@+id/appBarLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/colorAccent"
+            android:background="@color/bg_primary"
             android:fitsSystemWindows="true"
-            app:elevation="0dip"
-            app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar">
+            app:elevation="0dip">
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbarAdd"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:titleTextColor="@color/colorPrimary" />
+                app:titleTextColor="@color/text_primary" />
         </com.google.android.material.appbar.AppBarLayout>
 
         <ScrollView
@@ -41,77 +40,92 @@
                 android:orientation="vertical"
                 android:padding="8dp">
 
-                <EditText
-                    android:id="@+id/shotName"
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_margin="8dp"
-                    android:autofillHints="hint"
                     android:hint="@string/hint_shotName"
-                    android:inputType="text"
-                    android:maxLength="25"
-                    android:maxLines="1"
-                    android:padding="8dp"
-                    android:textColor="@color/colorPrimaryDark"
-                    android:textSize="16sp" />
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
-                <EditText
-                    android:id="@+id/shotDescription"
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/shotName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:maxLength="25"
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_margin="8dp"
-                    android:autofillHints="hint"
                     android:hint="@string/hint_shotDescription"
-                    android:inputType="text"
-                    android:maxLength="100"
-                    android:maxLines="3"
-                    android:padding="8dp"
-                    android:textColor="@color/colorPrimaryDark"
-                    android:textSize="16sp" />
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
-                <TextView
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/shotDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:maxLength="100"
+                        android:maxLines="3"
+                        android:textColor="@color/text_primary"
+                        android:fontFamily="monospace" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutShotSize"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/hint_shotSize"
-                    android:textSize="12sp" />
-
-                <Spinner
-                    android:id="@+id/shotSize"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
                     android:layout_margin="8dp"
-                    android:entries="@array/shot_sizes"
-                    android:padding="8dp" />
+                    android:hint="@string/hint_shotSize">
 
-                <TextView
+                    <AutoCompleteTextView
+                        android:id="@+id/shotSize"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/text_primary"
+                        tools:ignore="LabelFor" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutShotMovement"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/hint_shotMovement"
-                    android:textSize="12sp" />
-
-                <Spinner
-                    android:id="@+id/shotMovement"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
                     android:layout_margin="8dp"
-                    android:entries="@array/shot_movements"
-                    android:padding="8dp" />
+                    android:hint="@string/hint_shotMovement">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/shotMovement"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/text_primary"
+                        tools:ignore="LabelFor" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <Button
                     android:id="@+id/btnAdd"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="16dp"
-                    android:padding="8dp"
+                    android:padding="12dp"
                     android:stateListAnimator="@null"
                     android:text="@string/button_addShot"
                     android:textColor="@color/white"
-                    android:textSize="20sp"
-                    app:backgroundTint="@color/colorAccent" />
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/accent_primary"
+                    app:cornerRadius="2dp"
+                    android:fontFamily="monospace" />
             </LinearLayout>
         </ScrollView>
 

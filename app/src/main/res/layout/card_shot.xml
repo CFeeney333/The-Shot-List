@@ -6,7 +6,8 @@
     style="@style/Widget.TheShotList.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp">
+    android:layout_marginBottom="8dp"
+    android:layout_marginHorizontal="8dp">
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -31,12 +32,13 @@
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
             android:layout_alignTop="@id/shotName"
+            android:layout_marginTop="-12dp"
             android:background="?android:attr/selectableItemBackground"
             android:contentDescription="@string/content_description_delete"
             android:minHeight="48dp"
             android:minWidth="48dp"
-            android:src="@android:drawable/ic_menu_delete"
-            app:tint="@color/text_secondary" />
+            android:src="@drawable/ic_delete"
+            app:tint="@color/text_primary" />
 
         <TextView
             android:id="@+id/shotDescription"
@@ -53,7 +55,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/shotDescription"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             tools:text="Size of the Shot" />
