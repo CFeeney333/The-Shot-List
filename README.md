@@ -13,9 +13,9 @@ App for directors to track scenes and shots before, during, and after the filmin
 ### 1. View All Shots
 On launch, the app opens the **Shot List** screen, which displays all shots in a scrollable, card-based list. Each card shows:
 - **Shot Name** — short identifier (e.g., `1A`, `2B`)
-- **Shot Description** — a brief note about the shot content
-- **Size:** label + camera framing value (e.g., `Wide Shot (WS)`, `Close Up (CU)`)
-- **Movement:** label + camera technique value (e.g., `Pan (Horizontal)`, `Dolly (Forward/Backward)`)
+- **Shot Description** — a brief note about the shot content; shows *No description* in italics when none has been entered
+- **Size:** label + camera framing value (e.g., `Wide Shot`, `Close Up`)
+- **Movement:** label + camera technique value (e.g., `Pan`, `Dolly`)
 
 Three sample shots are created automatically the first time the app is run on a new device.
 
@@ -36,10 +36,10 @@ Fill in the following fields and tap **Create Shot** to save:
 > **Note:** Shot Name is required. If left blank, a validation message — *"Please Enter a Shot Name"* — will appear.
 
 **Available Shot Sizes:**
-Not Specified, Extreme Wide Shot (EWS), Wide Shot (WS), Full Shot (FS), Medium Wide Shot (MWS), Cowboy Shot (CS), Medium Shot (MS), Medium Close Up (MCU), Close Up (CU), Extreme Close Up (ECU)
+`-`, Extreme Wide Shot, Wide Shot, Full Shot, Medium Wide Shot, Cowboy Shot, Medium Shot, Medium Close Up, Close Up, Extreme Close Up
 
 **Available Shot Movements:**
-Not Specified, Static / Fixed, Pan (Horizontal), Tilt (Vertical), Dolly (Forward/Backward), Truck (Left/Right), Pedestal (Up/Down), Crane / Jib, Handheld, Steadicam, Gimbal, Zoom (Lens only), Dolly Zoom (Vertigo Effect), Tracking Shot, Whip Pan
+`-`, Static, Pan, Tilt, Dolly, Truck, Pedestal, Crane, Handheld, Steadicam, Gimbal, Zoom, Dolly Zoom, Tracking, Whip Pan
 
 ---
 
@@ -64,11 +64,11 @@ Tap the **Search** (🔍) icon in the toolbar to expand the search bar. Type any
 ---
 
 ### 7. Filter Shots by Size and/or Movement
-Open the overflow menu (⋮) and tap **Toggle Filters** to reveal the filter panel below the toolbar. Two dropdown spinners appear:
-- **Shot Size filter** — select a size to show only shots with that camera framing
-- **Shot Movement filter** — select a movement to show only shots with that camera technique
+Open the overflow menu (⋮) and tap **Toggle Filters** to reveal the filter panel below the toolbar. Two labelled exposed dropdowns appear:
+- **Shot Size** dropdown — select a size to show only shots with that camera framing
+- **Shot Movement** dropdown — select a movement to show only shots with that camera technique
 
-Selecting **Not Specified** in either spinner disables that filter and shows shots of any value. Filters can be combined with each other and with the search bar. Tapping **Toggle Filters** again hides the panel and clears both filter selections.
+Selecting **-** in either dropdown disables that filter and shows shots of any value. Filters can be combined with each other and with the search bar. Tapping **Toggle Filters** again hides the panel and clears both filter selections.
 
 ---
 
@@ -97,8 +97,8 @@ App Launch
             ├─→ [Tap 🔍 Search icon]   → Type to filter list by shot name in real time
             │
             └─→ [Menu → Toggle Filters] → Filter panel shown/hidden
-                    ├─→ [Select Shot Size spinner]     → List filters by size
-                    └─→ [Select Shot Movement spinner] → List filters by movement
+                    ├─→ [Select Shot Size dropdown]     → List filters by size
+                    └─→ [Select Shot Movement dropdown] → List filters by movement
 ```
 
 ---
