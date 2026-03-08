@@ -36,10 +36,15 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
     class MainHolder(private val binding: CardShotBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(shot: ShotModel, listener: ShotListener) {
-            binding.shotName.text = shot.name
-            binding.shotDescription.text = shot.description
-            
             val context = binding.root.context
+            binding.shotName.text = shot.name
+            
+            if (shot.description.isEmpty()) {
+                binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)
+            } else {
+                binding.shotDescription.text = shot.description
+            }
+
             binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
             binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
 
