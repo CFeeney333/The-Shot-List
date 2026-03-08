@@ -105,8 +105,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val matchesSearch = shot.name.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize.isEmpty() || selectedSize == "Not Specified" || shot.size == selectedSize
-            val matchesMovement = selectedMovement.isEmpty() || selectedMovement == "Not Specified" || shot.movement == selectedMovement
+            val matchesSize = selectedSize.isEmpty() || selectedSize == "-" || shot.size == selectedSize
+            val matchesMovement = selectedMovement.isEmpty() || selectedMovement == "-" || shot.movement == selectedMovement
 
             if (matchesSearch && matchesSize && matchesMovement) {
                 filteredList.add(shot)
