@@ -27,24 +27,47 @@
             android:orientation="horizontal"
             android:padding="8dp"
             android:background="@color/bg_primary"
-            android:visibility="gone"
-            android:theme="@style/ThemeOverlay.TheShotList.Popup">
+            android:visibility="gone">
 
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/spinnerSizeFilter"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:backgroundTint="@color/accent_primary"
-                android:entries="@array/shot_sizes" />
+                android:layout_margin="4dp"
+                android:hint="@string/hint_shotSize"
+                app:hintTextColor="@color/accent_primary"
+                app:boxStrokeColor="@color/accent_primary">
 
-            <androidx.appcompat.widget.AppCompatSpinner
-                android:id="@+id/spinnerMovementFilter"
+                <AutoCompleteTextView
+                    android:id="@+id/spinnerSizeFilter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/text_primary"
+                    android:padding="12dp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:backgroundTint="@color/accent_primary"
-                android:entries="@array/shot_movements" />
+                android:layout_margin="4dp"
+                android:hint="@string/hint_shotMovement"
+                app:hintTextColor="@color/accent_primary"
+                app:boxStrokeColor="@color/accent_primary">
+
+                <AutoCompleteTextView
+                    android:id="@+id/spinnerMovementFilter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/text_primary"
+                    android:padding="12dp" />
+            </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 

@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -59,19 +59,19 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = ShotAdapter(app.shots.findAll(), this)
 
-        setupSpinners()
+        setupFilters()
     }
 
-    private fun setupSpinners() {
-        val filterListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                applyFilters()
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
+    private fun setupFilters() {
+        val shotSizes = resources.getStringArray(R.array.shot_sizes)
+        val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
+        binding.spinnerSizeFilter.setAdapter(sizeAdapter)
+        binding.spinnerSizeFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
 
-        binding.spinnerSizeFilter.onItemSelectedListener = filterListener
-        binding.spinnerMovementFilter.onItemSelectedListener = filterListener
+        val shotMovements = resources.getStringArray(R.array.shot_movements)
+        val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
+        binding.spinnerMovementFilter.setAdapter(movementAdapter)
+        binding.spinnerMovementFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -95,8 +95,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun applyFilters() {
-        val selectedSize = binding.spinnerSizeFilter.selectedItem.toString()
-        val selectedMovement = binding.spinnerMovementFilter.selectedItem.toString()
+        val selectedSize = binding.spinnerSizeFilter.text.toString()
+        val selectedMovement = binding.spinnerMovementFilter.text.toString()
         
         val allShots = app.shots.findAll()
         val filteredList = ArrayList<ShotModel>()
@@ -105,8 +105,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val matchesSearch = shot.name.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize == "Not Specified" || shot.size == selectedSize
-            val matchesMovement = selectedMovement == "Not Specified" || shot.movement == selectedMovement
+            val matchesSize = selectedSize.isEmpty() || selectedSize == "Not Specified" || shot.size == selectedSize
+            val matchesMovement = selectedMovement.isEmpty() || selectedMovement == "Not Specified" || shot.movement == selectedMovement
 
             if (matchesSearch && matchesSize && matchesMovement) {
                 filteredList.add(shot)
@@ -138,9 +138,9 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         } else {
             binding.filterLayout.visibility = View.GONE
             // Clear filters when hiding
-            binding.spinnerSizeFilter.setSelection(0)
-            binding.spinnerMovementFilter.setSelection(0)
-            applyFilters() // Force update list after clearing selections
+            binding.spinnerSizeFilter.setText("", false)
+            binding.spinnerMovementFilter.setText("", false)
+            applyFilters()
         }
     }
 
