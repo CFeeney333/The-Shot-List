@@ -19,6 +19,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
 import androidx.core.view.isGone
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
@@ -58,21 +59,31 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = ShotAdapter(app.shots.findAll(), this)
+    }
 
+    override fun onResume() {
+        super.onResume()
         setupFilters()
+        applyFilters()
     }
 
     private fun setupFilters() {
         val shotSizes = resources.getStringArray(R.array.shot_sizes)
         val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
         binding.spinnerSizeFilter.setAdapter(sizeAdapter)
-        binding.spinnerSizeFilter.setText("-", false)
+        // Ensure the text is set without filtering the adapter list
+        if (binding.spinnerSizeFilter.text.isEmpty()) {
+            binding.spinnerSizeFilter.setText("-", false)
+        }
         binding.spinnerSizeFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
 
         val shotMovements = resources.getStringArray(R.array.shot_movements)
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.spinnerMovementFilter.setAdapter(movementAdapter)
-        binding.spinnerMovementFilter.setText("-", false)
+        // Ensure the text is set without filtering the adapter list
+        if (binding.spinnerMovementFilter.text.isEmpty()) {
+            binding.spinnerMovementFilter.setText("-", false)
+        }
         binding.spinnerMovementFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
     }
 
@@ -107,8 +118,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val matchesSearch = shot.name.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize == "-" || shot.size == selectedSize
-            val matchesMovement = selectedMovement == "-" || shot.movement == selectedMovement
+            val matchesSize = selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
+            val matchesMovement = selectedMovement == "-" || selectedMovement.isEmpty() || shot.movement == selectedMovement
 
             if (matchesSearch && matchesSize && matchesMovement) {
                 filteredList.add(shot)
@@ -139,7 +150,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             binding.filterLayout.visibility = View.VISIBLE
         } else {
             binding.filterLayout.visibility = View.GONE
-            // Clear filters when hiding
             binding.spinnerSizeFilter.setText("-", false)
             binding.spinnerMovementFilter.setText("-", false)
             applyFilters()

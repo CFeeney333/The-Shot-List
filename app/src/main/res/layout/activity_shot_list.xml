@@ -35,18 +35,15 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/hint_shotSize"
-                app:hintTextColor="@color/accent_primary"
-                app:boxStrokeColor="@color/accent_primary">
+                android:hint="@string/hint_shotSize">
 
-                <AutoCompleteTextView
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/spinnerSizeFilter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none"
                     android:fontFamily="monospace"
-                    android:textColor="@color/text_primary"
-                    android:padding="12dp" />
+                    android:textColor="@color/text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -55,18 +52,15 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_margin="4dp"
-                android:hint="@string/hint_shotMovement"
-                app:hintTextColor="@color/accent_primary"
-                app:boxStrokeColor="@color/accent_primary">
+                android:hint="@string/hint_shotMovement">
 
-                <AutoCompleteTextView
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/spinnerMovementFilter"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none"
                     android:fontFamily="monospace"
-                    android:textColor="@color/text_primary"
-                    android:padding="12dp" />
+                    android:textColor="@color/text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
