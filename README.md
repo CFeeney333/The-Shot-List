@@ -17,7 +17,7 @@ On launch, the app opens the **Shot List** screen, which displays all shots in a
 - **Size:** label + camera framing value (e.g., `Wide Shot`, `Close Up`)
 - **Movement:** label + camera technique value (e.g., `Pan`, `Dolly`)
 
-Three sample shots are created automatically the first time the app is run on a new device.
+The shot list starts empty on a new device. Shots are created by tapping the **"+"** button in the toolbar.
 
 ---
 
