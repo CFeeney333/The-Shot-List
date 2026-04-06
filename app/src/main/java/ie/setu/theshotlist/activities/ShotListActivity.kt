@@ -16,25 +16,28 @@ import ie.setu.theshotlist.adapters.ShotAdapter
 import ie.setu.theshotlist.adapters.ShotListener
 import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
 import androidx.core.view.isGone
-import com.google.android.material.textfield.MaterialAutoCompleteTextView
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
     lateinit var app: MainApp
     private lateinit var binding: ActivityShotListBinding
     private var currentSearchText: String = ""
+    private var scene = SceneModel()
 
     override fun onShotClick(shot: ShotModel) {
         val launcherIntent = Intent(this, ShotActivity::class.java)
         launcherIntent.putExtra("shot_edit", shot)
+        launcherIntent.putExtra("scene", scene)
         getClickResult.launch(launcherIntent)
     }
 
     override fun onDeleteClick(shot: ShotModel) {
-        app.shots.delete(shot)
+        scene.shots.remove(shot)
+        app.scenes.update(scene)
         applyFilters()
     }
 
@@ -51,14 +54,21 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         super.onCreate(savedInstanceState)
         binding = ActivityShotListBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.toolbar.title = title
-        setSupportActionBar(binding.toolbar)
-
+        
         app = application as MainApp
+
+        if (intent.hasExtra("scene_id")) {
+            val sceneId = intent.getLongExtra("scene_id", 0L)
+            scene = app.scenes.findById(sceneId)!!
+        }
+
+        binding.toolbar.title = getString(R.string.title_shots_for, scene.name)
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
-        binding.recyclerView.adapter = ShotAdapter(app.shots.findAll(), this)
+        binding.recyclerView.adapter = ShotAdapter(scene.shots, this)
     }
 
     override fun onResume() {
@@ -111,7 +121,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val selectedSize = binding.spinnerSizeFilter.text.toString()
         val selectedMovement = binding.spinnerMovementFilter.text.toString()
         
-        val allShots = app.shots.findAll()
+        val allShots = scene.shots
         val filteredList = ArrayList<ShotModel>()
 
         for (shot in allShots) {
@@ -133,6 +143,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         when (item.itemId) {
             R.id.item_add -> {
                 val launcherIntent = Intent(this, ShotActivity::class.java)
+                launcherIntent.putExtra("scene", scene)
                 getResult.launch(launcherIntent)
             }
             R.id.item_filter -> {
@@ -140,6 +151,10 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
             R.id.item_deleteAll -> {
                 showDeleteAllConfirmationDialog()
+            }
+            android.R.id.home -> {
+                setResult(RESULT_OK)
+                finish()
             }
         }
         return super.onOptionsItemSelected(item)
@@ -161,7 +176,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         builder.setTitle(R.string.dialog_title_delete_all)
         builder.setMessage(R.string.dialog_message_delete_all)
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            app.shots.deleteAll()
+            scene.shots.clear()
+            app.scenes.update(scene)
             applyFilters()
         }
         builder.setNegativeButton(R.string.dialog_negative_cancel, null)
