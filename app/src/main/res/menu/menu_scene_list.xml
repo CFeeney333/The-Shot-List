@@ -4,13 +4,13 @@
 
     <item
         android:id="@+id/item_add_scene"
-        android:icon="@android:drawable/ic_menu_add"
+        android:icon="@drawable/ic_add"
         android:title="@string/menu_addScene"
         app:showAsAction="ifRoom" />
 
     <item
         android:id="@+id/item_search_scenes"
-        android:icon="@android:drawable/ic_menu_search"
+        android:icon="@drawable/ic_search"
         android:title="@string/menu_search_scenes"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="always|collapseActionView" />
