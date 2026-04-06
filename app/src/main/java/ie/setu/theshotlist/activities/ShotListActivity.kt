@@ -62,7 +62,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             scene = app.scenes.findById(sceneId)!!
         }
 
-        binding.toolbar.title = getString(R.string.title_shots_for, scene.name)
+        binding.toolbar.title = getString(R.string.title_scene_label, scene.name)
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 

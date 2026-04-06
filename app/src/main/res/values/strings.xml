@@ -41,4 +41,5 @@
     <string name="dialog_title_delete_all_scenes">Delete All Scenes?</string>
     <string name="dialog_message_delete_all_scenes">Are you sure you want to delete all scenes? All shots within these scenes will also be deleted. This action cannot be undone.</string>
     <string name="title_activity_scenes">Scenes</string>
+    <string name="title_scene_label">Scene: %1$s</string>
 </resources>
