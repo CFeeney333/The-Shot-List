@@ -8,6 +8,11 @@ import com.google.gson.*
 import ie.setu.theshotlist.R
 import java.io.*
 import java.lang.reflect.Type
+import java.util.*
+
+fun generateRandomId(): Long {
+    return Random().nextLong()
+}
 
 fun write(context: Context, fileName: String, data: String) {
     try {

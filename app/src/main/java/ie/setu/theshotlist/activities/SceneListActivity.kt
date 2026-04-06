@@ -1,0 +1,128 @@
+package ie.setu.theshotlist.activities
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.appcompat.widget.SearchView
+import ie.setu.theshotlist.R
+import ie.setu.theshotlist.adapters.SceneAdapter
+import ie.setu.theshotlist.adapters.SceneListener
+import ie.setu.theshotlist.databinding.ActivitySceneListBinding
+import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.SceneModel
+
+class SceneListActivity : AppCompatActivity(), SceneListener {
+
+    lateinit var app: MainApp
+    private lateinit var binding: ActivitySceneListBinding
+    private var currentSearchText: String = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivitySceneListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.toolbar.title = title
+        setSupportActionBar(binding.toolbar)
+
+        app = application as MainApp
+
+        val layoutManager = LinearLayoutManager(this)
+        binding.recyclerView.layoutManager = layoutManager
+        loadScenes()
+    }
+
+    override fun onSceneClick(scene: SceneModel) {
+        val launcherIntent = Intent(this, ShotListActivity::class.java)
+        launcherIntent.putExtra("scene_id", scene.id)
+        getClickResult.launch(launcherIntent)
+    }
+
+    override fun onDeleteSceneClick(scene: SceneModel) {
+        app.scenes.delete(scene)
+        loadScenes()
+    }
+
+    private val getResult =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) {
+            if (it.resultCode == RESULT_OK) {
+                loadScenes()
+            }
+        }
+
+    private val getClickResult =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) {
+            loadScenes()
+        }
+
+    private fun loadScenes() {
+        val allScenes = app.scenes.findAll()
+        if (currentSearchText.isEmpty()) {
+            showScenes(allScenes)
+        } else {
+            val filteredScenes = allScenes.filter {
+                it.name.lowercase().contains(currentSearchText.lowercase()) ||
+                it.description.lowercase().contains(currentSearchText.lowercase()) ||
+                it.location.lowercase().contains(currentSearchText.lowercase())
+            }
+            showScenes(filteredScenes)
+        }
+    }
+
+    fun showScenes(scenes: List<SceneModel>) {
+        binding.recyclerView.adapter = SceneAdapter(scenes, this)
+        binding.recyclerView.adapter?.notifyDataSetChanged()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_scene_list, menu)
+        val searchItem = menu.findItem(R.id.item_search_scenes)
+        val searchView = searchItem.actionView as SearchView
+
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                currentSearchText = newText ?: ""
+                loadScenes()
+                return true
+            }
+        })
+        return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.item_add_scene -> {
+                val launcherIntent = Intent(this, SceneActivity::class.java)
+                getResult.launch(launcherIntent)
+            }
+            R.id.item_deleteAll -> {
+                showDeleteAllConfirmationDialog()
+            }
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    private fun showDeleteAllConfirmationDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_all_scenes)
+        builder.setMessage(R.string.dialog_message_delete_all_scenes)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            app.scenes.deleteAll()
+            loadScenes()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
+    }
+}

@@ -9,12 +9,14 @@ import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 
 class ShotActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityShotBinding
     var shot = ShotModel()
+    var scene = SceneModel()
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,6 +28,10 @@ class ShotActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbarAdd)
 
         app = application as MainApp
+
+        if (intent.hasExtra("scene")) {
+            scene = intent.extras?.getParcelable("scene")!!
+        }
 
         // Setup Dropdowns
         val shotSizes = resources.getStringArray(R.array.shot_sizes)
@@ -59,14 +65,19 @@ class ShotActivity : AppCompatActivity() {
             
             if (shot.name.isNotEmpty()) {
                 if (update) {
-                    app.shots.update(shot.copy())
+                    val index = scene.shots.indexOfFirst { it.id == shot.id }
+                    if (index != -1) {
+                        scene.shots[index] = shot.copy()
+                    }
                 } else {
-                    app.shots.create(shot.copy())
+                    shot.id = System.currentTimeMillis() // Simple ID generation
+                    scene.shots.add(shot.copy())
                 }
+                app.scenes.update(scene)
                 setResult(RESULT_OK)
                 finish()
             } else {
-                Snackbar.make(it, "Please Enter a Shot Name", Snackbar.LENGTH_LONG).show()
+                Snackbar.make(it, R.string.toast_shotNameEmpty, Snackbar.LENGTH_LONG).show()
             }
         }
     }
