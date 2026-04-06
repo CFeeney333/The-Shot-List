@@ -16,6 +16,7 @@
             android:exported="false" />
         <activity
             android:name=".activities.SceneListActivity"
+            android:label="@string/title_activity_scenes"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
