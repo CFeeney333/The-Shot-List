@@ -34,6 +34,11 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         loadScenes()
+
+        binding.fab.setOnClickListener {
+            val launcherIntent = Intent(this, SceneActivity::class.java)
+            getResult.launch(launcherIntent)
+        }
     }
 
     override fun onSceneClick(scene: SceneModel) {
@@ -79,7 +84,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     fun showScenes(scenes: List<SceneModel>) {
         binding.recyclerView.adapter = SceneAdapter(scenes, this)
-        binding.recyclerView.adapter?.notifyDataSetChanged()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -103,10 +107,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.item_add_scene -> {
-                val launcherIntent = Intent(this, SceneActivity::class.java)
-                getResult.launch(launcherIntent)
-            }
             R.id.item_deleteAll -> {
                 showDeleteAllConfirmationDialog()
             }

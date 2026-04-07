@@ -69,6 +69,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = ShotAdapter(scene.shots, this)
+
+        binding.fab.setOnClickListener {
+            val launcherIntent = Intent(this, ShotActivity::class.java)
+            launcherIntent.putExtra("scene", scene)
+            getResult.launch(launcherIntent)
+        }
     }
 
     override fun onResume() {
@@ -145,11 +151,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.item_add -> {
-                val launcherIntent = Intent(this, ShotActivity::class.java)
-                launcherIntent.putExtra("scene", scene)
-                getResult.launch(launcherIntent)
-            }
             R.id.item_filter -> {
                 toggleFilters()
             }

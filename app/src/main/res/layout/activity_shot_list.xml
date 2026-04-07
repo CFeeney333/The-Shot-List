@@ -27,6 +27,7 @@
             android:orientation="horizontal"
             android:padding="8dp"
             android:background="@color/bg_primary"
+            android:baselineAligned="false"
             android:visibility="gone">
 
             <com.google.android.material.textfield.TextInputLayout
@@ -71,5 +72,16 @@
         android:layout_height="match_parent"
         android:scrollbars="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/menu_addShot"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/accent_primary"
+        app:tint="@color/white" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

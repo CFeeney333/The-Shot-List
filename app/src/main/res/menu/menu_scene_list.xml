@@ -3,17 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/item_add_scene"
-        android:icon="@drawable/ic_add"
-        android:title="@string/menu_addScene"
-        app:showAsAction="ifRoom" />
-
-    <item
         android:id="@+id/item_search_scenes"
         android:icon="@drawable/ic_search"
         android:title="@string/menu_search_scenes"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
-        app:showAsAction="always|collapseActionView" />
+        app:showAsAction="ifRoom|collapseActionView" />
 
     <item
         android:id="@+id/item_deleteAll"
