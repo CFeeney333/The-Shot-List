@@ -78,21 +78,24 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun setupFilters() {
-        val shotSizes = resources.getStringArray(R.array.shot_sizes)
+        val allLabel = getString(R.string.label_all)
+        val shotSizes = resources.getStringArray(R.array.shot_sizes).toMutableList()
+        shotSizes[0] = allLabel
         val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
         binding.spinnerSizeFilter.setAdapter(sizeAdapter)
         // Ensure the text is set without filtering the adapter list
         if (binding.spinnerSizeFilter.text.isEmpty()) {
-            binding.spinnerSizeFilter.setText("-", false)
+            binding.spinnerSizeFilter.setText(allLabel, false)
         }
         binding.spinnerSizeFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
 
-        val shotMovements = resources.getStringArray(R.array.shot_movements)
+        val shotMovements = resources.getStringArray(R.array.shot_movements).toMutableList()
+        shotMovements[0] = allLabel
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.spinnerMovementFilter.setAdapter(movementAdapter)
         // Ensure the text is set without filtering the adapter list
         if (binding.spinnerMovementFilter.text.isEmpty()) {
-            binding.spinnerMovementFilter.setText("-", false)
+            binding.spinnerMovementFilter.setText(allLabel, false)
         }
         binding.spinnerMovementFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
     }
@@ -118,6 +121,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun applyFilters() {
+        val allLabel = getString(R.string.label_all)
         val selectedSize = binding.spinnerSizeFilter.text.toString()
         val selectedMovement = binding.spinnerMovementFilter.text.toString()
         
@@ -128,8 +132,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val matchesSearch = shot.name.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
-            val matchesMovement = selectedMovement == "-" || selectedMovement.isEmpty() || shot.movement == selectedMovement
+            val matchesSize = selectedSize == allLabel || selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
+            val matchesMovement = selectedMovement == allLabel || selectedMovement == "-" || selectedMovement.isEmpty() || shot.movement == selectedMovement
 
             if (matchesSearch && matchesSize && matchesMovement) {
                 filteredList.add(shot)
@@ -161,12 +165,13 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun toggleFilters() {
+        val allLabel = getString(R.string.label_all)
         if (binding.filterLayout.isGone) {
             binding.filterLayout.visibility = View.VISIBLE
         } else {
             binding.filterLayout.visibility = View.GONE
-            binding.spinnerSizeFilter.setText("-", false)
-            binding.spinnerMovementFilter.setText("-", false)
+            binding.spinnerSizeFilter.setText(allLabel, false)
+            binding.spinnerMovementFilter.setText(allLabel, false)
             applyFilters()
         }
     }
