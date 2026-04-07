@@ -36,9 +36,16 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     override fun onDeleteClick(shot: ShotModel) {
-        scene.shots.remove(shot)
-        app.scenes.update(scene)
-        applyFilters()
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_shot)
+        builder.setMessage(R.string.dialog_message_delete_shot)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            scene.shots.remove(shot)
+            app.scenes.update(scene)
+            applyFilters()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getClickResult =

@@ -48,8 +48,15 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     override fun onDeleteSceneClick(scene: SceneModel) {
-        app.scenes.delete(scene)
-        loadScenes()
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_scene)
+        builder.setMessage(R.string.dialog_message_delete_scene)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            app.scenes.delete(scene)
+            loadScenes()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getResult =
