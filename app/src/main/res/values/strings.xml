@@ -30,6 +30,7 @@
     <string name="hint_sceneLocation">Scene Location</string>
     <string name="content_description_addScene">Add Scene</string>
     <string name="toast_sceneNameEmpty">Please Enter a Scene Name</string>
+    <string name="title_shots">Shots</string>
     <string name="title_shots_for">Shots for %1$s</string>
     <string name="toast_shotNameEmpty">Please Enter a Shot Name</string>
     <string name="label_sceneName">Scene Name</string>
@@ -42,4 +43,26 @@
     <string name="dialog_message_delete_all_scenes">Are you sure you want to delete all scenes? All shots within these scenes will also be deleted. This action cannot be undone.</string>
     <string name="title_activity_scenes">Scenes</string>
     <string name="title_scene_label">Scene: %1$s</string>
+    <string name="label_all">All</string>
+    <string name="dialog_title_delete_scene">Delete Scene?</string>
+    <string name="dialog_message_delete_scene">Are you sure you want to delete this scene? This action cannot be undone.</string>
+    <string name="dialog_title_delete_shot">Delete Shot?</string>
+    <string name="dialog_message_delete_shot">Are you sure you want to delete this shot? This action cannot be undone.</string>
+    <string name="title_projects">Projects</string>
+    <string name="title_activity_project_list">Projects</string>
+    <string name="menu_search_projects">Search Projects</string>
+    <string name="dialog_title_delete_all_projects">Delete All Projects?</string>
+    <string name="dialog_message_delete_all_projects">Are you sure you want to delete all projects? This action cannot be undone.</string>
+    <string name="dialog_title_delete_project">Delete Project?</string>
+    <string name="dialog_message_delete_project">Are you sure you want to delete this project? This action cannot be undone.</string>
+    <string name="hint_projectTitle">Project Title</string>
+    <string name="hint_projectDescription">Project Description</string>
+    <string name="button_addProject">Create Project</string>
+    <string name="button_updateProject">Update Project</string>
+    <string name="toast_projectTitleEmpty">Please Enter a Project Title</string>
+    <string name="title_project_label">Project: %1$s</string>
+    <string name="label_projectTitle">Project Title</string>
+    <string name="label_projectDescription">Description</string>
+    <string name="content_description_addProject">Add Project</string>
+    <string name="content_description_delete_project">Delete Project</string>
 </resources>

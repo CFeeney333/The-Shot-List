@@ -1,5 +1,6 @@
 package ie.setu.theshotlist.activities
 
+import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -9,6 +10,7 @@ import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 
@@ -17,6 +19,7 @@ class ShotActivity : AppCompatActivity() {
     private lateinit var binding: ActivityShotBinding
     var shot = ShotModel()
     var scene = SceneModel()
+    var project = ProjectModel()
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,8 +32,22 @@ class ShotActivity : AppCompatActivity() {
 
         app = application as MainApp
 
+        if (intent.hasExtra("project")) {
+            project = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra("project", ProjectModel::class.java)!!
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra("project")!!
+            }
+        }
+
         if (intent.hasExtra("scene")) {
-            scene = intent.extras?.getParcelable("scene")!!
+            scene = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra("scene", SceneModel::class.java)!!
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra("scene")!!
+            }
         }
 
         // Setup Dropdowns
@@ -49,7 +66,12 @@ class ShotActivity : AppCompatActivity() {
         var update = false
         if (intent.hasExtra("shot_edit")) {
             update = true
-            shot = intent.extras?.getParcelable("shot_edit")!!
+            shot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra("shot_edit", ShotModel::class.java)!!
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra("shot_edit")!!
+            }
             binding.shotName.setText(shot.name)
             binding.shotDescription.setText(shot.description)
             binding.shotSize.setText(shot.size, false) // `false` prevents dropdown from showing on load
@@ -73,7 +95,14 @@ class ShotActivity : AppCompatActivity() {
                     shot.id = System.currentTimeMillis() // Simple ID generation
                     scene.shots.add(shot.copy())
                 }
-                app.scenes.update(scene)
+                
+                // Ensure the scene in the project is also updated
+                val sceneIndex = project.scenes.indexOfFirst { it.id == scene.id }
+                if (sceneIndex != -1) {
+                    project.scenes[sceneIndex] = scene
+                }
+
+                app.projects.update(project)
                 setResult(RESULT_OK)
                 finish()
             } else {

@@ -14,6 +14,7 @@ import ie.setu.theshotlist.adapters.SceneAdapter
 import ie.setu.theshotlist.adapters.SceneListener
 import ie.setu.theshotlist.databinding.ActivitySceneListBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 
 class SceneListActivity : AppCompatActivity(), SceneListener {
@@ -22,29 +23,56 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     private lateinit var binding: ActivitySceneListBinding
     private var currentSearchText: String = ""
 
+    private var projectId: Long = 0L
+    private var project = ProjectModel()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySceneListBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.toolbar.title = title
-        setSupportActionBar(binding.toolbar)
-
+        
         app = application as MainApp
+
+        if (intent.hasExtra("project_id")) {
+            projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+        }
+
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        
+        binding.toolbarTitle.text = project.title
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         loadScenes()
+
+        binding.fab.setOnClickListener {
+            val launcherIntent = Intent(this, SceneActivity::class.java)
+            launcherIntent.putExtra("project", project)
+            getResult.launch(launcherIntent)
+        }
     }
 
     override fun onSceneClick(scene: SceneModel) {
         val launcherIntent = Intent(this, ShotListActivity::class.java)
+        launcherIntent.putExtra("project_id", project.id)
         launcherIntent.putExtra("scene_id", scene.id)
         getClickResult.launch(launcherIntent)
     }
 
     override fun onDeleteSceneClick(scene: SceneModel) {
-        app.scenes.delete(scene)
-        loadScenes()
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_scene)
+        builder.setMessage(R.string.dialog_message_delete_scene)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            project.scenes.remove(scene)
+            app.projects.update(project)
+            loadScenes()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getResult =
@@ -63,8 +91,20 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             loadScenes()
         }
 
+    override fun onResume() {
+        super.onResume()
+        refreshProject()
+        loadScenes()
+    }
+
+    private fun refreshProject() {
+        project = app.projects.findById(projectId) ?: ProjectModel()
+        binding.toolbarTitle.text = project.title
+    }
+
     private fun loadScenes() {
-        val allScenes = app.scenes.findAll()
+        refreshProject()
+        val allScenes = project.scenes
         if (currentSearchText.isEmpty()) {
             showScenes(allScenes)
         } else {
@@ -79,7 +119,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     fun showScenes(scenes: List<SceneModel>) {
         binding.recyclerView.adapter = SceneAdapter(scenes, this)
-        binding.recyclerView.adapter?.notifyDataSetChanged()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -103,12 +142,11 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.item_add_scene -> {
-                val launcherIntent = Intent(this, SceneActivity::class.java)
-                getResult.launch(launcherIntent)
-            }
             R.id.item_deleteAll -> {
                 showDeleteAllConfirmationDialog()
+            }
+            android.R.id.home -> {
+                finish()
             }
         }
         return super.onOptionsItemSelected(item)
@@ -119,7 +157,8 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         builder.setTitle(R.string.dialog_title_delete_all_scenes)
         builder.setMessage(R.string.dialog_message_delete_all_scenes)
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            app.scenes.deleteAll()
+            project.scenes.clear()
+            app.projects.update(project)
             loadScenes()
         }
         builder.setNegativeButton(R.string.dialog_negative_cancel, null)

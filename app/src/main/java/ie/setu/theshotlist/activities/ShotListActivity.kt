@@ -16,6 +16,7 @@ import ie.setu.theshotlist.adapters.ShotAdapter
 import ie.setu.theshotlist.adapters.ShotListener
 import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
@@ -27,18 +28,27 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private lateinit var binding: ActivityShotListBinding
     private var currentSearchText: String = ""
     private var scene = SceneModel()
+    private var project = ProjectModel()
 
     override fun onShotClick(shot: ShotModel) {
         val launcherIntent = Intent(this, ShotActivity::class.java)
         launcherIntent.putExtra("shot_edit", shot)
         launcherIntent.putExtra("scene", scene)
+        launcherIntent.putExtra("project", project)
         getClickResult.launch(launcherIntent)
     }
 
     override fun onDeleteClick(shot: ShotModel) {
-        scene.shots.remove(shot)
-        app.scenes.update(scene)
-        applyFilters()
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_shot)
+        builder.setMessage(R.string.dialog_message_delete_shot)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            scene.shots.remove(shot)
+            app.projects.update(project)
+            applyFilters()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getClickResult =
@@ -57,42 +67,70 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         
         app = application as MainApp
 
-        if (intent.hasExtra("scene_id")) {
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
             val sceneId = intent.getLongExtra("scene_id", 0L)
-            scene = app.scenes.findById(sceneId)!!
+            scene = project.scenes.find { it.id == sceneId }!!
         }
 
-        binding.toolbar.title = getString(R.string.title_scene_label, scene.name)
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        
+        binding.toolbarTitle.text = scene.name
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = ShotAdapter(scene.shots, this)
+
+        binding.fab.setOnClickListener {
+            val launcherIntent = Intent(this, ShotActivity::class.java)
+            launcherIntent.putExtra("scene", scene)
+            launcherIntent.putExtra("project", project)
+            getResult.launch(launcherIntent)
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        refreshData()
         setupFilters()
         applyFilters()
     }
 
+    private fun refreshData() {
+        if (intent.hasExtra("project")) {
+            project = intent.extras?.getParcelable("project")!!
+        } else if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+        }
+        
+        val sceneId = intent.getLongExtra("scene_id", 0L)
+        scene = project.scenes.find { it.id == sceneId }!!
+        binding.toolbarTitle.text = scene.name
+    }
+
     private fun setupFilters() {
-        val shotSizes = resources.getStringArray(R.array.shot_sizes)
+        val allLabel = getString(R.string.label_all)
+        val shotSizes = resources.getStringArray(R.array.shot_sizes).toMutableList()
+        shotSizes[0] = allLabel
         val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
         binding.spinnerSizeFilter.setAdapter(sizeAdapter)
         // Ensure the text is set without filtering the adapter list
         if (binding.spinnerSizeFilter.text.isEmpty()) {
-            binding.spinnerSizeFilter.setText("-", false)
+            binding.spinnerSizeFilter.setText(allLabel, false)
         }
         binding.spinnerSizeFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
 
-        val shotMovements = resources.getStringArray(R.array.shot_movements)
+        val shotMovements = resources.getStringArray(R.array.shot_movements).toMutableList()
+        shotMovements[0] = allLabel
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.spinnerMovementFilter.setAdapter(movementAdapter)
         // Ensure the text is set without filtering the adapter list
         if (binding.spinnerMovementFilter.text.isEmpty()) {
-            binding.spinnerMovementFilter.setText("-", false)
+            binding.spinnerMovementFilter.setText(allLabel, false)
         }
         binding.spinnerMovementFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
     }
@@ -118,6 +156,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun applyFilters() {
+        val allLabel = getString(R.string.label_all)
         val selectedSize = binding.spinnerSizeFilter.text.toString()
         val selectedMovement = binding.spinnerMovementFilter.text.toString()
         
@@ -128,8 +167,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val matchesSearch = shot.name.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
-            val matchesMovement = selectedMovement == "-" || selectedMovement.isEmpty() || shot.movement == selectedMovement
+            val matchesSize = selectedSize == allLabel || selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
+            val matchesMovement = selectedMovement == allLabel || selectedMovement == "-" || selectedMovement.isEmpty() || shot.movement == selectedMovement
 
             if (matchesSearch && matchesSize && matchesMovement) {
                 filteredList.add(shot)
@@ -141,11 +180,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.item_add -> {
-                val launcherIntent = Intent(this, ShotActivity::class.java)
-                launcherIntent.putExtra("scene", scene)
-                getResult.launch(launcherIntent)
-            }
             R.id.item_filter -> {
                 toggleFilters()
             }
@@ -153,7 +187,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 showDeleteAllConfirmationDialog()
             }
             android.R.id.home -> {
-                setResult(RESULT_OK)
                 finish()
             }
         }
@@ -161,12 +194,13 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun toggleFilters() {
+        val allLabel = getString(R.string.label_all)
         if (binding.filterLayout.isGone) {
             binding.filterLayout.visibility = View.VISIBLE
         } else {
             binding.filterLayout.visibility = View.GONE
-            binding.spinnerSizeFilter.setText("-", false)
-            binding.spinnerMovementFilter.setText("-", false)
+            binding.spinnerSizeFilter.setText(allLabel, false)
+            binding.spinnerMovementFilter.setText(allLabel, false)
             applyFilters()
         }
     }
@@ -177,7 +211,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         builder.setMessage(R.string.dialog_message_delete_all)
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             scene.shots.clear()
-            app.scenes.update(scene)
+            app.projects.update(project)
             applyFilters()
         }
         builder.setNegativeButton(R.string.dialog_negative_cancel, null)
