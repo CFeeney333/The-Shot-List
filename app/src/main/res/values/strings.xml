@@ -68,4 +68,13 @@
     <string name="title_activity_project">Project Details</string>
     <string name="subtitle_project_details">Identity &amp; Setup</string>
     <string name="title_edit_project">Edit Project</string>
+    <string name="title_activity_shots">Shots</string>
+    <string name="menu_editShot">Edit Shot</string>
+    <string name="menu_deleteShot">Delete Shot</string>
+    <string name="menu_editScene">Edit Scene</string>
+    <string name="menu_deleteScene">Delete Scene</string>
+    <string name="title_scene">Scene Details</string>
+    <string name="content_description_saveScene">Save Scene</string>
+    <string name="button_saveShot">Save Shot</string>
+    <string name="content_description_saveShot">Save Shot</string>
 </resources>
