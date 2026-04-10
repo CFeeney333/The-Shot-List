@@ -11,7 +11,7 @@
     <string name="menu_cancelShot">Cancel</string>
     <string name="menu_addShot">Add Shot</string>
     <string name="content_description_delete">Delete Shot</string>
-    <string name="menu_deleteAll">Delete All</string>
+    <string name="menu_deleteAll">Delete All Scenes</string>
     <string name="dialog_title_delete_all">Delete All Shots?</string>
     <string name="dialog_message_delete_all">Are you sure you want to delete all shots? This action cannot be undone.</string>
     <string name="dialog_positive_delete">Delete</string>
@@ -65,4 +65,7 @@
     <string name="label_projectDescription">Description</string>
     <string name="content_description_addProject">Add Project</string>
     <string name="content_description_delete_project">Delete Project</string>
+    <string name="title_activity_project">Project Details</string>
+    <string name="subtitle_project_details">Identity &amp; Setup</string>
+    <string name="title_edit_project">Edit Project</string>
 </resources>
