@@ -78,7 +78,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         
-        binding.toolbarTitle.text = scene.name
+        updateHeader()
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
@@ -109,7 +109,14 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         
         val sceneId = intent.getLongExtra("scene_id", 0L)
         scene = project.scenes.find { it.id == sceneId }!!
-        binding.toolbarTitle.text = scene.name
+        updateHeader()
+    }
+
+    private fun updateHeader() {
+        binding.sceneHeaderName.text = scene.name
+        binding.sceneHeaderDescription.text = scene.description
+        val shotCount = scene.shots.size
+        binding.sceneHeaderStats.text = "$shotCount SHOTS | ${scene.location.uppercase()}"
     }
 
     private fun setupFilters() {
@@ -136,7 +143,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_main, menu)
+        menuInflater.inflate(R.menu.menu_shot_list, menu)
         val searchItem = menu.findItem(R.id.item_search)
         val searchView = searchItem.actionView as SearchView
 
@@ -180,6 +187,15 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.item_edit_scene -> {
+                val launcherIntent = Intent(this, SceneActivity::class.java)
+                launcherIntent.putExtra("scene_edit", scene)
+                launcherIntent.putExtra("project", project)
+                getResult.launch(launcherIntent)
+            }
+            R.id.item_delete_scene -> {
+                showDeleteSceneConfirmationDialog()
+            }
             R.id.item_filter -> {
                 toggleFilters()
             }
@@ -191,6 +207,19 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun showDeleteSceneConfirmationDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_scene)
+        builder.setMessage(R.string.dialog_message_delete_scene)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            project.scenes.remove(scene)
+            app.projects.update(project)
+            finish()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private fun toggleFilters() {
