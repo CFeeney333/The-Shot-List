@@ -25,8 +25,9 @@ class SceneActivity : AppCompatActivity() {
         binding = ActivitySceneBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.toolbarAdd.title = title
         setSupportActionBar(binding.toolbarAdd)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         app = application as MainApp
 
@@ -51,6 +52,7 @@ class SceneActivity : AppCompatActivity() {
             binding.sceneDescription.setText(scene.description)
             binding.sceneLocation.setText(scene.location)
             binding.btnAdd.setText(R.string.button_updateScene)
+            binding.toolbarSubtitle.text = scene.name
         }
 
         binding.btnAdd.setOnClickListener {
