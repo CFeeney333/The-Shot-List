@@ -74,9 +74,11 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             scene = project.scenes.find { it.id == sceneId }!!
         }
 
-        binding.toolbar.title = getString(R.string.title_scene_label, scene.name)
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        
+        binding.toolbarTitle.text = scene.name
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
@@ -107,6 +109,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         
         val sceneId = intent.getLongExtra("scene_id", 0L)
         scene = project.scenes.find { it.id == sceneId }!!
+        binding.toolbarTitle.text = scene.name
     }
 
     private fun setupFilters() {

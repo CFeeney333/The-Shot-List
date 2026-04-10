@@ -38,9 +38,11 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             project = app.projects.findById(projectId)!!
         }
 
-        binding.toolbar.title = getString(R.string.title_project_label, project.title)
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        
+        binding.toolbarTitle.text = project.title
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
@@ -97,6 +99,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     private fun refreshProject() {
         project = app.projects.findById(projectId) ?: ProjectModel()
+        binding.toolbarTitle.text = project.title
     }
 
     private fun loadScenes() {
