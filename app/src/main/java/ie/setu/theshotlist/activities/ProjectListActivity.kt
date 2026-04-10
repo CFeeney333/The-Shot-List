@@ -26,8 +26,8 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         super.onCreate(savedInstanceState)
         binding = ActivityProjectListBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.toolbar.title = title
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
         app = application as MainApp
 
