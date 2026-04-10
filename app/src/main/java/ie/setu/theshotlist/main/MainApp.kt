@@ -1,15 +1,15 @@
 package ie.setu.theshotlist.main
 
 import android.app.Application
-import ie.setu.theshotlist.models.SceneJSONStore
-import ie.setu.theshotlist.models.SceneStore
+import ie.setu.theshotlist.models.ProjectJSONStore
+import ie.setu.theshotlist.models.ProjectStore
 
 class MainApp : Application() {
 
-    lateinit var scenes: SceneStore
+    lateinit var projects: ProjectStore
 
     override fun onCreate() {
         super.onCreate()
-        scenes = SceneJSONStore(applicationContext)
+        projects = ProjectJSONStore(applicationContext)
     }
 }

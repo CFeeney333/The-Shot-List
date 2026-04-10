@@ -12,11 +12,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TheShotList">
         <activity
-            android:name=".activities.SceneActivity"
+            android:name=".activities.ProjectActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.SceneListActivity"
-            android:label="@string/title_activity_scenes"
+            android:name=".activities.ProjectListActivity"
+            android:label="@string/title_activity_project_list"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,6 +24,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".activities.SceneActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.SceneListActivity"
+            android:label="@string/title_activity_scenes"
+            android:exported="true" />
         <activity
             android:name=".activities.ShotActivity"
             android:exported="false" />
