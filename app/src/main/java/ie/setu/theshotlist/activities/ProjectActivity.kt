@@ -25,6 +25,7 @@ class ProjectActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         app = application as MainApp
@@ -40,6 +41,8 @@ class ProjectActivity : AppCompatActivity() {
             binding.projectTitle.setText(project.title)
             binding.projectDescription.setText(project.description)
             binding.btnAdd.setText(R.string.button_updateProject)
+            binding.toolbarTitle.text = getString(R.string.title_edit_project)
+            binding.toolbarSubtitle.text = project.title
         }
 
         binding.btnAdd.setOnClickListener {
