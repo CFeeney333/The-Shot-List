@@ -1,5 +1,6 @@
 package ie.setu.theshotlist.activities
 
+import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -8,13 +9,16 @@ import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivitySceneBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 
 class SceneActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySceneBinding
     var scene = SceneModel()
+    var project = ProjectModel()
     lateinit var app: MainApp
+    var update = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,10 +30,23 @@ class SceneActivity : AppCompatActivity() {
 
         app = application as MainApp
 
-        var update = false
+        if (intent.hasExtra("project")) {
+            project = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra("project", ProjectModel::class.java)!!
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra("project")!!
+            }
+        }
+
         if (intent.hasExtra("scene_edit")) {
             update = true
-            scene = intent.extras?.getParcelable("scene_edit")!!
+            scene = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra("scene_edit", SceneModel::class.java)!!
+            } else {
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra("scene_edit")!!
+            }
             binding.sceneName.setText(scene.name)
             binding.sceneDescription.setText(scene.description)
             binding.sceneLocation.setText(scene.location)
@@ -43,9 +60,10 @@ class SceneActivity : AppCompatActivity() {
 
             if (scene.name.isNotEmpty()) {
                 if (update) {
-                    app.scenes.update(scene.copy())
+                    app.projects.update(project)
                 } else {
-                    app.scenes.create(scene.copy())
+                    project.scenes.add(scene.copy())
+                    app.projects.update(project)
                 }
                 setResult(RESULT_OK)
                 finish()

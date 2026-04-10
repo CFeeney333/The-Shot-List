@@ -16,6 +16,7 @@ import ie.setu.theshotlist.adapters.ShotAdapter
 import ie.setu.theshotlist.adapters.ShotListener
 import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
@@ -27,11 +28,13 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private lateinit var binding: ActivityShotListBinding
     private var currentSearchText: String = ""
     private var scene = SceneModel()
+    private var project = ProjectModel()
 
     override fun onShotClick(shot: ShotModel) {
         val launcherIntent = Intent(this, ShotActivity::class.java)
         launcherIntent.putExtra("shot_edit", shot)
         launcherIntent.putExtra("scene", scene)
+        launcherIntent.putExtra("project", project)
         getClickResult.launch(launcherIntent)
     }
 
@@ -41,7 +44,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         builder.setMessage(R.string.dialog_message_delete_shot)
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             scene.shots.remove(shot)
-            app.scenes.update(scene)
+            app.projects.update(project)
             applyFilters()
         }
         builder.setNegativeButton(R.string.dialog_negative_cancel, null)
@@ -64,9 +67,11 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         
         app = application as MainApp
 
-        if (intent.hasExtra("scene_id")) {
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
             val sceneId = intent.getLongExtra("scene_id", 0L)
-            scene = app.scenes.findById(sceneId)!!
+            scene = project.scenes.find { it.id == sceneId }!!
         }
 
         binding.toolbar.title = getString(R.string.title_scene_label, scene.name)
@@ -80,14 +85,28 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         binding.fab.setOnClickListener {
             val launcherIntent = Intent(this, ShotActivity::class.java)
             launcherIntent.putExtra("scene", scene)
+            launcherIntent.putExtra("project", project)
             getResult.launch(launcherIntent)
         }
     }
 
     override fun onResume() {
         super.onResume()
+        refreshData()
         setupFilters()
         applyFilters()
+    }
+
+    private fun refreshData() {
+        if (intent.hasExtra("project")) {
+            project = intent.extras?.getParcelable("project")!!
+        } else if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+        }
+        
+        val sceneId = intent.getLongExtra("scene_id", 0L)
+        scene = project.scenes.find { it.id == sceneId }!!
     }
 
     private fun setupFilters() {
@@ -165,7 +184,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 showDeleteAllConfirmationDialog()
             }
             android.R.id.home -> {
-                setResult(RESULT_OK)
                 finish()
             }
         }
@@ -190,7 +208,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         builder.setMessage(R.string.dialog_message_delete_all)
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             scene.shots.clear()
-            app.scenes.update(scene)
+            app.projects.update(project)
             applyFilters()
         }
         builder.setNegativeButton(R.string.dialog_negative_cancel, null)
