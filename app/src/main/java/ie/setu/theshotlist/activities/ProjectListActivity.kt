@@ -210,23 +210,6 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.item_deleteAll -> {
-                showDeleteAllConfirmationDialog()
-            }
-        }
         return super.onOptionsItemSelected(item)
-    }
-
-    private fun showDeleteAllConfirmationDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_all_projects)
-        builder.setMessage(R.string.dialog_message_delete_all_projects)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            app.projects.deleteAll()
-            loadProjects()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
     }
 }

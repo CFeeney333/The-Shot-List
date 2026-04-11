@@ -249,9 +249,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 launcherIntent.putExtra("edit_mode", true)
                 getResult.launch(launcherIntent)
             }
-            R.id.item_deleteAll -> {
-                showDeleteAllConfirmationDialog()
-            }
             android.R.id.home -> {
                 finish()
             }

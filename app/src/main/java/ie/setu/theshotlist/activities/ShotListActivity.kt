@@ -280,39 +280,14 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.item_edit_scene -> {
-                val launcherIntent = Intent(this, SceneActivity::class.java)
-                launcherIntent.putExtra("scene_edit", scene)
-                launcherIntent.putExtra("project", project)
-                getResult.launch(launcherIntent)
-            }
-            R.id.item_delete_scene -> {
-                showDeleteSceneConfirmationDialog()
-            }
             R.id.item_filter -> {
                 toggleFilters()
-            }
-            R.id.item_deleteAll -> {
-                showDeleteAllConfirmationDialog()
             }
             android.R.id.home -> {
                 finish()
             }
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    private fun showDeleteSceneConfirmationDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_scene)
-        builder.setMessage(R.string.dialog_message_delete_scene)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            project.scenes.remove(scene)
-            app.projects.update(project)
-            finish()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
     }
 
     private fun toggleFilters() {
@@ -325,19 +300,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             binding.spinnerMovementFilter.setText(allLabel, false)
             applyFilters()
         }
-    }
-
-    private fun showDeleteAllConfirmationDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_all)
-        builder.setMessage(R.string.dialog_message_delete_all)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            scene.shots.clear()
-            app.projects.update(project)
-            applyFilters()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
     }
 
     private val getResult =
