@@ -65,6 +65,12 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
 
+            override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+                super.clearView(recyclerView, viewHolder)
+                (recyclerView.adapter as? SceneAdapter)?.notifyDataSetChanged()
+                app.projects.update(project)
+            }
+
             override fun isLongPressDragEnabled(): Boolean {
                 return false
             }

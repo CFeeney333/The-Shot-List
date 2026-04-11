@@ -8,6 +8,7 @@ import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardSceneBinding
 import ie.setu.theshotlist.models.SceneModel
 import java.util.Collections
+import java.util.Locale
 
 interface SceneListener {
     fun onSceneClick(scene: SceneModel)
@@ -77,6 +78,7 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(scene: SceneModel, listener: SceneListener, isSelectionMode: Boolean, isSelected: Boolean) {
+            binding.sceneIndex.text = String.format(Locale.US, "%02d", adapterPosition + 1)
             binding.sceneName.text = scene.name
             binding.sceneDescription.text = scene.description
             binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.environment, scene.location, scene.timeOfDay)
