@@ -3,6 +3,7 @@ package ie.setu.theshotlist.adapters
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardSceneBinding
 import ie.setu.theshotlist.models.SceneModel
 
@@ -32,7 +33,7 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
         fun bind(scene: SceneModel, listener: SceneListener) {
             binding.sceneName.text = scene.name
             binding.sceneDescription.text = scene.description
-            binding.sceneLocation.text = scene.location
+            binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.time, scene.location)
             binding.root.setOnClickListener { listener.onSceneClick(scene) }
         }
     }

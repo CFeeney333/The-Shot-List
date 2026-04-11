@@ -37,7 +37,7 @@
     <string name="title_shots_for">Shots for %1$s</string>
     <string name="toast_shotNameEmpty">Please Enter a Shot Name</string>
     <string name="label_sceneName">Scene Name</string>
-    <string name="label_sceneLocation">Location</string>
+    <string name="label_sceneLocation">%1$s - %2$s</string>
     <string name="label_sceneDescription">Description</string>
     <string name="content_description_delete_scene">Delete Scene</string>
     <string name="menu_addScene">Add Scene</string>
