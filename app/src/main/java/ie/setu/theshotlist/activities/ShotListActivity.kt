@@ -280,6 +280,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.item_edit_scene -> {
+                val launcherIntent = Intent(this, SceneActivity::class.java)
+                launcherIntent.putExtra("scene_edit", scene)
+                launcherIntent.putExtra("project", project)
+                getResult.launch(launcherIntent)
+            }
             R.id.item_filter -> {
                 toggleFilters()
             }
