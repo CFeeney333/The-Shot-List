@@ -1,6 +1,5 @@
 package ie.setu.theshotlist.activities
 
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
@@ -59,15 +58,15 @@ class SceneActivity : AppCompatActivity() {
 
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
-            binding.toolbarTitle.text = "EDIT SCENE"
+            binding.toolbarTitle.setText(R.string.title_edit_scene)
             binding.toolbarSubtitle.text = scene.name.uppercase()
             binding.sceneName.setText(scene.name)
             binding.sceneLocation.setText(scene.location)
             binding.sceneDescription.setText(scene.description)
             binding.btnAdd.setText(R.string.button_updateScene)
         } else {
-            binding.toolbarTitle.text = "NEW SCENE"
-            binding.toolbarSubtitle.text = "FOR ${project.title.uppercase()}"
+            binding.toolbarTitle.setText(R.string.title_new_scene)
+            binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
             binding.btnAdd.setText(R.string.button_addScene)
         }
     }

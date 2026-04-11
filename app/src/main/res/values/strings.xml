@@ -79,4 +79,11 @@
     <string name="content_description_saveScene">Save Scene</string>
     <string name="button_saveShot">Save Shot</string>
     <string name="content_description_saveShot">Save Shot</string>
+    <string name="subtitle_shot_details">Shot Identity</string>
+    <string name="subtitle_scene_details">Scene Identity</string>
+    <string name="title_edit_scene">Edit Scene</string>
+    <string name="title_new_scene">New Scene</string>
+    <string name="title_edit_shot">Edit Shot</string>
+    <string name="title_new_shot">New Shot</string>
+    <string name="title_for">For %1$s</string>
 </resources>
