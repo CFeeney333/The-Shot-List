@@ -46,6 +46,16 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
         notifyDataSetChanged()
     }
 
+    fun selectAll() {
+        if (selectedShotIds.size == shots.size) {
+            selectedShotIds.clear()
+        } else {
+            selectedShotIds.clear()
+            shots.forEach { selectedShotIds.add(it.id) }
+        }
+        notifyDataSetChanged()
+    }
+
     fun clearSelection() {
         isSelectionMode = false
         selectedShotIds.clear()

@@ -102,6 +102,17 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
             return when (item.itemId) {
+                R.id.item_select_all -> {
+                    val adapter = binding.recyclerView.adapter as SceneAdapter
+                    adapter.selectAll()
+                    val count = adapter.selectedSceneIds.size
+                    if (count == 0) {
+                        mode.finish()
+                    } else {
+                        mode.title = getString(R.string.label_selected_count, count)
+                    }
+                    true
+                }
                 R.id.item_delete_selected -> {
                     showDeleteSelectedConfirmationDialog(mode)
                     true

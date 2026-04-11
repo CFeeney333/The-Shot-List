@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+  <!-- Back Checkmark with full hook -->
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M0.41,12.41L5.66,17.66L15.66,7.66l-1.41-1.41L5.66,14.83L1.83,11L0.41,12.41z"/>
+  <!-- Front Checkmark with full hook -->
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M6.41,12.41L11.66,17.66L21.66,7.66l-1.41-1.41L11.66,14.83L7.83,11L6.41,12.41z"/>
+</vector>

@@ -42,6 +42,16 @@ class ProjectAdapter(private var projects: List<ProjectModel>,
         notifyDataSetChanged()
     }
 
+    fun selectAll() {
+        if (selectedProjectIds.size == projects.size) {
+            selectedProjectIds.clear()
+        } else {
+            selectedProjectIds.clear()
+            projects.forEach { selectedProjectIds.add(it.id) }
+        }
+        notifyDataSetChanged()
+    }
+
     fun clearSelection() {
         isSelectionMode = false
         selectedProjectIds.clear()

@@ -41,6 +41,16 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
         notifyDataSetChanged()
     }
 
+    fun selectAll() {
+        if (selectedSceneIds.size == scenes.size) {
+            selectedSceneIds.clear()
+        } else {
+            selectedSceneIds.clear()
+            scenes.forEach { selectedSceneIds.add(it.id) }
+        }
+        notifyDataSetChanged()
+    }
+
     fun clearSelection() {
         isSelectionMode = false
         selectedSceneIds.clear()
