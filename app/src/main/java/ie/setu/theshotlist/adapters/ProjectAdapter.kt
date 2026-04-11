@@ -1,6 +1,7 @@
 package ie.setu.theshotlist.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.databinding.CardProjectBinding
@@ -8,11 +9,15 @@ import ie.setu.theshotlist.models.ProjectModel
 
 interface ProjectListener {
     fun onProjectClick(project: ProjectModel)
+    fun onProjectLongClick(project: ProjectModel)
 }
 
 class ProjectAdapter(private var projects: List<ProjectModel>,
                     private val listener: ProjectListener) :
     RecyclerView.Adapter<ProjectAdapter.MainHolder>() {
+
+    var isSelectionMode = false
+    val selectedProjectIds = mutableSetOf<Long>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainHolder {
         val binding = CardProjectBinding
@@ -23,18 +28,52 @@ class ProjectAdapter(private var projects: List<ProjectModel>,
 
     override fun onBindViewHolder(holder: MainHolder, position: Int) {
         val project = projects[holder.adapterPosition]
-        holder.bind(project, listener)
+        holder.bind(project, listener, isSelectionMode, selectedProjectIds.contains(project.id))
     }
 
     override fun getItemCount(): Int = projects.size
 
+    fun toggleSelection(projectId: Long) {
+        if (selectedProjectIds.contains(projectId)) {
+            selectedProjectIds.remove(projectId)
+        } else {
+            selectedProjectIds.add(projectId)
+        }
+        notifyDataSetChanged()
+    }
+
+    fun clearSelection() {
+        isSelectionMode = false
+        selectedProjectIds.clear()
+        notifyDataSetChanged()
+    }
+
     class MainHolder(private val binding: CardProjectBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(project: ProjectModel, listener: ProjectListener) {
+        fun bind(project: ProjectModel, listener: ProjectListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.projectTitle.text = project.title
             binding.projectDescription.text = project.description
-            binding.root.setOnClickListener { listener.onProjectClick(project) }
+            
+            binding.projectCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.projectCheckBox.isChecked = isSelected
+
+            binding.root.setOnClickListener {
+                if (isSelectionMode) {
+                    listener.onProjectLongClick(project)
+                } else {
+                    listener.onProjectClick(project)
+                }
+            }
+            
+            binding.root.setOnLongClickListener {
+                listener.onProjectLongClick(project)
+                true
+            }
+
+            binding.projectCheckBox.setOnClickListener {
+                listener.onProjectLongClick(project)
+            }
         }
     }
 }

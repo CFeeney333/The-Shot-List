@@ -1,5 +1,6 @@
 package ie.setu.theshotlist.activities
 
+import android.view.ActionMode
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -21,6 +22,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     lateinit var app: MainApp
     private lateinit var binding: ActivityProjectListBinding
     private var currentSearchText: String = ""
+    private var actionMode: ActionMode? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,9 +44,82 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     }
 
     override fun onProjectClick(project: ProjectModel) {
-        val launcherIntent = Intent(this, SceneListActivity::class.java)
-        launcherIntent.putExtra("project_id", project.id)
-        getClickResult.launch(launcherIntent)
+        if (actionMode != null) {
+            toggleSelection(project)
+        } else {
+            val launcherIntent = Intent(this, SceneListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+    }
+
+    override fun onProjectLongClick(project: ProjectModel) {
+        if (actionMode == null) {
+            actionMode = startActionMode(actionModeCallback)
+        }
+        toggleSelection(project)
+    }
+
+    private fun toggleSelection(project: ProjectModel) {
+        val adapter = binding.recyclerView.adapter as ProjectAdapter
+        adapter.isSelectionMode = true
+        adapter.toggleSelection(project.id)
+        
+        val count = adapter.selectedProjectIds.size
+        if (count == 0) {
+            actionMode?.finish()
+        } else {
+            actionMode?.title = "$count Selected"
+        }
+    }
+
+    private val actionModeCallback = object : ActionMode.Callback {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            val inflater = mode.menuInflater
+            inflater.inflate(R.menu.menu_project_selection, menu)
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+            return false
+        }
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            return when (item.itemId) {
+                R.id.item_delete_selected -> {
+                    showDeleteSelectedConfirmationDialog(mode)
+                    true
+                }
+                else -> false
+            }
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) {
+            val adapter = binding.recyclerView.adapter as ProjectAdapter
+            adapter.clearSelection()
+            actionMode = null
+        }
+    }
+
+    private fun showDeleteSelectedConfirmationDialog(mode: ActionMode) {
+        val adapter = binding.recyclerView.adapter as ProjectAdapter
+        val selectedIds = adapter.selectedProjectIds.toList()
+        
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Delete Projects")
+        builder.setMessage("Are you sure you want to delete ${selectedIds.size} projects?")
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            selectedIds.forEach { id ->
+                val projectToDelete = app.projects.findAll().find { it.id == id }
+                if (projectToDelete != null) {
+                    app.projects.delete(projectToDelete)
+                }
+            }
+            loadProjects()
+            mode.finish()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     fun onProjectEditClick(project: ProjectModel) {
