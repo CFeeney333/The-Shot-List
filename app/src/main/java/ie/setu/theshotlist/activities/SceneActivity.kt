@@ -74,7 +74,6 @@ class SceneActivity : AppCompatActivity() {
         } else {
             binding.toolbarTitle.setText(R.string.title_new_scene)
             binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
-            binding.sceneTime.setText("-", false)
             binding.btnAdd.setText(R.string.button_addScene)
         }
     }
@@ -85,26 +84,32 @@ class SceneActivity : AppCompatActivity() {
         scene.time = binding.sceneTime.text.toString()
         scene.description = binding.sceneDescription.text.toString()
 
-        if (scene.name.isNotEmpty()) {
-            val isUpdate = intent.hasExtra("scene_edit") || scene.id != 0L
-            
-            if (isUpdate) {
-                val index = project.scenes.indexOfFirst { it.id == scene.id }
-                if (index != -1) {
-                    project.scenes[index] = scene.copy(shots = project.scenes[index].shots)
-                }
-            } else {
-                scene.id = System.currentTimeMillis()
-                val newScene = scene.copy(shots = mutableListOf())
-                project.scenes.add(newScene)
-            }
-            
-            app.projects.update(project)
-            setResult(RESULT_OK)
-            finish()
-        } else {
+        if (scene.name.isEmpty()) {
             Snackbar.make(binding.root, R.string.toast_sceneNameEmpty, Snackbar.LENGTH_LONG).show()
+            return
         }
+
+        if (scene.time.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneTimeEmpty, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        val isUpdate = intent.hasExtra("scene_edit") || scene.id != 0L
+        
+        if (isUpdate) {
+            val index = project.scenes.indexOfFirst { it.id == scene.id }
+            if (index != -1) {
+                project.scenes[index] = scene.copy(shots = project.scenes[index].shots)
+            }
+        } else {
+            scene.id = System.currentTimeMillis()
+            val newScene = scene.copy(shots = mutableListOf())
+            project.scenes.add(newScene)
+        }
+        
+        app.projects.update(project)
+        setResult(RESULT_OK)
+        finish()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

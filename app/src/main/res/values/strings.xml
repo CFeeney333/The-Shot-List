@@ -33,6 +33,7 @@
     <string name="hint_sceneTime">INT / EXT</string>
     <string name="content_description_addScene">Add Scene</string>
     <string name="toast_sceneNameEmpty">Please Enter a Scene Name</string>
+    <string name="toast_sceneTimeEmpty">Please Select a Scene Time (INT/EXT)</string>
     <string name="title_shots">Shots</string>
     <string name="title_shots_for">Shots for %1$s</string>
     <string name="toast_shotNameEmpty">Please Enter a Shot Name</string>
