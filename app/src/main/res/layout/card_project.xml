@@ -1,45 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/cardView"
+    style="@style/Widget.TheShotList.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="4dp"
-    app:strokeColor="@color/border_primary"
-    app:strokeWidth="1dp">
+    android:layout_margin="8dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:background="@color/bg_primary">
+        android:padding="16dp">
+
+        <CheckBox
+            android:id="@+id/projectCheckBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:buttonTint="@color/accent_primary"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/projectTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
             android:text="@string/label_projectTitle"
-            android:textColor="@color/text_primary"
+            android:textColor="@color/accent_primary"
             android:textSize="20sp"
             android:textStyle="bold"
+            android:layout_marginStart="8dp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintStart_toEndOf="@+id/projectCheckBox"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_goneMarginStart="0dp" />
 
         <TextView
             android:id="@+id/projectDescription"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
             android:text="@string/label_projectDescription"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:layout_marginStart="8dp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/projectTitle" />
+            app:layout_constraintStart_toEndOf="@+id/projectCheckBox"
+            app:layout_constraintTop_toBottomOf="@+id/projectTitle"
+            app:layout_goneMarginStart="0dp" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

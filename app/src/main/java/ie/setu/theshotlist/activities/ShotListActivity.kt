@@ -2,6 +2,7 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.appcompat.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -21,6 +22,8 @@ import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
 import androidx.core.view.isGone
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
@@ -29,13 +32,89 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private var currentSearchText: String = ""
     private var scene = SceneModel()
     private var project = ProjectModel()
+    private var isSelectionMode = false
+    private lateinit var itemTouchHelper: ItemTouchHelper
 
     override fun onShotClick(shot: ShotModel) {
-        val launcherIntent = Intent(this, ShotActivity::class.java)
-        launcherIntent.putExtra("shot_edit", shot)
-        launcherIntent.putExtra("scene", scene)
-        launcherIntent.putExtra("project", project)
-        getClickResult.launch(launcherIntent)
+        if (isSelectionMode) {
+            toggleSelection(shot)
+        } else {
+            val launcherIntent = Intent(this, ShotActivity::class.java)
+            launcherIntent.putExtra("shot_edit", shot)
+            launcherIntent.putExtra("scene", scene)
+            launcherIntent.putExtra("project", project)
+            getClickResult.launch(launcherIntent)
+        }
+    }
+
+    override fun onShotLongClick(shot: ShotModel) {
+        if (!isSelectionMode) {
+            isSelectionMode = true
+            invalidateOptionsMenu()
+        }
+        toggleSelection(shot)
+    }
+
+    override fun onStartDrag(viewHolder: RecyclerView.ViewHolder) {
+        itemTouchHelper.startDrag(viewHolder)
+    }
+
+    private fun toggleSelection(shot: ShotModel) {
+        val adapter = binding.recyclerView.adapter as ShotAdapter
+        adapter.isSelectionMode = true
+        adapter.toggleSelection(shot.id)
+        updateUI()
+    }
+
+    private fun updateUI() {
+        val adapter = binding.recyclerView.adapter as ShotAdapter
+        val count = adapter.selectedShotIds.size
+        
+        if (isSelectionMode) {
+            binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbar.setNavigationIcon(R.drawable.ic_close)
+            binding.toolbar.setNavigationOnClickListener { 
+                exitSelectionMode()
+            }
+        } else {
+            binding.toolbarTitle.text = getString(R.string.app_name)
+            binding.toolbar.setNavigationIcon(R.drawable.ic_back)
+            binding.toolbar.setNavigationOnClickListener { 
+                finish()
+            }
+        }
+
+        invalidateOptionsMenu()
+    }
+
+    private fun exitSelectionMode() {
+        isSelectionMode = false
+        val adapter = binding.recyclerView.adapter as ShotAdapter
+        adapter.clearSelection()
+        adapter.isSelectionMode = false
+        updateUI()
+    }
+
+    private fun showDeleteSelectedConfirmationDialog() {
+        val adapter = binding.recyclerView.adapter as ShotAdapter
+        val selectedIds = adapter.selectedShotIds.toList()
+        
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_delete_shots_title)
+        builder.setMessage(getString(R.string.dialog_delete_shots_message, selectedIds.size))
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            selectedIds.forEach { id ->
+                val shotToDelete = scene.shots.find { it.id == id }
+                if (shotToDelete != null) {
+                    scene.shots.remove(shotToDelete)
+                }
+            }
+            app.projects.update(project)
+            applyFilters()
+            exitSelectionMode()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getClickResult =
@@ -70,6 +149,24 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = ShotAdapter(scene.shots, this)
+
+        itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
+            override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+                val adapter = recyclerView.adapter as ShotAdapter
+                val fromPos = viewHolder.bindingAdapterPosition
+                val toPos = target.bindingAdapterPosition
+                adapter.onItemMove(fromPos, toPos)
+                app.projects.update(project)
+                return true
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
+
+            override fun isLongPressDragEnabled(): Boolean {
+                return false
+            }
+        })
+        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
 
         binding.fab.setOnClickListener {
             val launcherIntent = Intent(this, ShotActivity::class.java)
@@ -131,23 +228,68 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_shot_list, menu)
-        val searchItem = menu.findItem(R.id.item_search)
-        val searchView = searchItem.actionView as SearchView
-
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
+        if (isSelectionMode) {
+            menuInflater.inflate(R.menu.menu_project_selection, menu)
+            val adapter = binding.recyclerView.adapter as ShotAdapter
+            val count = adapter.selectedShotIds.size
+            
+            menu.findItem(R.id.item_select_all)?.let { item ->
+                if (count == adapter.itemCount && count > 0) {
+                    item.setIcon(R.drawable.ic_deselect_all)
+                } else {
+                    item.setIcon(R.drawable.ic_select_all)
+                }
             }
+            menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
+        } else {
+            menuInflater.inflate(R.menu.menu_shot_list, menu)
+            val searchItem = menu.findItem(R.id.item_search)
+            val searchView = searchItem.actionView as SearchView
 
-            override fun onQueryTextChange(newText: String?): Boolean {
-                currentSearchText = newText ?: ""
-                applyFilters()
-                return true
+            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    return false
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    currentSearchText = newText ?: ""
+                    applyFilters()
+                    return true
+                }
+            })
+        }
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.item_select_all -> {
+                val adapter = binding.recyclerView.adapter as ShotAdapter
+                adapter.selectAll()
+                updateUI()
+                true
             }
-        })
-
-        return super.onCreateOptionsMenu(menu)
+            R.id.item_delete_selected -> {
+                showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_scene -> {
+                val launcherIntent = Intent(this, SceneActivity::class.java)
+                launcherIntent.putExtra("scene_edit", scene)
+                launcherIntent.putExtra("project", project)
+                getResult.launch(launcherIntent)
+                true
+            }
+            R.id.item_filter -> {
+                toggleFilters()
+                true
+            }
+            android.R.id.home -> {
+                finish()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     private fun applyFilters() {
@@ -173,43 +315,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         (binding.recyclerView.adapter as ShotAdapter).filterList(filteredList)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.item_edit_scene -> {
-                val launcherIntent = Intent(this, SceneActivity::class.java)
-                launcherIntent.putExtra("scene_edit", scene)
-                launcherIntent.putExtra("project", project)
-                getResult.launch(launcherIntent)
-            }
-            R.id.item_delete_scene -> {
-                showDeleteSceneConfirmationDialog()
-            }
-            R.id.item_filter -> {
-                toggleFilters()
-            }
-            R.id.item_deleteAll -> {
-                showDeleteAllConfirmationDialog()
-            }
-            android.R.id.home -> {
-                finish()
-            }
-        }
-        return super.onOptionsItemSelected(item)
-    }
-
-    private fun showDeleteSceneConfirmationDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_scene)
-        builder.setMessage(R.string.dialog_message_delete_scene)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            project.scenes.remove(scene)
-            app.projects.update(project)
-            finish()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
-    }
-
     private fun toggleFilters() {
         val allLabel = getString(R.string.label_all)
         if (binding.filterLayout.isGone) {
@@ -220,19 +325,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             binding.spinnerMovementFilter.setText(allLabel, false)
             applyFilters()
         }
-    }
-
-    private fun showDeleteAllConfirmationDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_all)
-        builder.setMessage(R.string.dialog_message_delete_all)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            scene.shots.clear()
-            app.projects.update(project)
-            applyFilters()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
     }
 
     private val getResult =

@@ -92,4 +92,13 @@
     <string name="title_edit_shot">Edit Shot</string>
     <string name="title_new_shot">New Shot</string>
     <string name="title_for">For %1$s</string>
+    <string name="menu_edit_project">Edit Project</string>
+    <string name="label_project_stats">%1$d SCENES | %2$d SHOTS</string>
+    <string name="label_selected_count">%1$d SELECTED</string>
+    <string name="dialog_delete_projects_title">Delete Projects</string>
+    <string name="dialog_delete_projects_message">Are you sure you want to delete %1$d projects?</string>
+    <string name="dialog_delete_scenes_title">Delete Scenes</string>
+    <string name="dialog_delete_scenes_message">Are you sure you want to delete %1$d scenes?</string>
+    <string name="dialog_delete_shots_title">Delete Shots</string>
+    <string name="dialog_delete_shots_message">Are you sure you want to delete %1$d shots?</string>
 </resources>
