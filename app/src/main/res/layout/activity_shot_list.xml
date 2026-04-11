@@ -96,14 +96,25 @@
                 tools:text="Scene Name" />
 
             <TextView
-                android:id="@+id/sceneHeaderStats"
+                android:id="@+id/sceneHeaderLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textColor="@color/accent_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace"
+                tools:text="INT - LOCATION" />
+
+            <TextView
+                android:id="@+id/sceneHeaderStats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/text_secondary"
                 android:textSize="12sp"
                 android:fontFamily="monospace"
-                tools:text="0 SHOTS | INTERIOR" />
+                tools:text="0 SHOTS" />
 
             <TextView
                 android:id="@+id/sceneHeaderDescription"
