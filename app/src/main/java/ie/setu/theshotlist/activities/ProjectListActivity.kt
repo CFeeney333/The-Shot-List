@@ -1,8 +1,8 @@
 package ie.setu.theshotlist.activities
 
-import android.view.ActionMode
 import android.content.Intent
 import android.os.Bundle
+import androidx.appcompat.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,7 +55,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
 
     override fun onProjectLongClick(project: ProjectModel) {
         if (actionMode == null) {
-            actionMode = startActionMode(actionModeCallback)
+            actionMode = startSupportActionMode(actionModeCallback)
         }
         toggleSelection(project)
     }
@@ -69,7 +69,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         if (count == 0) {
             actionMode?.finish()
         } else {
-            actionMode?.title = "$count Selected"
+            actionMode?.title = getString(R.string.label_selected_count, count)
         }
     }
 
@@ -106,8 +106,8 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         val selectedIds = adapter.selectedProjectIds.toList()
         
         val builder = AlertDialog.Builder(this)
-        builder.setTitle("Delete Projects")
-        builder.setMessage("Are you sure you want to delete ${selectedIds.size} projects?")
+        builder.setTitle(R.string.dialog_delete_projects_title)
+        builder.setMessage(getString(R.string.dialog_delete_projects_message, selectedIds.size))
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             selectedIds.forEach { id ->
                 val projectToDelete = app.projects.findAll().find { it.id == id }

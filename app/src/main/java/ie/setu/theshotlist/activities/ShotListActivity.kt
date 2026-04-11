@@ -2,6 +2,7 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.appcompat.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -29,13 +30,88 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private var currentSearchText: String = ""
     private var scene = SceneModel()
     private var project = ProjectModel()
+    private var actionMode: ActionMode? = null
 
     override fun onShotClick(shot: ShotModel) {
-        val launcherIntent = Intent(this, ShotActivity::class.java)
-        launcherIntent.putExtra("shot_edit", shot)
-        launcherIntent.putExtra("scene", scene)
-        launcherIntent.putExtra("project", project)
-        getClickResult.launch(launcherIntent)
+        if (actionMode != null) {
+            toggleSelection(shot)
+        } else {
+            val launcherIntent = Intent(this, ShotActivity::class.java)
+            launcherIntent.putExtra("shot_edit", shot)
+            launcherIntent.putExtra("scene", scene)
+            launcherIntent.putExtra("project", project)
+            getClickResult.launch(launcherIntent)
+        }
+    }
+
+    override fun onShotLongClick(shot: ShotModel) {
+        if (actionMode == null) {
+            actionMode = startSupportActionMode(actionModeCallback)
+        }
+        toggleSelection(shot)
+    }
+
+    private fun toggleSelection(shot: ShotModel) {
+        val adapter = binding.recyclerView.adapter as ShotAdapter
+        adapter.isSelectionMode = true
+        adapter.toggleSelection(shot.id)
+        
+        val count = adapter.selectedShotIds.size
+        if (count == 0) {
+            actionMode?.finish()
+        } else {
+            actionMode?.title = getString(R.string.label_selected_count, count)
+        }
+    }
+
+    private val actionModeCallback = object : ActionMode.Callback {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            val inflater = mode.menuInflater
+            inflater.inflate(R.menu.menu_project_selection, menu)
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+            return false
+        }
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            return when (item.itemId) {
+                R.id.item_delete_selected -> {
+                    showDeleteSelectedConfirmationDialog(mode)
+                    true
+                }
+                else -> false
+            }
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) {
+            val adapter = binding.recyclerView.adapter as ShotAdapter
+            adapter.clearSelection()
+            actionMode = null
+        }
+    }
+
+    private fun showDeleteSelectedConfirmationDialog(mode: ActionMode) {
+        val adapter = binding.recyclerView.adapter as ShotAdapter
+        val selectedIds = adapter.selectedShotIds.toList()
+        
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_delete_shots_title)
+        builder.setMessage(getString(R.string.dialog_delete_shots_message, selectedIds.size))
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            selectedIds.forEach { id ->
+                val shotToDelete = scene.shots.find { it.id == id }
+                if (shotToDelete != null) {
+                    scene.shots.remove(shotToDelete)
+                }
+            }
+            app.projects.update(project)
+            applyFilters()
+            mode.finish()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getClickResult =

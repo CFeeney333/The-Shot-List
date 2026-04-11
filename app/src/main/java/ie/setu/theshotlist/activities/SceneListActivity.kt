@@ -2,7 +2,7 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.ActionMode
+import androidx.appcompat.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,7 +70,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     override fun onSceneLongClick(scene: SceneModel) {
         if (actionMode == null) {
-            actionMode = startActionMode(actionModeCallback)
+            actionMode = startSupportActionMode(actionModeCallback)
         }
         toggleSelection(scene)
     }
@@ -84,7 +84,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         if (count == 0) {
             actionMode?.finish()
         } else {
-            actionMode?.title = "$count Selected"
+            actionMode?.title = getString(R.string.label_selected_count, count)
         }
     }
 
@@ -121,8 +121,8 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         val selectedIds = adapter.selectedSceneIds.toList()
         
         val builder = AlertDialog.Builder(this)
-        builder.setTitle("Delete Scenes")
-        builder.setMessage("Are you sure you want to delete ${selectedIds.size} scenes?")
+        builder.setTitle(R.string.dialog_delete_scenes_title)
+        builder.setMessage(getString(R.string.dialog_delete_scenes_message, selectedIds.size))
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             selectedIds.forEach { id ->
                 val sceneToDelete = project.scenes.find { it.id == id }
