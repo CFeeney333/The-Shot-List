@@ -8,10 +8,12 @@ import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardShotBinding
 import ie.setu.theshotlist.models.ShotModel
+import java.util.Collections
 
 interface ShotListener {
     fun onShotClick(shot: ShotModel)
     fun onShotLongClick(shot: ShotModel)
+    fun onStartDrag(viewHolder: RecyclerView.ViewHolder)
 }
 
 class ShotAdapter(private var shots: List<ShotModel>, private val listener: ShotListener) :
@@ -62,6 +64,20 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
         notifyDataSetChanged()
     }
 
+    fun onItemMove(fromPosition: Int, toPosition: Int): Boolean {
+        if (fromPosition < toPosition) {
+            for (i in fromPosition until toPosition) {
+                Collections.swap(shots, i, i + 1)
+            }
+        } else {
+            for (i in fromPosition downTo toPosition + 1) {
+                Collections.swap(shots, i, i - 1)
+            }
+        }
+        notifyItemMoved(fromPosition, toPosition)
+        return true
+    }
+
     class MainHolder(private val binding: CardShotBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean) {
@@ -95,6 +111,13 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
 
             binding.shotCheckBox.setOnClickListener {
                 listener.onShotLongClick(shot)
+            }
+
+            binding.dragHandle.setOnTouchListener { _, event ->
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                    listener.onStartDrag(this)
+                }
+                false
             }
         }
     }

@@ -22,6 +22,8 @@ import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
 import androidx.core.view.isGone
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
@@ -31,6 +33,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private var scene = SceneModel()
     private var project = ProjectModel()
     private var isSelectionMode = false
+    private lateinit var itemTouchHelper: ItemTouchHelper
 
     override fun onShotClick(shot: ShotModel) {
         if (isSelectionMode) {
@@ -50,6 +53,10 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             invalidateOptionsMenu()
         }
         toggleSelection(shot)
+    }
+
+    override fun onStartDrag(viewHolder: RecyclerView.ViewHolder) {
+        itemTouchHelper.startDrag(viewHolder)
     }
 
     private fun toggleSelection(shot: ShotModel) {
@@ -142,6 +149,24 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         binding.recyclerView.adapter = ShotAdapter(scene.shots, this)
+
+        itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
+            override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+                val adapter = recyclerView.adapter as ShotAdapter
+                val fromPos = viewHolder.bindingAdapterPosition
+                val toPos = target.bindingAdapterPosition
+                adapter.onItemMove(fromPos, toPos)
+                app.projects.update(project)
+                return true
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
+
+            override fun isLongPressDragEnabled(): Boolean {
+                return false
+            }
+        })
+        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
 
         binding.fab.setOnClickListener {
             val launcherIntent = Intent(this, ShotActivity::class.java)
