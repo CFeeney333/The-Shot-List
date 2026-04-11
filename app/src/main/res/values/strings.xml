@@ -30,6 +30,7 @@
     <string name="hint_sceneName">Scene Name</string>
     <string name="hint_sceneDescription">Scene Description</string>
     <string name="hint_sceneLocation">Scene Location</string>
+    <string name="hint_sceneTime">INT / EXT</string>
     <string name="content_description_addScene">Add Scene</string>
     <string name="toast_sceneNameEmpty">Please Enter a Scene Name</string>
     <string name="title_shots">Shots</string>

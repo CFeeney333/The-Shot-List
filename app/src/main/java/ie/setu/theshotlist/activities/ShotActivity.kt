@@ -81,7 +81,7 @@ class ShotActivity : AppCompatActivity() {
 
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
-            binding.toolbarTitle.text = "EDIT SHOT"
+            binding.toolbarTitle.setText(R.string.title_edit_shot)
             binding.toolbarSubtitle.text = shot.name.uppercase()
             binding.shotName.setText(shot.name)
             binding.shotDescription.setText(shot.description)
@@ -89,8 +89,8 @@ class ShotActivity : AppCompatActivity() {
             binding.shotMovement.setText(shot.movement, false)
             binding.btnAdd.setText(R.string.button_updateShot)
         } else {
-            binding.toolbarTitle.text = "NEW SHOT"
-            binding.toolbarSubtitle.text = "FOR ${scene.name.uppercase()}"
+            binding.toolbarTitle.setText(R.string.title_new_shot)
+            binding.toolbarSubtitle.text = getString(R.string.title_for, scene.name.uppercase())
             binding.shotSize.setText("-", false)
             binding.shotMovement.setText("-", false)
             binding.btnAdd.setText(R.string.button_addShot)

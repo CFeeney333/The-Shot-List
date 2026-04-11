@@ -4,6 +4,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -51,6 +52,11 @@ class SceneActivity : AppCompatActivity() {
         supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
+        // Setup Time Dropdown
+        val sceneTimes = resources.getStringArray(R.array.scene_times)
+        val timeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, sceneTimes)
+        binding.sceneTime.setAdapter(timeAdapter)
+
         binding.btnAdd.setOnClickListener {
             saveScene()
         }
@@ -62,11 +68,13 @@ class SceneActivity : AppCompatActivity() {
             binding.toolbarSubtitle.text = scene.name.uppercase()
             binding.sceneName.setText(scene.name)
             binding.sceneLocation.setText(scene.location)
+            binding.sceneTime.setText(scene.time, false)
             binding.sceneDescription.setText(scene.description)
             binding.btnAdd.setText(R.string.button_updateScene)
         } else {
             binding.toolbarTitle.setText(R.string.title_new_scene)
             binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
+            binding.sceneTime.setText("-", false)
             binding.btnAdd.setText(R.string.button_addScene)
         }
     }
@@ -74,6 +82,7 @@ class SceneActivity : AppCompatActivity() {
     private fun saveScene() {
         scene.name = binding.sceneName.text.toString()
         scene.location = binding.sceneLocation.text.toString()
+        scene.time = binding.sceneTime.text.toString()
         scene.description = binding.sceneDescription.text.toString()
 
         if (scene.name.isNotEmpty()) {

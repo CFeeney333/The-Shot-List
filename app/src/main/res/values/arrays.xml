@@ -30,4 +30,11 @@
         <item>Tracking</item>
         <item>Whip Pan</item>
     </string-array>
+
+    <string-array name="scene_times">
+        <item>-</item>
+        <item>INT</item>
+        <item>EXT</item>
+        <item>INT/EXT</item>
+    </string-array>
 </resources>
