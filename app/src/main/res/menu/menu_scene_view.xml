@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/item_add_shot"
+        android:icon="@drawable/ic_add"
+        android:title="@string/menu_addShot"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_edit_scene"
+        android:icon="@drawable/ic_edit"
+        android:title="@string/menu_editScene"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_delete_scene"
+        android:title="@string/menu_deleteScene"
+        app:showAsAction="never" />
+</menu>

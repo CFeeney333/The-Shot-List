@@ -8,7 +8,6 @@ import ie.setu.theshotlist.models.ProjectModel
 
 interface ProjectListener {
     fun onProjectClick(project: ProjectModel)
-    fun onDeleteProjectClick(project: ProjectModel)
 }
 
 class ProjectAdapter(private var projects: List<ProjectModel>,
@@ -36,7 +35,6 @@ class ProjectAdapter(private var projects: List<ProjectModel>,
             binding.projectTitle.text = project.title
             binding.projectDescription.text = project.description
             binding.root.setOnClickListener { listener.onProjectClick(project) }
-            binding.deleteProject.setOnClickListener { listener.onDeleteProjectClick(project) }
         }
     }
 }

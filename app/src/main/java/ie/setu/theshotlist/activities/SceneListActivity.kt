@@ -42,7 +42,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         
-        binding.toolbarTitle.text = project.title
+        updateHeader()
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
@@ -60,19 +60,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         launcherIntent.putExtra("project_id", project.id)
         launcherIntent.putExtra("scene_id", scene.id)
         getClickResult.launch(launcherIntent)
-    }
-
-    override fun onDeleteSceneClick(scene: SceneModel) {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_scene)
-        builder.setMessage(R.string.dialog_message_delete_scene)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            project.scenes.remove(scene)
-            app.projects.update(project)
-            loadScenes()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
     }
 
     private val getResult =
@@ -99,7 +86,16 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     private fun refreshProject() {
         project = app.projects.findById(projectId) ?: ProjectModel()
-        binding.toolbarTitle.text = project.title
+        updateHeader()
+    }
+
+    private fun updateHeader() {
+        binding.projectHeaderTitle.text = project.title
+        binding.projectHeaderDescription.text = project.description
+        
+        val sceneCount = project.scenes.size
+        val shotCount = project.scenes.sumOf { it.shots.size }
+        binding.projectHeaderStats.text = "$sceneCount SCENES | $shotCount SHOTS"
     }
 
     private fun loadScenes() {
@@ -142,6 +138,15 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.item_edit_project -> {
+                val launcherIntent = Intent(this, ProjectActivity::class.java)
+                launcherIntent.putExtra("project_edit", project)
+                launcherIntent.putExtra("edit_mode", true)
+                getResult.launch(launcherIntent)
+            }
+            R.id.item_delete_project -> {
+                showDeleteProjectConfirmationDialog()
+            }
             R.id.item_deleteAll -> {
                 showDeleteAllConfirmationDialog()
             }
@@ -150,6 +155,18 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun showDeleteProjectConfirmationDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle(R.string.dialog_title_delete_project)
+        builder.setMessage(R.string.dialog_message_delete_project)
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            app.projects.delete(project)
+            finish()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private fun showDeleteAllConfirmationDialog() {

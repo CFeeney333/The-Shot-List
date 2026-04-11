@@ -4,6 +4,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -18,15 +19,11 @@ class SceneActivity : AppCompatActivity() {
     var scene = SceneModel()
     var project = ProjectModel()
     lateinit var app: MainApp
-    var update = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySceneBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        binding.toolbarAdd.title = title
-        setSupportActionBar(binding.toolbarAdd)
 
         app = application as MainApp
 
@@ -40,37 +37,95 @@ class SceneActivity : AppCompatActivity() {
         }
 
         if (intent.hasExtra("scene_edit")) {
-            update = true
             scene = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra("scene_edit", SceneModel::class.java)!!
             } else {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("scene_edit")!!
             }
-            binding.sceneName.setText(scene.name)
-            binding.sceneDescription.setText(scene.description)
-            binding.sceneLocation.setText(scene.location)
-            binding.btnAdd.setText(R.string.button_updateScene)
+            showEditMode(true)
+        } else {
+            showEditMode(false)
         }
+
+        setSupportActionBar(binding.toolbarAdd)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+
+        // Setup Dropdowns
+        val settings = resources.getStringArray(R.array.scene_times)
+        val settingAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, settings)
+        binding.sceneTime.setAdapter(settingAdapter)
+
+        val timesOfDay = resources.getStringArray(R.array.scene_times_of_day)
+        val timeOfDayAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, timesOfDay)
+        binding.sceneTimeOfDay.setAdapter(timeOfDayAdapter)
 
         binding.btnAdd.setOnClickListener {
-            scene.name = binding.sceneName.text.toString()
-            scene.description = binding.sceneDescription.text.toString()
-            scene.location = binding.sceneLocation.text.toString()
-
-            if (scene.name.isNotEmpty()) {
-                if (update) {
-                    app.projects.update(project)
-                } else {
-                    project.scenes.add(scene.copy())
-                    app.projects.update(project)
-                }
-                setResult(RESULT_OK)
-                finish()
-            } else {
-                Snackbar.make(it, R.string.toast_sceneNameEmpty, Snackbar.LENGTH_LONG).show()
-            }
+            saveScene()
         }
+    }
+
+    private fun showEditMode(isUpdate: Boolean) {
+        if (isUpdate) {
+            binding.toolbarTitle.setText(R.string.title_edit_scene)
+            binding.toolbarSubtitle.text = scene.name.uppercase()
+            binding.sceneName.setText(scene.name)
+            binding.sceneLocation.setText(scene.location)
+            binding.sceneTime.setText(scene.environment, false)
+            binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
+            binding.sceneDescription.setText(scene.description)
+            binding.btnAdd.setText(R.string.button_updateScene)
+        } else {
+            binding.toolbarTitle.setText(R.string.title_new_scene)
+            binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
+            binding.btnAdd.setText(R.string.button_addScene)
+        }
+    }
+
+    private fun saveScene() {
+        scene.name = binding.sceneName.text.toString()
+        scene.location = binding.sceneLocation.text.toString()
+        scene.environment = binding.sceneTime.text.toString()
+        scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
+        scene.description = binding.sceneDescription.text.toString()
+
+        if (scene.name.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneNameEmpty, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        if (scene.location.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneLocationEmpty, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        if (scene.environment.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneEnvironmentEmpty, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        if (scene.timeOfDay.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneTimeOfDayEmpty, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        val isUpdate = intent.hasExtra("scene_edit") || scene.id != 0L
+        
+        if (isUpdate) {
+            val index = project.scenes.indexOfFirst { it.id == scene.id }
+            if (index != -1) {
+                project.scenes[index] = scene.copy(shots = project.scenes[index].shots)
+            }
+        } else {
+            scene.id = System.currentTimeMillis()
+            val newScene = scene.copy(shots = mutableListOf())
+            project.scenes.add(newScene)
+        }
+        
+        app.projects.update(project)
+        setResult(RESULT_OK)
+        finish()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -81,6 +136,9 @@ class SceneActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.item_cancel -> {
+                finish()
+            }
+            android.R.id.home -> {
                 finish()
             }
         }

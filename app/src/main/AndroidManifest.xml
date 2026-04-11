@@ -37,9 +37,6 @@
         <activity
             android:name=".activities.ShotListActivity"
             android:exported="false" />
-        <activity
-            android:name=".MainActivity"
-            android:exported="true" />
     </application>
 
 </manifest>

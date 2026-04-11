@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-
     <item
         android:id="@+id/item_search_scenes"
         android:icon="@drawable/ic_search"
         android:title="@string/menu_search_scenes"
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />
-
+    <item
+        android:id="@+id/item_edit_project"
+        android:icon="@drawable/ic_edit"
+        android:title="Edit Project"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_delete_project"
+        android:icon="@drawable/ic_delete"
+        android:title="Delete Project"
+        app:showAsAction="ifRoom" />
     <item
         android:id="@+id/item_deleteAll"
-        android:title="@string/menu_deleteAll"
+        android:title="@string/menu_deleteAll_scenes"
         app:showAsAction="never" />
 </menu>

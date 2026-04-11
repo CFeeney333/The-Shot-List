@@ -16,29 +16,14 @@
 
         <TextView
             android:id="@+id/shotName"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"
             android:layout_alignParentTop="true"
-            android:layout_toStartOf="@+id/btnDelete"
             android:textColor="@color/accent_primary"
             android:textSize="18sp"
             android:textStyle="bold"
             tools:text="Name of the Shot" />
-
-        <ImageButton
-            android:id="@+id/btnDelete"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_alignTop="@id/shotName"
-            android:layout_marginTop="-12dp"
-            android:background="?android:attr/selectableItemBackground"
-            android:contentDescription="@string/content_description_delete"
-            android:minHeight="48dp"
-            android:minWidth="48dp"
-            android:src="@drawable/ic_delete"
-            app:tint="@color/text_primary" />
 
         <TextView
             android:id="@+id/shotDescription"

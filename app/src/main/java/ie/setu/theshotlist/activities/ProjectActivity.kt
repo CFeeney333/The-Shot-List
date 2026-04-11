@@ -4,6 +4,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -16,7 +17,7 @@ class ProjectActivity : AppCompatActivity() {
     private lateinit var binding: ActivityProjectBinding
     var project = ProjectModel()
     lateinit var app: MainApp
-    var edit = false
+    private var isEditing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,43 +26,65 @@ class ProjectActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         app = application as MainApp
 
         if (intent.hasExtra("project_edit")) {
-            edit = true
             project = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra("project_edit", ProjectModel::class.java)!!
             } else {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project_edit")!!
             }
-            binding.projectTitle.setText(project.title)
-            binding.projectDescription.setText(project.description)
-            binding.btnAdd.setText(R.string.button_updateProject)
+            showEditMode(true)
+        } else {
+            showEditMode(false)
         }
 
         binding.btnAdd.setOnClickListener {
-            project.title = binding.projectTitle.text.toString()
-            project.description = binding.projectDescription.text.toString()
-            if (project.title.isEmpty()) {
-                Snackbar.make(it, R.string.toast_projectTitleEmpty, Snackbar.LENGTH_LONG)
-                    .show()
+            saveProject()
+        }
+    }
+
+    private fun showEditMode(isUpdate: Boolean) {
+        isEditing = true
+        binding.projectEditForm.visibility = android.view.View.VISIBLE
+        
+        if (isUpdate) {
+            binding.toolbarTitle.text = "EDIT PROJECT"
+            binding.toolbarSubtitle.text = project.title.uppercase()
+            binding.projectTitle.setText(project.title)
+            binding.projectDescription.setText(project.description)
+            binding.btnAdd.setText(R.string.button_updateProject)
+        } else {
+            binding.toolbarTitle.text = "NEW PROJECT"
+            binding.toolbarSubtitle.text = "PRODUCTION SLATE"
+            binding.btnAdd.setText(R.string.button_addProject)
+        }
+        invalidateOptionsMenu()
+    }
+
+    private fun saveProject() {
+        project.title = binding.projectTitle.text.toString()
+        project.description = binding.projectDescription.text.toString()
+
+        if (project.title.isNotEmpty()) {
+            if (intent.hasExtra("project_edit")) {
+                app.projects.update(project.copy())
             } else {
-                if (edit) {
-                    app.projects.update(project.copy())
-                } else {
-                    app.projects.create(project.copy())
-                }
-                setResult(RESULT_OK)
-                finish()
+                app.projects.create(project.copy())
             }
+            setResult(RESULT_OK)
+            finish()
+        } else {
+            Snackbar.make(binding.root, R.string.toast_projectTitleEmpty, Snackbar.LENGTH_LONG).show()
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_shot, menu) // Reusing shot menu for cancel
+        menuInflater.inflate(R.menu.menu_shot, menu)
         return super.onCreateOptionsMenu(menu)
     }
 
@@ -75,5 +98,18 @@ class ProjectActivity : AppCompatActivity() {
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    private fun deleteProject() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.dialog_title_delete_project)
+            .setMessage(R.string.dialog_message_delete_project)
+            .setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+                app.projects.delete(project)
+                setResult(RESULT_OK)
+                finish()
+            }
+            .setNegativeButton(R.string.dialog_negative_cancel, null)
+            .show()
     }
 }

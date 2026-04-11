@@ -27,11 +27,9 @@ class ShotActivity : AppCompatActivity() {
         binding = ActivityShotBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.toolbarAdd.title = title
-        setSupportActionBar(binding.toolbarAdd)
-
         app = application as MainApp
 
+        // Retrieve Hierarchy
         if (intent.hasExtra("project")) {
             project = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra("project", ProjectModel::class.java)!!
@@ -50,6 +48,11 @@ class ShotActivity : AppCompatActivity() {
             }
         }
 
+        // Action Toolbar
+        setSupportActionBar(binding.toolbarAdd)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+
         // Setup Dropdowns
         val shotSizes = resources.getStringArray(R.array.shot_sizes)
         val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
@@ -59,55 +62,68 @@ class ShotActivity : AppCompatActivity() {
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.shotMovement.setAdapter(movementAdapter)
 
-        // Set Defaults for new shot
-        binding.shotSize.setText("-", false)
-        binding.shotMovement.setText("-", false)
-
-        var update = false
         if (intent.hasExtra("shot_edit")) {
-            update = true
             shot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra("shot_edit", ShotModel::class.java)!!
             } else {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("shot_edit")!!
             }
-            binding.shotName.setText(shot.name)
-            binding.shotDescription.setText(shot.description)
-            binding.shotSize.setText(shot.size, false) // `false` prevents dropdown from showing on load
-            binding.shotMovement.setText(shot.movement, false)
-            binding.btnAdd.setText(R.string.button_updateShot)
+            showEditMode(true)
+        } else {
+            showEditMode(false)
         }
 
-        binding.btnAdd.setOnClickListener() {
-            shot.name = binding.shotName.text.toString()
-            shot.description = binding.shotDescription.text.toString()
-            shot.size = binding.shotSize.text.toString()
-            shot.movement = binding.shotMovement.text.toString()
-            
-            if (shot.name.isNotEmpty()) {
-                if (update) {
-                    val index = scene.shots.indexOfFirst { it.id == shot.id }
-                    if (index != -1) {
-                        scene.shots[index] = shot.copy()
-                    }
-                } else {
-                    shot.id = System.currentTimeMillis() // Simple ID generation
-                    scene.shots.add(shot.copy())
-                }
-                
-                // Ensure the scene in the project is also updated
-                val sceneIndex = project.scenes.indexOfFirst { it.id == scene.id }
-                if (sceneIndex != -1) {
-                    project.scenes[sceneIndex] = scene
-                }
+        binding.btnAdd.setOnClickListener {
+            saveShot()
+        }
+    }
 
-                app.projects.update(project)
-                setResult(RESULT_OK)
-                finish()
+    private fun showEditMode(isUpdate: Boolean) {
+        if (isUpdate) {
+            binding.toolbarTitle.setText(R.string.title_edit_shot)
+            binding.toolbarSubtitle.text = shot.name.uppercase()
+            binding.shotName.setText(shot.name)
+            binding.shotDescription.setText(shot.description)
+            binding.shotSize.setText(shot.size, false)
+            binding.shotMovement.setText(shot.movement, false)
+            binding.btnAdd.setText(R.string.button_updateShot)
+        } else {
+            binding.toolbarTitle.setText(R.string.title_new_shot)
+            binding.toolbarSubtitle.text = getString(R.string.title_for, scene.name.uppercase())
+            binding.shotSize.setText("-", false)
+            binding.shotMovement.setText("-", false)
+            binding.btnAdd.setText(R.string.button_addShot)
+        }
+    }
+
+    private fun saveShot() {
+        shot.name = binding.shotName.text.toString()
+        shot.description = binding.shotDescription.text.toString()
+        shot.size = binding.shotSize.text.toString()
+        shot.movement = binding.shotMovement.text.toString()
+
+        if (shot.name.isNotEmpty()) {
+            val isUpdate = intent.hasExtra("shot_edit") || shot.id != 0L
+            
+            val sceneFromProject = project.scenes.find { it.id == scene.id } ?: scene
+
+            if (isUpdate) {
+                val index = sceneFromProject.shots.indexOfFirst { it.id == shot.id }
+                if (index != -1) {
+                    sceneFromProject.shots[index] = shot.copy()
+                }
             } else {
-                Snackbar.make(it, R.string.toast_shotNameEmpty, Snackbar.LENGTH_LONG).show()
+                shot.id = System.currentTimeMillis()
+                sceneFromProject.shots.add(shot.copy())
             }
+
+            app.projects.update(project)
+
+            setResult(RESULT_OK)
+            finish()
+        } else {
+            Snackbar.make(binding.root, R.string.toast_shotNameEmpty, Snackbar.LENGTH_LONG).show()
         }
     }
 
@@ -119,6 +135,9 @@ class ShotActivity : AppCompatActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.item_cancel -> {
+                finish()
+            }
+            android.R.id.home -> {
                 finish()
             }
         }
