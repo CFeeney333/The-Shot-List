@@ -79,7 +79,10 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
 
         fun bind(scene: SceneModel, listener: SceneListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.sceneIndex.text = String.format(Locale.US, "%02d", adapterPosition + 1)
+            binding.sceneName.text = scene.name
+            binding.sceneName.visibility = if (scene.name.isEmpty()) View.GONE else View.VISIBLE
             binding.sceneDescription.text = scene.description
+            binding.sceneDescription.visibility = if (scene.description.isEmpty()) View.GONE else View.VISIBLE
             binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.environment, scene.location, scene.timeOfDay)
             
             binding.sceneCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE

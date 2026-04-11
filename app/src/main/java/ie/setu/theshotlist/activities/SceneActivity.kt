@@ -70,6 +70,7 @@ class SceneActivity : AppCompatActivity() {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_scene)
             binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.id.toString().takeLast(4)) // Temporary or just project name
+            binding.sceneName.setText(scene.name)
             binding.sceneLocation.setText(scene.location)
             binding.sceneTime.setText(scene.environment, false)
             binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
@@ -83,6 +84,7 @@ class SceneActivity : AppCompatActivity() {
     }
 
     private fun saveScene() {
+        scene.name = binding.sceneName.text.toString()
         scene.location = binding.sceneLocation.text.toString()
         scene.environment = binding.sceneTime.text.toString()
         scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
