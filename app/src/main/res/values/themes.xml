@@ -30,6 +30,7 @@
         <item name="windowActionModeOverlay">true</item>
         <item name="android:actionModeStyle">@style/Widget.TheShotList.ActionMode</item>
         <item name="actionModeStyle">@style/Widget.TheShotList.ActionMode</item>
+        <item name="actionModeTheme">@style/ThemeOverlay.TheShotList.ActionMode</item>
         <item name="android:actionModeCloseDrawable">@drawable/ic_close</item>
         <item name="actionModeCloseDrawable">@drawable/ic_close</item>
     </style>
@@ -40,6 +41,7 @@
     <style name="Widget.TheShotList.ActionMode" parent="Widget.AppCompat.ActionMode">
         <item name="background">@color/studio_surface</item>
         <item name="titleTextStyle">@style/TextAppearance.TheShotList.ActionMode.Title</item>
+        <item name="android:background">@color/studio_surface</item>
     </style>
 
     <style name="TextAppearance.TheShotList.ActionMode.Title" parent="TextAppearance.AppCompat.Widget.ActionMode.Title">
@@ -70,6 +72,11 @@
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:colorBackground">@color/studio_surface</item>
         <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <style name="ThemeOverlay.TheShotList.ActionMode" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="android:background">@color/studio_surface</item>
+        <item name="background">@color/studio_surface</item>
     </style>
 
     <!-- Professional Studio style Card -->

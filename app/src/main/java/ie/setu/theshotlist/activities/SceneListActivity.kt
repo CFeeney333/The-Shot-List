@@ -90,6 +90,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     private val actionModeCallback = object : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
             val inflater = mode.menuInflater
             inflater.inflate(R.menu.menu_project_selection, menu)
             return true
@@ -113,6 +114,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             val adapter = binding.recyclerView.adapter as SceneAdapter
             adapter.clearSelection()
             actionMode = null
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
         }
     }
 

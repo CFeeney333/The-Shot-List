@@ -66,6 +66,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     private val actionModeCallback = object : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
             val inflater = mode.menuInflater
             inflater.inflate(R.menu.menu_project_selection, menu)
             return true
@@ -89,6 +90,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val adapter = binding.recyclerView.adapter as ShotAdapter
             adapter.clearSelection()
             actionMode = null
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
         }
     }
 
