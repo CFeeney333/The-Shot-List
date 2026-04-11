@@ -79,13 +79,33 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         val adapter = binding.recyclerView.adapter as SceneAdapter
         adapter.isSelectionMode = true
         adapter.toggleSelection(scene.id)
-        
+        updateActionModeUI()
+    }
+
+    private fun updateActionModeUI() {
+        val adapter = binding.recyclerView.adapter as SceneAdapter
         val count = adapter.selectedSceneIds.size
-        if (count == 0) {
+        
+        if (count == 0 && adapter.isSelectionMode) {
+            actionMode?.title = getString(R.string.label_selected_count, 0)
+        } else if (count == 0) {
             actionMode?.finish()
+            return
         } else {
             actionMode?.title = getString(R.string.label_selected_count, count)
         }
+
+        actionMode?.menu?.findItem(R.id.item_select_all)?.let { item ->
+            if (count == adapter.itemCount && count > 0) {
+                item.setIcon(R.drawable.ic_deselect_all)
+                item.setTitle(R.string.label_all)
+            } else {
+                item.setIcon(R.drawable.ic_select_all)
+                item.setTitle(R.string.label_all)
+            }
+        }
+        
+        actionMode?.menu?.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
     }
 
     private val actionModeCallback = object : ActionMode.Callback {
@@ -97,7 +117,8 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         }
 
         override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
-            return false
+            updateActionModeUI()
+            return true
         }
 
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
@@ -105,12 +126,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 R.id.item_select_all -> {
                     val adapter = binding.recyclerView.adapter as SceneAdapter
                     adapter.selectAll()
-                    val count = adapter.selectedSceneIds.size
-                    if (count == 0) {
-                        mode.finish()
-                    } else {
-                        mode.title = getString(R.string.label_selected_count, count)
-                    }
+                    updateActionModeUI()
                     true
                 }
                 R.id.item_delete_selected -> {
@@ -122,10 +138,10 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         }
 
         override fun onDestroyActionMode(mode: ActionMode) {
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
             val adapter = binding.recyclerView.adapter as SceneAdapter
             adapter.clearSelection()
             actionMode = null
-            supportActionBar?.setDisplayHomeAsUpEnabled(true)
         }
     }
 

@@ -64,24 +64,46 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         val adapter = binding.recyclerView.adapter as ProjectAdapter
         adapter.isSelectionMode = true
         adapter.toggleSelection(project.id)
-        
+        updateActionModeUI()
+    }
+
+    private fun updateActionModeUI() {
+        val adapter = binding.recyclerView.adapter as ProjectAdapter
         val count = adapter.selectedProjectIds.size
-        if (count == 0) {
+        
+        if (count == 0 && adapter.isSelectionMode) {
+            actionMode?.title = getString(R.string.label_selected_count, 0)
+        } else if (count == 0) {
             actionMode?.finish()
+            return
         } else {
             actionMode?.title = getString(R.string.label_selected_count, count)
         }
+
+        actionMode?.menu?.findItem(R.id.item_select_all)?.let { item ->
+            if (count == adapter.itemCount && count > 0) {
+                item.setIcon(R.drawable.ic_deselect_all)
+                item.setTitle(R.string.label_all)
+            } else {
+                item.setIcon(R.drawable.ic_select_all)
+                item.setTitle(R.string.label_all)
+            }
+        }
+        
+        actionMode?.menu?.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
     }
 
     private val actionModeCallback = object : ActionMode.Callback {
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
             val inflater = mode.menuInflater
             inflater.inflate(R.menu.menu_project_selection, menu)
             return true
         }
 
         override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
-            return false
+            updateActionModeUI()
+            return true
         }
 
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
@@ -89,12 +111,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
                 R.id.item_select_all -> {
                     val adapter = binding.recyclerView.adapter as ProjectAdapter
                     adapter.selectAll()
-                    val count = adapter.selectedProjectIds.size
-                    if (count == 0) {
-                        mode.finish()
-                    } else {
-                        mode.title = getString(R.string.label_selected_count, count)
-                    }
+                    updateActionModeUI()
                     true
                 }
                 R.id.item_delete_selected -> {
@@ -106,6 +123,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         }
 
         override fun onDestroyActionMode(mode: ActionMode) {
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
             val adapter = binding.recyclerView.adapter as ProjectAdapter
             adapter.clearSelection()
             actionMode = null
