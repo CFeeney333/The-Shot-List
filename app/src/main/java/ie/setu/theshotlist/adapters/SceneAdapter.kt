@@ -33,7 +33,7 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
         fun bind(scene: SceneModel, listener: SceneListener) {
             binding.sceneName.text = scene.name
             binding.sceneDescription.text = scene.description
-            binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.time, scene.location)
+            binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.time, scene.location, scene.timeOfDay)
             binding.root.setOnClickListener { listener.onSceneClick(scene) }
         }
     }
