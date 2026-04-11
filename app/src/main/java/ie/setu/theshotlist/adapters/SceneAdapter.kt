@@ -1,6 +1,7 @@
 package ie.setu.theshotlist.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
@@ -9,10 +10,14 @@ import ie.setu.theshotlist.models.SceneModel
 
 interface SceneListener {
     fun onSceneClick(scene: SceneModel)
+    fun onSceneLongClick(scene: SceneModel)
 }
 
 class SceneAdapter(private var scenes: List<SceneModel>, private val listener: SceneListener) :
     RecyclerView.Adapter<SceneAdapter.MainHolder>() {
+
+    var isSelectionMode = false
+    val selectedSceneIds = mutableSetOf<Long>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainHolder {
         val binding = CardSceneBinding
@@ -22,19 +27,53 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
 
     override fun onBindViewHolder(holder: MainHolder, position: Int) {
         val scene = scenes[holder.adapterPosition]
-        holder.bind(scene, listener)
+        holder.bind(scene, listener, isSelectionMode, selectedSceneIds.contains(scene.id))
     }
 
     override fun getItemCount(): Int = scenes.size
 
+    fun toggleSelection(sceneId: Long) {
+        if (selectedSceneIds.contains(sceneId)) {
+            selectedSceneIds.remove(sceneId)
+        } else {
+            selectedSceneIds.add(sceneId)
+        }
+        notifyDataSetChanged()
+    }
+
+    fun clearSelection() {
+        isSelectionMode = false
+        selectedSceneIds.clear()
+        notifyDataSetChanged()
+    }
+
     class MainHolder(private val binding: CardSceneBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(scene: SceneModel, listener: SceneListener) {
+        fun bind(scene: SceneModel, listener: SceneListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.sceneName.text = scene.name
             binding.sceneDescription.text = scene.description
             binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.environment, scene.location, scene.timeOfDay)
-            binding.root.setOnClickListener { listener.onSceneClick(scene) }
+            
+            binding.sceneCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.sceneCheckBox.isChecked = isSelected
+
+            binding.root.setOnClickListener { 
+                if (isSelectionMode) {
+                    listener.onSceneLongClick(scene)
+                } else {
+                    listener.onSceneClick(scene) 
+                }
+            }
+
+            binding.root.setOnLongClickListener {
+                listener.onSceneLongClick(scene)
+                true
+            }
+
+            binding.sceneCheckBox.setOnClickListener {
+                listener.onSceneLongClick(scene)
+            }
         }
     }
 }

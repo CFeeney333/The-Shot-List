@@ -2,6 +2,7 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +26,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     private var projectId: Long = 0L
     private var project = ProjectModel()
+    private var actionMode: ActionMode? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,10 +58,84 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     override fun onSceneClick(scene: SceneModel) {
-        val launcherIntent = Intent(this, ShotListActivity::class.java)
-        launcherIntent.putExtra("project_id", project.id)
-        launcherIntent.putExtra("scene_id", scene.id)
-        getClickResult.launch(launcherIntent)
+        if (actionMode != null) {
+            toggleSelection(scene)
+        } else {
+            val launcherIntent = Intent(this, ShotListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            launcherIntent.putExtra("scene_id", scene.id)
+            getClickResult.launch(launcherIntent)
+        }
+    }
+
+    override fun onSceneLongClick(scene: SceneModel) {
+        if (actionMode == null) {
+            actionMode = startActionMode(actionModeCallback)
+        }
+        toggleSelection(scene)
+    }
+
+    private fun toggleSelection(scene: SceneModel) {
+        val adapter = binding.recyclerView.adapter as SceneAdapter
+        adapter.isSelectionMode = true
+        adapter.toggleSelection(scene.id)
+        
+        val count = adapter.selectedSceneIds.size
+        if (count == 0) {
+            actionMode?.finish()
+        } else {
+            actionMode?.title = "$count Selected"
+        }
+    }
+
+    private val actionModeCallback = object : ActionMode.Callback {
+        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
+            val inflater = mode.menuInflater
+            inflater.inflate(R.menu.menu_project_selection, menu)
+            return true
+        }
+
+        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+            return false
+        }
+
+        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+            return when (item.itemId) {
+                R.id.item_delete_selected -> {
+                    showDeleteSelectedConfirmationDialog(mode)
+                    true
+                }
+                else -> false
+            }
+        }
+
+        override fun onDestroyActionMode(mode: ActionMode) {
+            val adapter = binding.recyclerView.adapter as SceneAdapter
+            adapter.clearSelection()
+            actionMode = null
+        }
+    }
+
+    private fun showDeleteSelectedConfirmationDialog(mode: ActionMode) {
+        val adapter = binding.recyclerView.adapter as SceneAdapter
+        val selectedIds = adapter.selectedSceneIds.toList()
+        
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Delete Scenes")
+        builder.setMessage("Are you sure you want to delete ${selectedIds.size} scenes?")
+        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
+            selectedIds.forEach { id ->
+                val sceneToDelete = project.scenes.find { it.id == id }
+                if (sceneToDelete != null) {
+                    project.scenes.remove(sceneToDelete)
+                }
+            }
+            app.projects.update(project)
+            loadScenes()
+            mode.finish()
+        }
+        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
+        builder.show()
     }
 
     private val getResult =
