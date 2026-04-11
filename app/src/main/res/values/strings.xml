@@ -92,4 +92,6 @@
     <string name="title_edit_shot">Edit Shot</string>
     <string name="title_new_shot">New Shot</string>
     <string name="title_for">For %1$s</string>
+    <string name="menu_edit_project">Edit Project</string>
+    <string name="label_project_stats">%1$d SCENES | %2$d SHOTS</string>
 </resources>

@@ -95,7 +95,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         
         val sceneCount = project.scenes.size
         val shotCount = project.scenes.sumOf { it.shots.size }
-        binding.projectHeaderStats.text = "$sceneCount SCENES | $shotCount SHOTS"
+        binding.projectHeaderStats.text = getString(R.string.label_project_stats, sceneCount, shotCount)
     }
 
     private fun loadScenes() {
@@ -144,9 +144,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 launcherIntent.putExtra("edit_mode", true)
                 getResult.launch(launcherIntent)
             }
-            R.id.item_delete_project -> {
-                showDeleteProjectConfirmationDialog()
-            }
             R.id.item_deleteAll -> {
                 showDeleteAllConfirmationDialog()
             }
@@ -155,18 +152,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             }
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    private fun showDeleteProjectConfirmationDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_project)
-        builder.setMessage(R.string.dialog_message_delete_project)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            app.projects.delete(project)
-            finish()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
     }
 
     private fun showDeleteAllConfirmationDialog() {
