@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -22,7 +21,6 @@ class ShotActivity : AppCompatActivity() {
     var scene = SceneModel()
     var project = ProjectModel()
     lateinit var app: MainApp
-    private var isEditing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,7 +69,7 @@ class ShotActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("shot_edit")!!
             }
-            showViewMode()
+            showEditMode(true)
         } else {
             showEditMode(false)
         }
@@ -81,27 +79,7 @@ class ShotActivity : AppCompatActivity() {
         }
     }
 
-    private fun showViewMode() {
-        isEditing = false
-        binding.shotDetailsView.visibility = android.view.View.VISIBLE
-        binding.shotEditForm.visibility = android.view.View.GONE
-        
-        binding.toolbarTitle.text = "SHOT DETAILS"
-        binding.toolbarSubtitle.text = shot.name.uppercase()
-        
-        binding.viewShotName.text = shot.name
-        binding.viewShotDescription.text = shot.description
-        binding.viewShotSize.text = shot.size
-        binding.viewShotMovement.text = shot.movement
-        
-        invalidateOptionsMenu()
-    }
-
     private fun showEditMode(isUpdate: Boolean) {
-        isEditing = true
-        binding.shotDetailsView.visibility = android.view.View.GONE
-        binding.shotEditForm.visibility = android.view.View.VISIBLE
-        
         if (isUpdate) {
             binding.toolbarTitle.text = "EDIT SHOT"
             binding.toolbarSubtitle.text = shot.name.uppercase()
@@ -117,7 +95,6 @@ class ShotActivity : AppCompatActivity() {
             binding.shotMovement.setText("-", false)
             binding.btnAdd.setText(R.string.button_addShot)
         }
-        invalidateOptionsMenu()
     }
 
     private fun saveShot() {
@@ -129,7 +106,6 @@ class ShotActivity : AppCompatActivity() {
         if (shot.name.isNotEmpty()) {
             val isUpdate = intent.hasExtra("shot_edit") || shot.id != 0L
             
-            // 1. Ensure the scene object we are modifying is the actual one from the project
             val sceneFromProject = project.scenes.find { it.id == scene.id } ?: scene
 
             if (isUpdate) {
@@ -142,68 +118,29 @@ class ShotActivity : AppCompatActivity() {
                 sceneFromProject.shots.add(shot.copy())
             }
 
-            // 2. The project is already holding a reference to sceneFromProject, 
-            // but we call update to trigger serialization
             app.projects.update(project)
 
             setResult(RESULT_OK)
-            if (intent.hasExtra("shot_edit")) {
-                showViewMode()
-            } else {
-                finish()
-            }
+            finish()
         } else {
             Snackbar.make(binding.root, R.string.toast_shotNameEmpty, Snackbar.LENGTH_LONG).show()
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        if (!isEditing) {
-            menuInflater.inflate(R.menu.menu_shot_view, menu)
-        } else {
-            menuInflater.inflate(R.menu.menu_shot, menu)
-        }
+        menuInflater.inflate(R.menu.menu_shot, menu)
         return super.onCreateOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.item_edit_shot -> {
-                showEditMode(true)
-            }
-            R.id.item_delete_shot -> {
-                deleteShot()
-            }
             R.id.item_cancel -> {
-                if (intent.hasExtra("shot_edit")) showViewMode() else finish()
+                finish()
             }
             android.R.id.home -> {
                 finish()
             }
         }
         return super.onOptionsItemSelected(item)
-    }
-
-    private fun deleteShot() {
-        AlertDialog.Builder(this)
-            .setTitle(R.string.dialog_title_delete_shot)
-            .setMessage(R.string.dialog_message_delete_shot)
-            .setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-                // 1. Find the scene in the project using ID
-                val sceneFromProject = project.scenes.find { it.id == scene.id }
-                
-                if (sceneFromProject != null) {
-                    // 2. Remove the shot from THAT scene
-                    sceneFromProject.shots.removeIf { it.id == shot.id }
-                    
-                    // 3. Save the project
-                    app.projects.update(project)
-                }
-
-                setResult(RESULT_OK)
-                finish()
-            }
-            .setNegativeButton(R.string.dialog_negative_cancel, null)
-            .show()
     }
 }
