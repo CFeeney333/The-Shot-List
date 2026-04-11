@@ -36,4 +36,27 @@
         <item>EXT</item>
         <item>INT/EXT</item>
     </string-array>
+
+    <string-array name="scene_times_of_day">
+        <item>-</item>
+        <item>DAY</item>
+        <item>NIGHT</item>
+        <item>MORNING</item>
+        <item>AFTERNOON</item>
+        <item>EVENING</item>
+        <item>DAWN</item>
+        <item>DUSK</item>
+        <item>SUNRISE</item>
+        <item>SUNSET</item>
+        <item>MAGIC HOUR</item>
+        <item>BLUE HOUR</item>
+        <item>TWILIGHT</item>
+        <item>NOON</item>
+        <item>CONTINUOUS</item>
+        <item>MOMENTS LATER</item>
+        <item>LATER</item>
+        <item>SAME</item>
+        <item>FLASHBACK</item>
+        <item>DREAM</item>
+    </string-array>
 </resources>

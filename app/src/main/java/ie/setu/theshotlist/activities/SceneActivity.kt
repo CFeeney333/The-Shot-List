@@ -57,6 +57,10 @@ class SceneActivity : AppCompatActivity() {
         val timeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, sceneTimes)
         binding.sceneTime.setAdapter(timeAdapter)
 
+        val sceneTimesOfDay = resources.getStringArray(R.array.scene_times_of_day)
+        val timeOfDayAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, sceneTimesOfDay)
+        binding.sceneTimeOfDay.setAdapter(timeOfDayAdapter)
+
         binding.btnAdd.setOnClickListener {
             saveScene()
         }
@@ -69,11 +73,13 @@ class SceneActivity : AppCompatActivity() {
             binding.sceneName.setText(scene.name)
             binding.sceneLocation.setText(scene.location)
             binding.sceneTime.setText(scene.time, false)
+            binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
             binding.sceneDescription.setText(scene.description)
             binding.btnAdd.setText(R.string.button_updateScene)
         } else {
             binding.toolbarTitle.setText(R.string.title_new_scene)
             binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
+            binding.sceneTimeOfDay.setText("-", false)
             binding.btnAdd.setText(R.string.button_addScene)
         }
     }
@@ -82,6 +88,7 @@ class SceneActivity : AppCompatActivity() {
         scene.name = binding.sceneName.text.toString()
         scene.location = binding.sceneLocation.text.toString()
         scene.time = binding.sceneTime.text.toString()
+        scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
         scene.description = binding.sceneDescription.text.toString()
 
         if (scene.name.isEmpty()) {
