@@ -9,8 +9,8 @@ data class SceneModel(
     var name: String = "",
     var description: String = "",
     var location: String = "",
-    var time: String = "",
-    var timeOfDay: String = "-",
+    var environment: String = "",
+    var timeOfDay: String = "",
     var cast: List<String> = emptyList(),
     var shots: MutableList<ShotModel> = mutableListOf()
 ) : Parcelable

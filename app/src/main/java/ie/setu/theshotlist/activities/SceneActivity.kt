@@ -52,13 +52,13 @@ class SceneActivity : AppCompatActivity() {
         supportActionBar?.setDisplayShowTitleEnabled(false)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        // Setup Time Dropdown
-        val sceneTimes = resources.getStringArray(R.array.scene_times)
-        val timeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, sceneTimes)
-        binding.sceneTime.setAdapter(timeAdapter)
+        // Setup Dropdowns
+        val settings = resources.getStringArray(R.array.scene_times)
+        val settingAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, settings)
+        binding.sceneTime.setAdapter(settingAdapter)
 
-        val sceneTimesOfDay = resources.getStringArray(R.array.scene_times_of_day)
-        val timeOfDayAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, sceneTimesOfDay)
+        val timesOfDay = resources.getStringArray(R.array.scene_times_of_day)
+        val timeOfDayAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, timesOfDay)
         binding.sceneTimeOfDay.setAdapter(timeOfDayAdapter)
 
         binding.btnAdd.setOnClickListener {
@@ -72,14 +72,13 @@ class SceneActivity : AppCompatActivity() {
             binding.toolbarSubtitle.text = scene.name.uppercase()
             binding.sceneName.setText(scene.name)
             binding.sceneLocation.setText(scene.location)
-            binding.sceneTime.setText(scene.time, false)
+            binding.sceneTime.setText(scene.environment, false)
             binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
             binding.sceneDescription.setText(scene.description)
             binding.btnAdd.setText(R.string.button_updateScene)
         } else {
             binding.toolbarTitle.setText(R.string.title_new_scene)
             binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
-            binding.sceneTimeOfDay.setText("-", false)
             binding.btnAdd.setText(R.string.button_addScene)
         }
     }
@@ -87,7 +86,7 @@ class SceneActivity : AppCompatActivity() {
     private fun saveScene() {
         scene.name = binding.sceneName.text.toString()
         scene.location = binding.sceneLocation.text.toString()
-        scene.time = binding.sceneTime.text.toString()
+        scene.environment = binding.sceneTime.text.toString()
         scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
         scene.description = binding.sceneDescription.text.toString()
 
@@ -96,8 +95,18 @@ class SceneActivity : AppCompatActivity() {
             return
         }
 
-        if (scene.time.isEmpty()) {
-            Snackbar.make(binding.root, R.string.toast_sceneTimeEmpty, Snackbar.LENGTH_LONG).show()
+        if (scene.location.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneLocationEmpty, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        if (scene.environment.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneEnvironmentEmpty, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        if (scene.timeOfDay.isEmpty()) {
+            Snackbar.make(binding.root, R.string.toast_sceneTimeOfDayEmpty, Snackbar.LENGTH_LONG).show()
             return
         }
 

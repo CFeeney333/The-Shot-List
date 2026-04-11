@@ -38,7 +38,6 @@
     </string-array>
 
     <string-array name="scene_times_of_day">
-        <item>-</item>
         <item>DAY</item>
         <item>NIGHT</item>
         <item>MORNING</item>
