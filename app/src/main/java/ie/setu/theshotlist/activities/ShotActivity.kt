@@ -90,7 +90,7 @@ class ShotActivity : AppCompatActivity() {
             binding.btnAdd.setText(R.string.button_updateShot)
         } else {
             binding.toolbarTitle.setText(R.string.title_new_shot)
-            binding.toolbarSubtitle.text = getString(R.string.title_for, scene.name.uppercase())
+            binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
             binding.shotSize.setText("-", false)
             binding.shotMovement.setText("-", false)
             binding.btnAdd.setText(R.string.button_addShot)

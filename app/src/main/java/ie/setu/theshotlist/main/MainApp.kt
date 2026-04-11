@@ -19,7 +19,6 @@ class MainApp : Application() {
                 scenes = mutableListOf(
                     SceneModel(
                         id = 1,
-                        name = "The Arrival",
                         description = "The rain-slicked streets are empty. A black van pulls up across from the vault.",
                         environment = "EXT",
                         location = "DIAMOND DISTRICT",
@@ -34,7 +33,6 @@ class MainApp : Application() {
                     ),
                     SceneModel(
                         id = 2,
-                        name = "The Briefing",
                         description = "The team finalizes their strategy. Tension is high.",
                         environment = "INT",
                         location = "VAN",
@@ -50,7 +48,6 @@ class MainApp : Application() {
                     ),
                     SceneModel(
                         id = 3,
-                        name = "Breaching the Gate",
                         description = "The team approaches the heavy steel doors.",
                         environment = "EXT",
                         location = "VAULT ENTRANCE",
@@ -67,7 +64,6 @@ class MainApp : Application() {
                     ),
                     SceneModel(
                         id = 4,
-                        name = "The Laser Grid",
                         description = "A long hallway with laser grids.",
                         environment = "INT",
                         location = "SECURITY CORRIDOR",
@@ -83,7 +79,6 @@ class MainApp : Application() {
                     ),
                     SceneModel(
                         id = 5,
-                        name = "Bypassing Security",
                         description = "The final room before the main vault.",
                         environment = "INT",
                         location = "VAULT ANTECHAMBER",
@@ -101,7 +96,6 @@ class MainApp : Application() {
                     ),
                     SceneModel(
                         id = 6,
-                        name = "The Diamond",
                         description = "The treasure room. The diamond is at the center.",
                         environment = "INT",
                         location = "MAIN VAULT",
@@ -118,7 +112,6 @@ class MainApp : Application() {
                     ),
                     SceneModel(
                         id = 7,
-                        name = "The Rooftop Escape",
                         description = "The escape route. A helicopter waits.",
                         environment = "EXT",
                         location = "ROOFTOP",

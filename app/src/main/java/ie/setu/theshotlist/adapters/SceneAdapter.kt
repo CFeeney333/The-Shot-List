@@ -79,7 +79,6 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
 
         fun bind(scene: SceneModel, listener: SceneListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.sceneIndex.text = String.format(Locale.US, "%02d", adapterPosition + 1)
-            binding.sceneName.text = scene.name
             binding.sceneDescription.text = scene.description
             binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.environment, scene.location, scene.timeOfDay)
             

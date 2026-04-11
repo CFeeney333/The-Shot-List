@@ -69,8 +69,7 @@ class SceneActivity : AppCompatActivity() {
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_scene)
-            binding.toolbarSubtitle.text = scene.name.uppercase()
-            binding.sceneName.setText(scene.name)
+            binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.id.toString().takeLast(4)) // Temporary or just project name
             binding.sceneLocation.setText(scene.location)
             binding.sceneTime.setText(scene.environment, false)
             binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
@@ -84,16 +83,10 @@ class SceneActivity : AppCompatActivity() {
     }
 
     private fun saveScene() {
-        scene.name = binding.sceneName.text.toString()
         scene.location = binding.sceneLocation.text.toString()
         scene.environment = binding.sceneTime.text.toString()
         scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
         scene.description = binding.sceneDescription.text.toString()
-
-        if (scene.name.isEmpty()) {
-            Snackbar.make(binding.root, R.string.toast_sceneNameEmpty, Snackbar.LENGTH_LONG).show()
-            return
-        }
 
         if (scene.location.isEmpty()) {
             Snackbar.make(binding.root, R.string.toast_sceneLocationEmpty, Snackbar.LENGTH_LONG).show()

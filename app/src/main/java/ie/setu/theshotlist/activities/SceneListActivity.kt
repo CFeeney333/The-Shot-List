@@ -208,9 +208,10 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             showScenes(allScenes)
         } else {
             val filteredScenes = allScenes.filter {
-                it.name.lowercase().contains(currentSearchText.lowercase()) ||
                 it.description.lowercase().contains(currentSearchText.lowercase()) ||
-                it.location.lowercase().contains(currentSearchText.lowercase())
+                it.location.lowercase().contains(currentSearchText.lowercase()) ||
+                it.environment.lowercase().contains(currentSearchText.lowercase()) ||
+                it.timeOfDay.lowercase().contains(currentSearchText.lowercase())
             }
             showScenes(filteredScenes)
         }

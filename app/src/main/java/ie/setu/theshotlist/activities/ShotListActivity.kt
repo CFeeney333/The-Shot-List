@@ -197,7 +197,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun updateHeader() {
-        binding.sceneHeaderName.text = scene.name
+        binding.sceneHeaderName.text = getString(R.string.label_scene_num, scene.id.toString().takeLast(4))
         binding.sceneHeaderDescription.text = scene.description
         val shotCount = scene.shots.size
         binding.sceneHeaderLocation.text = getString(R.string.label_sceneLocation, scene.environment.uppercase(), scene.location.uppercase(), scene.timeOfDay.uppercase())
@@ -301,7 +301,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val filteredList = ArrayList<ShotModel>()
 
         for (shot in allShots) {
-            val matchesSearch = shot.name.lowercase(Locale.getDefault())
+            val matchesSearch = shot.description.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
             val matchesSize = selectedSize == allLabel || selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
