@@ -64,53 +64,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Read-only View -->
-            <LinearLayout
-                android:id="@+id/projectDetailsView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="PROJECT TITLE"
-                    android:textColor="@color/accent_primary"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:fontFamily="monospace" />
-
-                <TextView
-                    android:id="@+id/viewProjectTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="20sp"
-                    android:fontFamily="monospace"
-                    tools:text="Feature Film" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="DESCRIPTION"
-                    android:textColor="@color/accent_primary"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    android:fontFamily="monospace" />
-
-                <TextView
-                    android:id="@+id/viewProjectDescription"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="16sp"
-                    android:fontFamily="monospace"
-                    tools:text="This is a detailed description of the project." />
-            </LinearLayout>
-
             <!-- Edit Form -->
             <LinearLayout
                 android:id="@+id/projectEditForm"

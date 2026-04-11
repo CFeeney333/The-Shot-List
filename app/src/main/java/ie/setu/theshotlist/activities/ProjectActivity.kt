@@ -38,7 +38,7 @@ class ProjectActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project_edit")!!
             }
-            showViewMode()
+            showEditMode(true)
         } else {
             showEditMode(false)
         }
@@ -48,23 +48,8 @@ class ProjectActivity : AppCompatActivity() {
         }
     }
 
-    private fun showViewMode() {
-        isEditing = false
-        binding.projectDetailsView.visibility = android.view.View.VISIBLE
-        binding.projectEditForm.visibility = android.view.View.GONE
-        
-        binding.toolbarTitle.text = "PROJECT DETAILS"
-        binding.toolbarSubtitle.text = project.title.uppercase()
-        
-        binding.viewProjectTitle.text = project.title
-        binding.viewProjectDescription.text = project.description
-        
-        invalidateOptionsMenu()
-    }
-
     private fun showEditMode(isUpdate: Boolean) {
         isEditing = true
-        binding.projectDetailsView.visibility = android.view.View.GONE
         binding.projectEditForm.visibility = android.view.View.VISIBLE
         
         if (isUpdate) {
@@ -92,35 +77,21 @@ class ProjectActivity : AppCompatActivity() {
                 app.projects.create(project.copy())
             }
             setResult(RESULT_OK)
-            if (intent.hasExtra("project_edit")) {
-                showViewMode()
-            } else {
-                finish()
-            }
+            finish()
         } else {
             Snackbar.make(binding.root, R.string.toast_projectTitleEmpty, Snackbar.LENGTH_LONG).show()
         }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        if (!isEditing) {
-            menuInflater.inflate(R.menu.menu_shot_view, menu) // Reusing same View/Edit menu structure
-        } else {
-            menuInflater.inflate(R.menu.menu_shot, menu)
-        }
+        menuInflater.inflate(R.menu.menu_shot, menu)
         return super.onCreateOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.item_edit_shot -> {
-                showEditMode(true)
-            }
-            R.id.item_delete_shot -> {
-                deleteProject()
-            }
             R.id.item_cancel -> {
-                if (intent.hasExtra("project_edit")) showViewMode() else finish()
+                finish()
             }
             android.R.id.home -> {
                 finish()
