@@ -8,7 +8,6 @@ import ie.setu.theshotlist.models.SceneModel
 
 interface SceneListener {
     fun onSceneClick(scene: SceneModel)
-    fun onDeleteSceneClick(scene: SceneModel)
 }
 
 class SceneAdapter(private var scenes: List<SceneModel>, private val listener: SceneListener) :
@@ -35,7 +34,6 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
             binding.sceneDescription.text = scene.description
             binding.sceneLocation.text = scene.location
             binding.root.setOnClickListener { listener.onSceneClick(scene) }
-            binding.deleteScene.setOnClickListener { listener.onDeleteSceneClick(scene) }
         }
     }
 }

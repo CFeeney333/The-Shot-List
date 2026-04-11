@@ -23,6 +23,6 @@
         app:showAsAction="never" />
     <item
         android:id="@+id/item_deleteAll"
-        android:title="Delete All Shots"
+        android:title="@string/menu_deleteAll_shots"
         app:showAsAction="never" />
 </menu>

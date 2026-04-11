@@ -16,6 +16,6 @@
 
     <item
         android:id="@+id/item_deleteAll"
-        android:title="@string/menu_deleteAll"
+        android:title="@string/menu_deleteAll_projects"
         app:showAsAction="never" />
 </menu>

@@ -41,10 +41,10 @@
                     android:id="@+id/toolbarSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
                     android:text="Scene Identity"
                     android:textColor="@color/accent_primary"
-                    android:textSize="12sp"
-                    android:fontFamily="monospace" />
+                    android:textSize="12sp" />
 
             </LinearLayout>
 
@@ -64,80 +64,169 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            <!-- Read-only View -->
+            <LinearLayout
+                android:id="@+id/sceneDetailsView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                android:hint="@string/hint_sceneName"
-                app:boxStrokeColor="@color/sl_box_stroke"
-                app:hintTextColor="@color/accent_primary">
+                android:orientation="vertical"
+                android:visibility="gone">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/sceneName"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="SCENE NAME"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/viewSceneName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"
-                    android:maxLength="25"
-                    android:maxLines="1"
+                    android:layout_marginBottom="16dp"
+                    android:fontFamily="monospace"
                     android:textColor="@color/text_primary"
-                    android:fontFamily="monospace" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:textSize="20sp"
+                    tools:text="SCENE 01" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                android:hint="@string/hint_sceneLocation"
-                app:boxStrokeColor="@color/sl_box_stroke"
-                app:hintTextColor="@color/accent_primary">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="LOCATION"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/sceneLocation"
+                <TextView
+                    android:id="@+id/viewSceneLocation"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"
-                    android:maxLength="50"
-                    android:maxLines="1"
+                    android:layout_marginBottom="16dp"
+                    android:fontFamily="monospace"
                     android:textColor="@color/text_primary"
-                    android:fontFamily="monospace" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:textSize="16sp"
+                    tools:text="INT. STUDIO - DAY" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                android:hint="@string/hint_sceneDescription"
-                app:boxStrokeColor="@color/sl_box_stroke"
-                app:hintTextColor="@color/accent_primary">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="DESCRIPTION"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/sceneDescription"
+                <TextView
+                    android:id="@+id/viewSceneDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"
-                    android:maxLength="100"
-                    android:maxLines="3"
+                    android:layout_marginBottom="24dp"
+                    android:fontFamily="monospace"
                     android:textColor="@color/text_primary"
-                    android:fontFamily="monospace" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:textSize="16sp"
+                    tools:text="Description of the scene setup." />
 
-            <Button
-                android:id="@+id/btnAdd"
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="SHOT LIST"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerViewShots"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <!-- Edit Form -->
+            <LinearLayout
+                android:id="@+id/sceneEditForm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="16dp"
-                android:padding="12dp"
-                android:stateListAnimator="@null"
-                android:text="@string/button_addScene"
-                android:textColor="@color/white"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/accent_primary"
-                app:cornerRadius="2dp"
-                android:fontFamily="monospace" />
+                android:orientation="vertical">
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="8dp"
+                    android:hint="@string/hint_sceneName"
+                    app:boxStrokeColor="@color/sl_box_stroke"
+                    app:hintTextColor="@color/accent_primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/sceneName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:inputType="text"
+                        android:maxLength="25"
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="8dp"
+                    android:hint="@string/hint_sceneLocation"
+                    app:boxStrokeColor="@color/sl_box_stroke"
+                    app:hintTextColor="@color/accent_primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/sceneLocation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:inputType="text"
+                        android:maxLength="50"
+                        android:maxLines="1"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="8dp"
+                    android:hint="@string/hint_sceneDescription"
+                    app:boxStrokeColor="@color/sl_box_stroke"
+                    app:hintTextColor="@color/accent_primary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/sceneDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:inputType="text"
+                        android:maxLength="100"
+                        android:maxLines="3"
+                        android:textColor="@color/text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <Button
+                    android:id="@+id/btnAdd"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="16dp"
+                    android:fontFamily="monospace"
+                    android:padding="12dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/button_addScene"
+                    android:textColor="@color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/accent_primary"
+                    app:cornerRadius="2dp" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 

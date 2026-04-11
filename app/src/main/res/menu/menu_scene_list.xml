@@ -19,6 +19,6 @@
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/item_deleteAll"
-        android:title="@string/menu_deleteAll"
+        android:title="@string/menu_deleteAll_scenes"
         app:showAsAction="never" />
 </menu>

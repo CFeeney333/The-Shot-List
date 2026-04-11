@@ -47,18 +47,6 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         getClickResult.launch(launcherIntent)
     }
 
-    override fun onDeleteProjectClick(project: ProjectModel) {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_project)
-        builder.setMessage(R.string.dialog_message_delete_project)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            app.projects.delete(project)
-            loadProjects()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
-    }
-
     fun onProjectEditClick(project: ProjectModel) {
         val launcherIntent = Intent(this, ProjectActivity::class.java)
         launcherIntent.putExtra("project_edit", project)

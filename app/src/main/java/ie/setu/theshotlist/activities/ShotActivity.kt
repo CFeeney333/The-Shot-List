@@ -128,22 +128,24 @@ class ShotActivity : AppCompatActivity() {
 
         if (shot.name.isNotEmpty()) {
             val isUpdate = intent.hasExtra("shot_edit") || shot.id != 0L
+            
+            // 1. Ensure the scene object we are modifying is the actual one from the project
+            val sceneFromProject = project.scenes.find { it.id == scene.id } ?: scene
+
             if (isUpdate) {
-                val index = scene.shots.indexOfFirst { it.id == shot.id }
+                val index = sceneFromProject.shots.indexOfFirst { it.id == shot.id }
                 if (index != -1) {
-                    scene.shots[index] = shot.copy()
+                    sceneFromProject.shots[index] = shot.copy()
                 }
             } else {
                 shot.id = System.currentTimeMillis()
-                scene.shots.add(shot.copy())
+                sceneFromProject.shots.add(shot.copy())
             }
 
-            val sceneIndex = project.scenes.indexOfFirst { it.id == scene.id }
-            if (sceneIndex != -1) {
-                project.scenes[sceneIndex] = scene
-            }
-
+            // 2. The project is already holding a reference to sceneFromProject, 
+            // but we call update to trigger serialization
             app.projects.update(project)
+
             setResult(RESULT_OK)
             if (intent.hasExtra("shot_edit")) {
                 showViewMode()
@@ -187,8 +189,17 @@ class ShotActivity : AppCompatActivity() {
             .setTitle(R.string.dialog_title_delete_shot)
             .setMessage(R.string.dialog_message_delete_shot)
             .setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-                scene.shots.removeIf { it.id == shot.id }
-                app.projects.update(project)
+                // 1. Find the scene in the project using ID
+                val sceneFromProject = project.scenes.find { it.id == scene.id }
+                
+                if (sceneFromProject != null) {
+                    // 2. Remove the shot from THAT scene
+                    sceneFromProject.shots.removeIf { it.id == shot.id }
+                    
+                    // 3. Save the project
+                    app.projects.update(project)
+                }
+
                 setResult(RESULT_OK)
                 finish()
             }
