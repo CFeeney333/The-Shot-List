@@ -38,40 +38,42 @@
             tools:text="01" />
 
         <TextView
-            android:id="@+id/sceneName"
+            android:id="@+id/sceneLocation"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textColor="@color/accent_primary"
-            android:textSize="20sp"
+            android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/sceneIndex"
             app:layout_constraintTop_toTopOf="parent"
-            tools:text="Scene Name" />
+            tools:text="INT. LOCATION - DAY" />
 
         <TextView
-            android:id="@+id/sceneLocation"
+            android:id="@+id/sceneName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="0dp"
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
+            android:fontFamily="monospace"
+            android:textStyle="italic"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/sceneName"
-            app:layout_constraintTop_toBottomOf="@id/sceneName"
-            tools:text="Location" />
+            app:layout_constraintStart_toStartOf="@id/sceneLocation"
+            app:layout_constraintTop_toBottomOf="@id/sceneLocation"
+            tools:text="Production Heading" />
 
         <TextView
             android:id="@+id/sceneDescription"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:textColor="@color/text_primary"
-            android:textSize="16sp"
+            android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/sceneName"
-            app:layout_constraintTop_toBottomOf="@id/sceneLocation"
+            app:layout_constraintStart_toStartOf="@id/sceneLocation"
+            app:layout_constraintTop_toBottomOf="@id/sceneName"
             tools:text="Description" />
 
         <ImageView
