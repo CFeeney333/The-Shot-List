@@ -9,30 +9,47 @@
     android:layout_marginBottom="8dp"
     android:layout_marginHorizontal="8dp">
 
-    <RelativeLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp">
 
+        <CheckBox
+            android:id="@+id/shotCheckBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:buttonTint="@color/accent_primary"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible" />
+
         <TextView
             android:id="@+id/shotName"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentTop="true"
+            android:layout_marginStart="8dp"
             android:textColor="@color/accent_primary"
             android:textSize="18sp"
             android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/shotCheckBox"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_goneMarginStart="0dp"
             tools:text="Name of the Shot" />
 
         <TextView
             android:id="@+id/shotDescription"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_below="@id/shotName"
             android:layout_marginTop="4dp"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/shotName"
+            app:layout_constraintTop_toBottomOf="@id/shotName"
             tools:text="Description of the Shot" />
 
         <TextView
@@ -43,6 +60,8 @@
             android:layout_marginTop="10dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
+            app:layout_constraintStart_toStartOf="@id/shotName"
+            app:layout_constraintTop_toBottomOf="@id/shotDescription"
             tools:text="Size of the Shot" />
 
         <TextView
@@ -53,7 +72,9 @@
             android:layout_marginTop="2dp"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
+            app:layout_constraintStart_toStartOf="@id/shotName"
+            app:layout_constraintTop_toBottomOf="@id/shotSize"
             tools:text="Shot Movement" />
 
-    </RelativeLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>
