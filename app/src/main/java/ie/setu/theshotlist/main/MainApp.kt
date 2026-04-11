@@ -1,8 +1,7 @@
 package ie.setu.theshotlist.main
 
 import android.app.Application
-import ie.setu.theshotlist.models.ProjectJSONStore
-import ie.setu.theshotlist.models.ProjectStore
+import ie.setu.theshotlist.models.*
 
 class MainApp : Application() {
 
@@ -11,5 +10,132 @@ class MainApp : Application() {
     override fun onCreate() {
         super.onCreate()
         projects = ProjectJSONStore(applicationContext)
+
+        if (projects.findAll().isEmpty()) {
+            val dummyProject = ProjectModel(
+                id = 1,
+                title = "The Midnight Heist",
+                description = "A high-stakes thriller set in the heart of the city's diamond district. The team has 60 minutes to bypass the vault's security before the morning guard shift arrives.",
+                scenes = mutableListOf(
+                    SceneModel(
+                        id = 1,
+                        name = "The Arrival",
+                        description = "The rain-slicked streets are empty. A black van pulls up across from the vault.",
+                        environment = "EXT",
+                        location = "DIAMOND DISTRICT",
+                        timeOfDay = "NIGHT",
+                        shots = mutableListOf(
+                            ShotModel(id = 101, name = "1", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC"),
+                            ShotModel(id = 102, name = "1A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN"),
+                            ShotModel(id = 103, name = "1B", description = "Close-up of the driver's side mirror, reflecting the vault entrance.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 104, name = "1C", description = "Medium shot of the side door sliding open.", size = "MS", movement = "STATIC"),
+                            ShotModel(id = 105, name = "1D", description = "Low angle shot of boots stepping onto the pavement.", size = "LA", movement = "STATIC")
+                        )
+                    ),
+                    SceneModel(
+                        id = 2,
+                        name = "The Briefing",
+                        description = "The team finalizes their strategy. Tension is high.",
+                        environment = "INT",
+                        location = "VAN",
+                        timeOfDay = "NIGHT",
+                        shots = mutableListOf(
+                            ShotModel(id = 201, name = "2", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC"),
+                            ShotModel(id = 202, name = "2A", description = "Close-up of the Leader (JAX).", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 203, name = "2B", description = "Close-up of the Hacker (LEO) typing frantically.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 204, name = "2C", description = "Over-the-shoulder shot of the blueprint on the tablet.", size = "OTS", movement = "STATIC"),
+                            ShotModel(id = 205, name = "2D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD"),
+                            ShotModel(id = 206, name = "2E", description = "Close-up of a countdown timer on Leo's screen.", size = "CU", movement = "STATIC")
+                        )
+                    ),
+                    SceneModel(
+                        id = 3,
+                        name = "Breaching the Gate",
+                        description = "The team approaches the heavy steel doors.",
+                        environment = "EXT",
+                        location = "VAULT ENTRANCE",
+                        timeOfDay = "NIGHT",
+                        shots = mutableListOf(
+                            ShotModel(id = 301, name = "3", description = "Wide shot of the team moving in shadows.", size = "WS", movement = "TRACKING"),
+                            ShotModel(id = 302, name = "3A", description = "Medium shot of Jax signaling the team to stop.", size = "MS", movement = "STATIC"),
+                            ShotModel(id = 303, name = "3B", description = "Close-up of the keypad being opened.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 304, name = "3C", description = "Point-of-view shot of the security camera above.", size = "POV", movement = "PAN"),
+                            ShotModel(id = 305, name = "3D", description = "Extreme close-up of wires being cut.", size = "ECU", movement = "STATIC"),
+                            ShotModel(id = 306, name = "3E", description = "High angle shot of the alleyway.", size = "HA", movement = "STATIC"),
+                            ShotModel(id = 307, name = "3F", description = "Close-up of the door latch clicking open.", size = "CU", movement = "STATIC")
+                        )
+                    ),
+                    SceneModel(
+                        id = 4,
+                        name = "The Laser Grid",
+                        description = "A long hallway with laser grids.",
+                        environment = "INT",
+                        location = "SECURITY CORRIDOR",
+                        timeOfDay = "NIGHT",
+                        shots = mutableListOf(
+                            ShotModel(id = 401, name = "4", description = "Long shot down the corridor.", size = "LS", movement = "STATIC"),
+                            ShotModel(id = 402, name = "4A", description = "Tracking shot follow Jax as she crawls under lasers.", size = "MS", movement = "TRACKING"),
+                            ShotModel(id = 403, name = "4B", description = "Low angle shot of the laser grid pattern.", size = "LA", movement = "STATIC"),
+                            ShotModel(id = 404, name = "4C", description = "Medium shot of Leo at a junction box.", size = "MS", movement = "STATIC"),
+                            ShotModel(id = 405, name = "4D", description = "Close-up of sweat on Jax's forehead.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 406, name = "4E", description = "Zoom in on the alarm light at the end of the hall.", size = "CU", movement = "ZOOM")
+                        )
+                    ),
+                    SceneModel(
+                        id = 5,
+                        name = "Bypassing Security",
+                        description = "The final room before the main vault.",
+                        environment = "INT",
+                        location = "VAULT ANTECHAMBER",
+                        timeOfDay = "NIGHT",
+                        shots = mutableListOf(
+                            ShotModel(id = 501, name = "5", description = "Wide shot of the empty chamber.", size = "WS", movement = "STATIC"),
+                            ShotModel(id = 502, name = "5A", description = "The team enters the room from a vent.", size = "MS", movement = "STATIC"),
+                            ShotModel(id = 503, name = "5B", description = "Close-up of Jax checking her thermal goggles.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 504, name = "5C", description = "POV shot through thermal goggles.", size = "POV", movement = "STATIC"),
+                            ShotModel(id = 505, name = "5D", description = "Pan across the room showing hidden sensors.", size = "MS", movement = "PAN"),
+                            ShotModel(id = 506, name = "5E", description = "Medium shot of Leo attaching a bypass device.", size = "MS", movement = "STATIC"),
+                            ShotModel(id = 507, name = "5F", description = "Close-up of the bypass device lights turning green.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 508, name = "5G", description = "Wide shot as the main vault door begins to turn.", size = "WS", movement = "STATIC")
+                        )
+                    ),
+                    SceneModel(
+                        id = 6,
+                        name = "The Diamond",
+                        description = "The treasure room. The diamond is at the center.",
+                        environment = "INT",
+                        location = "MAIN VAULT",
+                        timeOfDay = "NIGHT",
+                        shots = mutableListOf(
+                            ShotModel(id = 601, name = "6", description = "Slow dolly shot towards the diamond pedestal.", size = "FS", movement = "DOLLY"),
+                            ShotModel(id = 602, name = "6A", description = "Jax approaches the pedestal cautiously.", size = "MS", movement = "TRACKING"),
+                            ShotModel(id = 603, name = "6B", description = "Extreme close-up of the diamond's facets.", size = "ECU", movement = "STATIC"),
+                            ShotModel(id = 604, name = "6C", description = "Jax's hands hover over the glass case.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 605, name = "6D", description = "Reverse shot of Jax's face reflected in the glass.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 606, name = "6E", description = "Medium shot of Leo checking the door behind them.", size = "MS", movement = "STATIC"),
+                            ShotModel(id = 607, name = "6F", description = "High angle shot from a security camera perspective.", size = "HA", movement = "STATIC")
+                        )
+                    ),
+                    SceneModel(
+                        id = 7,
+                        name = "The Rooftop Escape",
+                        description = "The escape route. A helicopter waits.",
+                        environment = "EXT",
+                        location = "ROOFTOP",
+                        timeOfDay = "NIGHT",
+                        shots = mutableListOf(
+                            ShotModel(id = 701, name = "7", description = "Wide shot of the rooftop with the city lights.", size = "WS", movement = "STATIC"),
+                            ShotModel(id = 702, name = "7A", description = "The team bursts through the roof access door.", size = "MS", movement = "HANDHELD"),
+                            ShotModel(id = 703, name = "7B", description = "Tracking shot as they run toward the helicopter.", size = "MS", movement = "TRACKING"),
+                            ShotModel(id = 704, name = "7C", description = "Close-up of the pilot's face as the rotors spin up.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 705, name = "7D", description = "Jax looks back at the building one last time.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 706, name = "7E", description = "Low angle shot of the helicopter lifting off.", size = "LA", movement = "STATIC"),
+                            ShotModel(id = 707, name = "7F", description = "Aerial shot of the city as they fly away.", size = "WS", movement = "AERIAL")
+                        )
+                    )
+                )
+            )
+            projects.create(dummyProject)
+        }
     }
 }
