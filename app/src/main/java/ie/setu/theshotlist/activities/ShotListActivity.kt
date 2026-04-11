@@ -30,10 +30,10 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private var currentSearchText: String = ""
     private var scene = SceneModel()
     private var project = ProjectModel()
-    private var actionMode: ActionMode? = null
+    private var isSelectionMode = false
 
     override fun onShotClick(shot: ShotModel) {
-        if (actionMode != null) {
+        if (isSelectionMode) {
             toggleSelection(shot)
         } else {
             val launcherIntent = Intent(this, ShotActivity::class.java)
@@ -45,8 +45,9 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     override fun onShotLongClick(shot: ShotModel) {
-        if (actionMode == null) {
-            actionMode = startSupportActionMode(actionModeCallback)
+        if (!isSelectionMode) {
+            isSelectionMode = true
+            invalidateOptionsMenu()
         }
         toggleSelection(shot)
     }
@@ -55,73 +56,39 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val adapter = binding.recyclerView.adapter as ShotAdapter
         adapter.isSelectionMode = true
         adapter.toggleSelection(shot.id)
-        updateActionModeUI()
+        updateUI()
     }
 
-    private fun updateActionModeUI() {
+    private fun updateUI() {
         val adapter = binding.recyclerView.adapter as ShotAdapter
         val count = adapter.selectedShotIds.size
         
-        if (count == 0 && adapter.isSelectionMode) {
-            actionMode?.title = getString(R.string.label_selected_count, 0)
-        } else if (count == 0) {
-            actionMode?.finish()
-            return
+        if (isSelectionMode) {
+            binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbar.setNavigationIcon(R.drawable.ic_close)
+            binding.toolbar.setNavigationOnClickListener { 
+                exitSelectionMode()
+            }
         } else {
-            actionMode?.title = getString(R.string.label_selected_count, count)
-        }
-
-        actionMode?.menu?.findItem(R.id.item_select_all)?.let { item ->
-            if (count == adapter.itemCount && count > 0) {
-                item.setIcon(R.drawable.ic_deselect_all)
-                item.setTitle(R.string.label_all)
-            } else {
-                item.setIcon(R.drawable.ic_select_all)
-                item.setTitle(R.string.label_all)
-            }
-        }
-        
-        actionMode?.menu?.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
-    }
-
-    private val actionModeCallback = object : ActionMode.Callback {
-        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-            supportActionBar?.setDisplayHomeAsUpEnabled(false)
-            val inflater = mode.menuInflater
-            inflater.inflate(R.menu.menu_project_selection, menu)
-            return true
-        }
-
-        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
-            updateActionModeUI()
-            return true
-        }
-
-        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-            return when (item.itemId) {
-                R.id.item_select_all -> {
-                    val adapter = binding.recyclerView.adapter as ShotAdapter
-                    adapter.selectAll()
-                    updateActionModeUI()
-                    true
-                }
-                R.id.item_delete_selected -> {
-                    showDeleteSelectedConfirmationDialog(mode)
-                    true
-                }
-                else -> false
+            binding.toolbarTitle.text = getString(R.string.app_name)
+            binding.toolbar.setNavigationIcon(R.drawable.ic_back)
+            binding.toolbar.setNavigationOnClickListener { 
+                finish()
             }
         }
 
-        override fun onDestroyActionMode(mode: ActionMode) {
-            supportActionBar?.setDisplayHomeAsUpEnabled(true)
-            val adapter = binding.recyclerView.adapter as ShotAdapter
-            adapter.clearSelection()
-            actionMode = null
-        }
+        invalidateOptionsMenu()
     }
 
-    private fun showDeleteSelectedConfirmationDialog(mode: ActionMode) {
+    private fun exitSelectionMode() {
+        isSelectionMode = false
+        val adapter = binding.recyclerView.adapter as ShotAdapter
+        adapter.clearSelection()
+        adapter.isSelectionMode = false
+        updateUI()
+    }
+
+    private fun showDeleteSelectedConfirmationDialog() {
         val adapter = binding.recyclerView.adapter as ShotAdapter
         val selectedIds = adapter.selectedShotIds.toList()
         
@@ -137,7 +104,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
             app.projects.update(project)
             applyFilters()
-            mode.finish()
+            exitSelectionMode()
         }
         builder.setNegativeButton(R.string.dialog_negative_cancel, null)
         builder.show()
@@ -236,23 +203,68 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_shot_list, menu)
-        val searchItem = menu.findItem(R.id.item_search)
-        val searchView = searchItem.actionView as SearchView
-
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean {
-                return false
+        if (isSelectionMode) {
+            menuInflater.inflate(R.menu.menu_project_selection, menu)
+            val adapter = binding.recyclerView.adapter as ShotAdapter
+            val count = adapter.selectedShotIds.size
+            
+            menu.findItem(R.id.item_select_all)?.let { item ->
+                if (count == adapter.itemCount && count > 0) {
+                    item.setIcon(R.drawable.ic_deselect_all)
+                } else {
+                    item.setIcon(R.drawable.ic_select_all)
+                }
             }
+            menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
+        } else {
+            menuInflater.inflate(R.menu.menu_shot_list, menu)
+            val searchItem = menu.findItem(R.id.item_search)
+            val searchView = searchItem.actionView as SearchView
 
-            override fun onQueryTextChange(newText: String?): Boolean {
-                currentSearchText = newText ?: ""
-                applyFilters()
-                return true
+            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    return false
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    currentSearchText = newText ?: ""
+                    applyFilters()
+                    return true
+                }
+            })
+        }
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.item_select_all -> {
+                val adapter = binding.recyclerView.adapter as ShotAdapter
+                adapter.selectAll()
+                updateUI()
+                true
             }
-        })
-
-        return super.onCreateOptionsMenu(menu)
+            R.id.item_delete_selected -> {
+                showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_scene -> {
+                val launcherIntent = Intent(this, SceneActivity::class.java)
+                launcherIntent.putExtra("scene_edit", scene)
+                launcherIntent.putExtra("project", project)
+                getResult.launch(launcherIntent)
+                true
+            }
+            R.id.item_filter -> {
+                toggleFilters()
+                true
+            }
+            android.R.id.home -> {
+                finish()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     private fun applyFilters() {
@@ -276,24 +288,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         }
         
         (binding.recyclerView.adapter as ShotAdapter).filterList(filteredList)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.item_edit_scene -> {
-                val launcherIntent = Intent(this, SceneActivity::class.java)
-                launcherIntent.putExtra("scene_edit", scene)
-                launcherIntent.putExtra("project", project)
-                getResult.launch(launcherIntent)
-            }
-            R.id.item_filter -> {
-                toggleFilters()
-            }
-            android.R.id.home -> {
-                finish()
-            }
-        }
-        return super.onOptionsItemSelected(item)
     }
 
     private fun toggleFilters() {
