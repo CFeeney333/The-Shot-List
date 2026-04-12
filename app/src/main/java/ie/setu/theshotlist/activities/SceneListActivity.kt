@@ -159,6 +159,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                     project.scenes.remove(sceneToDelete)
                 }
             }
+            project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
             app.projects.update(project)
             loadScenes()
             exitSelectionMode()
