@@ -36,9 +36,11 @@ class SceneJSONStore(private val context: Context) : SceneStore {
     override fun update(scene: SceneModel) {
         val foundScene: SceneModel? = scenes.find { p -> p.id == scene.id }
         if (foundScene != null) {
-            foundScene.name = scene.name
+            foundScene.number = scene.number
             foundScene.description = scene.description
             foundScene.location = scene.location
+            foundScene.environment = scene.environment
+            foundScene.timeOfDay = scene.timeOfDay
             foundScene.cast = scene.cast
             foundScene.shots = scene.shots
             serialize()

@@ -86,12 +86,15 @@
     <string name="button_saveShot">Save Shot</string>
     <string name="content_description_saveShot">Save Shot</string>
     <string name="subtitle_shot_details">Shot Identity</string>
-    <string name="subtitle_scene_details">Scene Identity</string>
+    <string name="subtitle_scene_details">Scene Metadata</string>
     <string name="title_edit_scene">Edit Scene</string>
     <string name="title_new_scene">New Scene</string>
     <string name="title_edit_shot">Edit Shot</string>
     <string name="title_new_shot">New Shot</string>
     <string name="title_for">For %1$s</string>
+    <string name="hint_sceneNumber">Scene #</string>
+    <string name="toast_sceneNumberInvalid">Invalid Scene Number</string>
+    <string name="label_scene_num">Scene %1$s</string>
     <string name="menu_edit_project">Edit Project</string>
     <string name="label_project_stats">%1$d SCENES | %2$d SHOTS</string>
     <string name="label_selected_count">%1$d SELECTED</string>

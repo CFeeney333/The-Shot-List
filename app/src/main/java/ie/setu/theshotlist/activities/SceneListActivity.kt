@@ -59,11 +59,19 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 val fromPos = viewHolder.bindingAdapterPosition
                 val toPos = target.bindingAdapterPosition
                 adapter.onItemMove(fromPos, toPos)
+                project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
                 app.projects.update(project)
                 return true
             }
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
+
+            override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+                super.clearView(recyclerView, viewHolder)
+                project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
+                (recyclerView.adapter as? SceneAdapter)?.notifyDataSetChanged()
+                app.projects.update(project)
+            }
 
             override fun isLongPressDragEnabled(): Boolean {
                 return false
@@ -151,6 +159,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                     project.scenes.remove(sceneToDelete)
                 }
             }
+            project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
             app.projects.update(project)
             loadScenes()
             exitSelectionMode()
@@ -202,9 +211,10 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             showScenes(allScenes)
         } else {
             val filteredScenes = allScenes.filter {
-                it.name.lowercase().contains(currentSearchText.lowercase()) ||
                 it.description.lowercase().contains(currentSearchText.lowercase()) ||
-                it.location.lowercase().contains(currentSearchText.lowercase())
+                it.location.lowercase().contains(currentSearchText.lowercase()) ||
+                it.environment.lowercase().contains(currentSearchText.lowercase()) ||
+                it.timeOfDay.lowercase().contains(currentSearchText.lowercase())
             }
             showScenes(filteredScenes)
         }

@@ -6,7 +6,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class SceneModel(
     var id: Long = 0,
-    var name: String = "",
+    var number: Int = 0,
     var description: String = "",
     var location: String = "",
     var environment: String = "",
