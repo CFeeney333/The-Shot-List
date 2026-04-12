@@ -70,7 +70,6 @@ class SceneActivity : AppCompatActivity() {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_scene)
             binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
-            binding.sceneName.setText(scene.name)
             binding.sceneNumber.setText(scene.number.toString())
             binding.sceneLocation.setText(scene.location)
             binding.sceneTime.setText(scene.environment, false)
@@ -85,7 +84,6 @@ class SceneActivity : AppCompatActivity() {
     }
 
     private fun saveScene() {
-        scene.name = binding.sceneName.text.toString()
         val numStr = binding.sceneNumber.text.toString()
         val manualNumber = if (numStr.isNotEmpty()) numStr.toIntOrNull() ?: 0 else 0
         scene.location = binding.sceneLocation.text.toString()
