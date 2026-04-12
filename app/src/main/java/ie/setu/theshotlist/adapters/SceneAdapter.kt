@@ -81,7 +81,12 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
             binding.sceneIndex.text = String.format(Locale.US, "%02d", scene.number)
             binding.sceneDescription.text = scene.description
             binding.sceneDescription.visibility = if (scene.description.isEmpty()) View.GONE else View.VISIBLE
-            binding.sceneLocation.text = binding.root.context.getString(R.string.label_sceneLocation, scene.environment, scene.location, scene.timeOfDay)
+            binding.sceneLocation.text = binding.root.context.getString(
+                R.string.label_sceneLocation,
+                scene.environment.uppercase(Locale.getDefault()),
+                scene.location.uppercase(Locale.getDefault()),
+                scene.timeOfDay.uppercase(Locale.getDefault())
+            )
             
             binding.sceneCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.sceneCheckBox.isChecked = isSelected
