@@ -69,8 +69,9 @@ class SceneActivity : AppCompatActivity() {
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_scene)
-            binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.id.toString().takeLast(4)) // Temporary or just project name
+            binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
             binding.sceneName.setText(scene.name)
+            binding.sceneNumber.setText(scene.number.toString())
             binding.sceneLocation.setText(scene.location)
             binding.sceneTime.setText(scene.environment, false)
             binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
@@ -85,6 +86,8 @@ class SceneActivity : AppCompatActivity() {
 
     private fun saveScene() {
         scene.name = binding.sceneName.text.toString()
+        val numStr = binding.sceneNumber.text.toString()
+        val manualNumber = if (numStr.isNotEmpty()) numStr.toIntOrNull() ?: 0 else 0
         scene.location = binding.sceneLocation.text.toString()
         scene.environment = binding.sceneTime.text.toString()
         scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
@@ -110,17 +113,43 @@ class SceneActivity : AppCompatActivity() {
         if (isUpdate) {
             val index = project.scenes.indexOfFirst { it.id == scene.id }
             if (index != -1) {
-                project.scenes[index] = scene.copy(shots = project.scenes[index].shots)
+                val oldScene = project.scenes[index]
+                if (manualNumber != 0 && manualNumber != oldScene.number) {
+                    // Number changed manually, re-insert
+                    project.scenes.removeAt(index)
+                    insertAndShift(manualNumber, scene.copy(shots = oldScene.shots))
+                } else {
+                    project.scenes[index] = scene.copy(shots = oldScene.shots)
+                }
             }
         } else {
             scene.id = System.currentTimeMillis()
             val newScene = scene.copy(shots = mutableListOf())
-            project.scenes.add(newScene)
+            if (manualNumber != 0) {
+                insertAndShift(manualNumber, newScene)
+            } else {
+                newScene.number = project.scenes.size + 1
+                project.scenes.add(newScene)
+            }
         }
+        
+        // Final sync of numbers just in case
+        recalculateNumbers()
         
         app.projects.update(project)
         setResult(RESULT_OK)
         finish()
+    }
+
+    private fun insertAndShift(targetNumber: Int, newScene: SceneModel) {
+        val targetIndex = (targetNumber - 1).coerceIn(0, project.scenes.size)
+        project.scenes.add(targetIndex, newScene)
+    }
+
+    private fun recalculateNumbers() {
+        project.scenes.forEachIndexed { index, s ->
+            s.number = index + 1
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

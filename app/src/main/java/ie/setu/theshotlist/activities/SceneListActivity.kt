@@ -59,6 +59,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 val fromPos = viewHolder.bindingAdapterPosition
                 val toPos = target.bindingAdapterPosition
                 adapter.onItemMove(fromPos, toPos)
+                project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
                 app.projects.update(project)
                 return true
             }
@@ -67,6 +68,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
             override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(recyclerView, viewHolder)
+                project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
                 (recyclerView.adapter as? SceneAdapter)?.notifyDataSetChanged()
                 app.projects.update(project)
             }
