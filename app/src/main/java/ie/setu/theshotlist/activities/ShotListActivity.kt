@@ -197,7 +197,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun updateHeader() {
-        binding.sceneHeaderName.text = getString(R.string.label_scene_num, scene.id.toString().takeLast(4))
+        binding.sceneHeaderName.text = getString(R.string.label_scene_num, scene.number.toString())
         binding.sceneHeaderDescription.text = scene.description
         val shotCount = scene.shots.size
         binding.sceneHeaderLocation.text = getString(R.string.label_sceneLocation, scene.environment.uppercase(), scene.location.uppercase(), scene.timeOfDay.uppercase())
