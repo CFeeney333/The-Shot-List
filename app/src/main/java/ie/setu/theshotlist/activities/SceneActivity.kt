@@ -61,6 +61,15 @@ class SceneActivity : AppCompatActivity() {
         val timeOfDayAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, timesOfDay)
         binding.sceneTimeOfDay.setAdapter(timeOfDayAdapter)
 
+        // Setup Location Dropdown (Dynamic)
+        val locations = app.projects.findAll()
+            .flatMap { it.scenes }
+            .map { it.location.uppercase() }
+            .distinct()
+            .sorted()
+        val locationAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, locations)
+        binding.sceneLocation.setAdapter(locationAdapter)
+
         binding.btnAdd.setOnClickListener {
             saveScene()
         }

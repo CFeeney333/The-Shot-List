@@ -88,7 +88,8 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:id="@+id/layoutSceneLocation"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_margin="8dp"
@@ -96,7 +97,7 @@
                 app:boxStrokeColor="@color/sl_box_stroke"
                 app:hintTextColor="@color/accent_primary">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <AutoCompleteTextView
                     android:id="@+id/sceneLocation"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -104,7 +105,8 @@
                     android:inputType="text"
                     android:maxLength="50"
                     android:maxLines="1"
-                    android:textColor="@color/text_primary" />
+                    android:textColor="@color/text_primary"
+                    tools:ignore="LabelFor" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
