@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import ie.setu.theshotlist.databinding.ActivityProjectDashboardBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.R
 
 class ProjectDashboardActivity : AppCompatActivity() {
 
@@ -29,7 +30,7 @@ class ProjectDashboardActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = "" // Clear default title since we use custom header
+        supportActionBar?.title = getString(R.string.title_activity_project_dashboard)
 
         binding.cardScenes.setOnClickListener {
             val launcherIntent = Intent(this, SceneListActivity::class.java)

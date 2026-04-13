@@ -15,7 +15,8 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:titleTextColor="@color/text_primary" />
+            app:theme="@style/ThemeOverlay.TheShotList.Toolbar"
+            app:titleTextAppearance="@style/TextAppearance.TheShotList.Toolbar.Title" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView

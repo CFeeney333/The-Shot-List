@@ -16,7 +16,6 @@
             android:exported="false" />
         <activity
             android:name=".activities.ProjectDashboardActivity"
-            android:label="@string/title_activity_project_dashboard"
             android:exported="false" />
         <activity
             android:name=".activities.ProjectListActivity"
