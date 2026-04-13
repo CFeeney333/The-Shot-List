@@ -1,0 +1,63 @@
+package ie.setu.theshotlist.activities
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import ie.setu.theshotlist.databinding.ActivityProjectDashboardBinding
+import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.ProjectModel
+
+class ProjectDashboardActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityProjectDashboardBinding
+    private var project = ProjectModel()
+    lateinit var app: MainApp
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityProjectDashboardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        app = application as MainApp
+
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+            updateUI()
+        }
+
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = "" // Clear default title since we use custom header
+
+        binding.cardScenes.setOnClickListener {
+            val launcherIntent = Intent(this, SceneListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+
+        binding.cardLocations.setOnClickListener {
+            // Future Location List Activity
+        }
+    }
+
+    private fun updateUI() {
+        binding.projectTitle.text = project.title.uppercase()
+        binding.projectDescription.text = project.description
+        binding.sceneCount.text = project.scenes.size.toString()
+        // locationCount logic will go here when locations are added back to the model
+    }
+
+    private val getClickResult =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            // Refresh data if needed when coming back from scenes
+            project = app.projects.findById(project.id)!!
+            updateUI()
+        }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressed()
+        return true
+    }
+}

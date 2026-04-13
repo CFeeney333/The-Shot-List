@@ -39,6 +39,7 @@ class ProjectJSONStore(private val context: Context) : ProjectStore {
             foundProject.title = project.title
             foundProject.description = project.description
             foundProject.scenes = project.scenes
+            foundProject.locations = project.locations
             serialize()
         }
     }
