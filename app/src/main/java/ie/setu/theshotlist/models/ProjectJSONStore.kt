@@ -64,7 +64,14 @@ class ProjectJSONStore(private val context: Context) : ProjectStore {
     }
 
     private fun deserialize() {
-        val jsonString = read(context, PROJECT_JSON_FILE)
-        projects = projectGsonBuilder.fromJson(jsonString, projectListType)
+        try {
+            val jsonString = read(context, PROJECT_JSON_FILE)
+            projects = projectGsonBuilder.fromJson(jsonString, projectListType)
+        } catch (e: Exception) {
+            // If the model changed significantly (e.g. location String -> Object),
+            // reset the data to prevent crashes.
+            projects = mutableListOf()
+            serialize()
+        }
     }
 }

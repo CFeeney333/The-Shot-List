@@ -67,7 +67,12 @@ class SceneJSONStore(private val context: Context) : SceneStore {
     }
 
     private fun deserialize() {
-        val jsonString = read(context, SCENE_JSON_FILE)
-        scenes = sceneGsonBuilder.fromJson(jsonString, sceneListType)
+        try {
+            val jsonString = read(context, SCENE_JSON_FILE)
+            scenes = sceneGsonBuilder.fromJson(jsonString, sceneListType)
+        } catch (e: Exception) {
+            scenes = mutableListOf()
+            serialize()
+        }
     }
 }

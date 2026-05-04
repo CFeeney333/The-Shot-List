@@ -12,6 +12,14 @@ class MainApp : Application() {
         projects = ProjectJSONStore(applicationContext)
 
         if (projects.findAll().isEmpty()) {
+            val loc1 = LocationModel(id = 1, name = "DIAMOND DISTRICT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
+            val loc2 = LocationModel(id = 2, name = "ROOFTOP", address = "The Shard, London", lat = 51.5045, lng = -0.0865)
+            val locVan = LocationModel(id = 3, name = "VAN", address = "Mobile", lat = 51.5185, lng = -0.1077)
+            val locVaultEnt = LocationModel(id = 4, name = "VAULT ENTRANCE", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
+            val locSecCor = LocationModel(id = 5, name = "SECURITY CORRIDOR", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
+            val locVaultAnt = LocationModel(id = 6, name = "VAULT ANTECHAMBER", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
+            val locMainVault = LocationModel(id = 7, name = "MAIN VAULT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
+
             val dummyProject = ProjectModel(
                 id = 1,
                 title = "The Midnight Heist",
@@ -22,7 +30,7 @@ class MainApp : Application() {
                         number = 1,
                         description = "The rain-slicked streets are empty. A black van pulls up across from the vault.",
                         environment = "EXT",
-                        location = "DIAMOND DISTRICT",
+                        location = loc1,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 101, name = "1", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC"),
@@ -37,7 +45,7 @@ class MainApp : Application() {
                         number = 2,
                         description = "The team finalizes their strategy. Tension is high.",
                         environment = "INT",
-                        location = "VAN",
+                        location = locVan,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 201, name = "2", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC"),
@@ -53,7 +61,7 @@ class MainApp : Application() {
                         number = 3,
                         description = "The team approaches the heavy steel doors.",
                         environment = "EXT",
-                        location = "VAULT ENTRANCE",
+                        location = locVaultEnt,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 301, name = "3", description = "Wide shot of the team moving in shadows.", size = "WS", movement = "TRACKING"),
@@ -70,7 +78,7 @@ class MainApp : Application() {
                         number = 4,
                         description = "A long hallway with laser grids.",
                         environment = "INT",
-                        location = "SECURITY CORRIDOR",
+                        location = locSecCor,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 401, name = "4", description = "Long shot down the corridor.", size = "LS", movement = "STATIC"),
@@ -86,7 +94,7 @@ class MainApp : Application() {
                         number = 5,
                         description = "The final room before the main vault.",
                         environment = "INT",
-                        location = "VAULT ANTECHAMBER",
+                        location = locVaultAnt,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 501, name = "5", description = "Wide shot of the empty chamber.", size = "WS", movement = "STATIC"),
@@ -104,7 +112,7 @@ class MainApp : Application() {
                         number = 6,
                         description = "The treasure room. The diamond is at the center.",
                         environment = "INT",
-                        location = "MAIN VAULT",
+                        location = locMainVault,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 601, name = "6", description = "Slow dolly shot towards the diamond pedestal.", size = "FS", movement = "DOLLY"),
@@ -121,7 +129,7 @@ class MainApp : Application() {
                         number = 7,
                         description = "The escape route. A helicopter waits.",
                         environment = "EXT",
-                        location = "ROOFTOP",
+                        location = loc2,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 701, name = "7", description = "Wide shot of the rooftop with the city lights.", size = "WS", movement = "STATIC"),
@@ -134,10 +142,7 @@ class MainApp : Application() {
                         )
                     )
                 ),
-                locations = mutableListOf(
-                    LocationModel(id = 1, name = "DIAMOND DISTRICT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077),
-                    LocationModel(id = 2, name = "ROOFTOP", address = "The Shard, London", lat = 51.5045, lng = -0.0865)
-                )
+                locations = mutableListOf(loc1, loc2, locVan, locVaultEnt, locSecCor, locVaultAnt, locMainVault)
             )
             projects.create(dummyProject)
         }

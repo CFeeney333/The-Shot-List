@@ -10,6 +10,7 @@ import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivitySceneBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 
@@ -62,9 +63,8 @@ class SceneActivity : AppCompatActivity() {
         binding.sceneTimeOfDay.setAdapter(timeOfDayAdapter)
 
         // Setup Location Dropdown (Dynamic)
-        val locations = app.projects.findAll()
-            .flatMap { it.scenes }
-            .map { it.location.uppercase() }
+        val locations = project.locations
+            .map { it.name.uppercase() }
             .distinct()
             .sorted()
         val locationAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, locations)
@@ -80,7 +80,7 @@ class SceneActivity : AppCompatActivity() {
             binding.toolbarTitle.setText(R.string.title_edit_scene)
             binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
             binding.sceneNumber.setText(scene.number.toString())
-            binding.sceneLocation.setText(scene.location)
+            binding.sceneLocation.setText(scene.location.name)
             binding.sceneTime.setText(scene.environment, false)
             binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
             binding.sceneDescription.setText(scene.description)
@@ -95,12 +95,24 @@ class SceneActivity : AppCompatActivity() {
     private fun saveScene() {
         val numStr = binding.sceneNumber.text.toString()
         val manualNumber = if (numStr.isNotEmpty()) numStr.toIntOrNull() ?: 0 else 0
-        scene.location = binding.sceneLocation.text.toString()
+        
+        val locationName = binding.sceneLocation.text.toString()
+        val existingLocation = project.locations.find { it.name.equals(locationName, ignoreCase = true) }
+        
+        if (existingLocation != null) {
+            scene.location = existingLocation
+        } else {
+            scene.location = LocationModel(name = locationName)
+            if (locationName.isNotEmpty()) {
+                project.locations.add(scene.location)
+            }
+        }
+
         scene.environment = binding.sceneTime.text.toString()
         scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
         scene.description = binding.sceneDescription.text.toString()
 
-        if (scene.location.isEmpty()) {
+        if (scene.location.name.isEmpty()) {
             Snackbar.make(binding.root, R.string.toast_sceneLocationEmpty, Snackbar.LENGTH_LONG).show()
             return
         }

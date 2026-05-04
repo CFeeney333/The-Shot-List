@@ -1,6 +1,7 @@
 package ie.setu.theshotlist.activities
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -11,6 +12,7 @@ import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityLocationBinding
 import ie.setu.theshotlist.main.MainApp
@@ -33,62 +35,121 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
         setContentView(binding.root)
 
         app = application as MainApp
+        Timber.i("Location Activity started")
 
+        // Retrieve Hierarchy
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
-            project = app.projects.findById(projectId)!!
+            project = app.projects.findById(projectId) ?: ProjectModel()
         }
 
-        if (intent.hasExtra("location_edit")) {
-            edit = true
-            location = intent.getParcelableExtra("location_edit")!!
-            binding.locationName.setText(location.name)
-            binding.locationAddress.setText(location.address)
-            binding.btnSaveLocation.setText(R.string.button_saveLocation)
-        }
-
-        binding.toolbar.title = getString(R.string.title_activity_location)
+        // Action Toolbar
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
+        // Map setup
         val mapFragment = supportFragmentManager
             .findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
 
-        binding.btnSaveLocation.setOnClickListener {
-            location.name = binding.locationName.text.toString()
-            location.address = binding.locationAddress.text.toString()
-
-            if (location.name.isEmpty()) {
-                // Toast or error
+        // Edit Mode Check
+        if (intent.hasExtra("location_edit")) {
+            edit = true
+            location = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra("location_edit", LocationModel::class.java)!!
             } else {
-                if (edit) {
-                    val index = project.locations.indexOfFirst { it.id == location.id }
-                    project.locations[index] = location.copy()
-                } else {
-                    location.id = System.currentTimeMillis() // Simple ID generation
-                    project.locations.add(location.copy())
-                }
-                app.projects.update(project)
-                setResult(RESULT_OK)
-                finish()
+                @Suppress("DEPRECATION")
+                intent.getParcelableExtra("location_edit")!!
             }
+            showEditMode(true)
+        } else {
+            showEditMode(false)
+        }
+
+        binding.btnSaveLocation.setOnClickListener {
+            saveLocation()
+        }
+    }
+
+    private fun showEditMode(isUpdate: Boolean) {
+        if (isUpdate) {
+            binding.toolbarTitle.setText(R.string.title_edit_location)
+            binding.toolbarSubtitle.text = location.name.uppercase()
+            binding.locationName.setText(location.name)
+            binding.locationAddress.setText(location.address)
+            binding.btnSaveLocation.setText(R.string.button_updateLocation)
+        } else {
+            binding.toolbarTitle.setText(R.string.title_new_location)
+            binding.toolbarSubtitle.text = getString(R.string.subtitle_location_details)
+            binding.btnSaveLocation.setText(R.string.button_saveLocation)
+        }
+    }
+
+    private fun saveLocation() {
+        location.name = binding.locationName.text.toString()
+        location.address = binding.locationAddress.text.toString()
+
+        if (location.name.isNotEmpty()) {
+            if (edit) {
+                val index = project.locations.indexOfFirst { it.id == location.id }
+                if (index != -1) {
+                    project.locations[index] = location.copy()
+                }
+            } else {
+                location.id = System.currentTimeMillis()
+                project.locations.add(location.copy())
+            }
+            app.projects.update(project)
+            setResult(RESULT_OK)
+            finish()
+        } else {
+            Snackbar.make(binding.root, R.string.toast_locationNameEmpty, Snackbar.LENGTH_LONG).show()
         }
     }
 
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
-        val loc = LatLng(location.lat, location.lng)
-        map.addMarker(MarkerOptions().position(loc).title("Scout Location"))
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(loc, 14f))
+        updateMarker()
 
         map.setOnMapClickListener { latLng ->
-            map.clear()
-            map.addMarker(MarkerOptions().position(latLng).title("Scout Location"))
             location.lat = latLng.latitude
             location.lng = latLng.longitude
-            // You could reverse geocode here to update address
             binding.locationAddress.setText("${latLng.latitude}, ${latLng.longitude}")
+            updateMarker()
+        }
+    }
+
+    private fun updateMarker() {
+        if (!::map.isInitialized) return
+        map.clear()
+        
+        // Add current selection marker
+        val currentPos = LatLng(location.lat, location.lng)
+        map.addMarker(MarkerOptions()
+            .position(currentPos)
+            .title(if (location.name.isEmpty()) "Selected" else location.name)
+            .snippet("Current Selection"))
+        
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPos, 14f))
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_location, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.item_cancel -> {
+                finish()
+                true
+            }
+            android.R.id.home -> {
+                onBackPressed()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
     }
 

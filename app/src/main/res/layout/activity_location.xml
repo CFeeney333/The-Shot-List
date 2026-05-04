@@ -4,25 +4,57 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_primary">
+    android:background="@color/bg_primary"
+    tools:context=".activities.LocationActivity">
 
     <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_primary">
+        android:background="@color/bg_primary"
+        android:fitsSystemWindows="true"
+        app:elevation="0dip">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:theme="@style/ThemeOverlay.TheShotList.Toolbar"
-            app:titleTextAppearance="@style/TextAppearance.TheShotList.Toolbar.Title" />
+            app:titleTextColor="@color/text_primary">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/toolbarTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/title_activity_location"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace" />
+
+                <TextView
+                    android:id="@+id/toolbarSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/subtitle_location_details"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="12sp"
+                    android:fontFamily="monospace" />
+
+            </LinearLayout>
+
+        </androidx.appcompat.widget.Toolbar>
 
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fillViewport="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <LinearLayout
@@ -32,38 +64,47 @@
             android:padding="16dp">
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/hint_locationName">
+                android:layout_margin="8dp"
+                android:hint="@string/hint_locationName"
+                app:boxStrokeColor="@color/sl_box_stroke"
+                app:hintTextColor="@color/accent_primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/locationName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:inputType="textCapWords" />
+                    android:inputType="textCapWords"
+                    android:textColor="@color/text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:hint="@string/hint_locationAddress">
+                android:layout_margin="8dp"
+                android:hint="@string/hint_locationAddress"
+                app:boxStrokeColor="@color/sl_box_stroke"
+                app:hintTextColor="@color/accent_primary">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/locationAddress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:inputType="textPostalAddress" />
+                    android:inputType="textPostalAddress"
+                    android:textColor="@color/text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="300dp"
-                android:layout_marginTop="24dp"
-                app:cardCornerRadius="0dp"
-                app:cardElevation="0dp">
+                android:layout_margin="8dp"
+                app:cardCornerRadius="4dp"
+                app:cardElevation="2dp">
 
                 <fragment
                     android:id="@+id/map"
@@ -76,12 +117,16 @@
                 android:id="@+id/btnSaveLocation"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:backgroundTint="@color/accent_primary"
-                android:fontFamily="monospace"
+                android:layout_margin="16dp"
+                android:padding="12dp"
+                android:stateListAnimator="@null"
                 android:text="@string/button_saveLocation"
-                android:textColor="@color/bg_primary"
-                android:textStyle="bold" />
+                android:textColor="@color/white"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/accent_primary"
+                app:cornerRadius="2dp"
+                android:fontFamily="monospace" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
