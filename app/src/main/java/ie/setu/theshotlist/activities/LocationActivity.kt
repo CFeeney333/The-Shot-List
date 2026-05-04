@@ -1,10 +1,12 @@
 package ie.setu.theshotlist.activities
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -110,7 +112,6 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
 
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
-        map.uiSettings.isZoomControlsEnabled = true
         updateMarker()
 
         map.setOnMapClickListener { latLng ->
@@ -132,12 +133,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             .title(if (location.name.isEmpty()) "Selected" else location.name)
             .snippet("Current Selection"))
         
-        // If zoom level is very low (default 0.0), set it to 14
-        if (map.cameraPosition.zoom < 1f) {
-            map.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPos, 14f))
-        } else {
-            map.animateCamera(CameraUpdateFactory.newLatLng(currentPos))
-        }
+        map.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPos, 14f))
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
