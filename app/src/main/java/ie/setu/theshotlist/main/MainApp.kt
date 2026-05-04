@@ -133,6 +133,10 @@ class MainApp : Application() {
                             ShotModel(id = 707, name = "7F", description = "Aerial shot of the city as they fly away.", size = "WS", movement = "AERIAL")
                         )
                     )
+                ),
+                locations = mutableListOf(
+                    LocationModel(id = 1, name = "DIAMOND DISTRICT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077),
+                    LocationModel(id = 2, name = "ROOFTOP", address = "The Shard, London", lat = 51.5045, lng = -0.0865)
                 )
             )
             projects.create(dummyProject)

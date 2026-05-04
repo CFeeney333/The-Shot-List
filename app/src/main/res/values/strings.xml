@@ -109,5 +109,18 @@
     <string name="label_locations">LOCATIONS</string>
     <string name="label_cast">CAST</string>
     <string name="label_crew">CREW</string>
+    <string name="title_activity_location_list">Scout List</string>
+    <string name="title_activity_location">Location Details</string>
+    <string name="menu_addLocation">Add Location</string>
+    <string name="hint_locationName">Location Name</string>
+    <string name="hint_locationAddress">Address / GPS</string>
+    <string name="button_saveLocation">Save Location</string>
+    <string name="label_location_details">%1$s - %2$s</string>
+    <string name="dialog_delete_location_title">Delete Location?</string>
+    <string name="dialog_delete_location_message">Are you sure you want to delete this location? This action cannot be undone.</string>
+    <string name="toast_locationNameEmpty">Please Enter a Location Name</string>
+    <string name="label_no_locations">NO LOCATIONS SCOUTED</string>
+    <string name="label_location_count">%1$d LOCATIONS</string>
+    <string name="menu_search_locations">Search Locations</string>
     <string name="label_coming_soon">COMING SOON</string>
 </resources>

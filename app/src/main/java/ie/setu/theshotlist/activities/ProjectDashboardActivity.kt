@@ -39,7 +39,9 @@ class ProjectDashboardActivity : AppCompatActivity() {
         }
 
         binding.cardLocations.setOnClickListener {
-            // Future Location List Activity
+            val launcherIntent = Intent(this, LocationListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
         }
     }
 
@@ -47,7 +49,7 @@ class ProjectDashboardActivity : AppCompatActivity() {
         binding.projectTitle.text = project.title.uppercase()
         binding.projectDescription.text = project.description
         binding.sceneCount.text = project.scenes.size.toString()
-        // locationCount logic will go here when locations are added back to the model
+        binding.locationCount.text = project.locations.size.toString()
     }
 
     private val getClickResult =

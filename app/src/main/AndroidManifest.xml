@@ -40,6 +40,12 @@
         <activity
             android:name=".activities.ShotListActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.LocationListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LocationActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
