@@ -110,6 +110,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
 
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
+        map.uiSettings.isZoomControlsEnabled = true
         updateMarker()
 
         map.setOnMapClickListener { latLng ->
@@ -131,7 +132,12 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             .title(if (location.name.isEmpty()) "Selected" else location.name)
             .snippet("Current Selection"))
         
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPos, 14f))
+        // If zoom level is very low (default 0.0), set it to 14
+        if (map.cameraPosition.zoom < 1f) {
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPos, 14f))
+        } else {
+            map.animateCamera(CameraUpdateFactory.newLatLng(currentPos))
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
