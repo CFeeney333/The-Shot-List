@@ -2,12 +2,19 @@ package ie.setu.theshotlist.activities
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.location.Address
+import android.location.Geocoder
 import android.os.Build
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
+import android.view.inputmethod.EditorInfo
+import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
@@ -20,7 +27,9 @@ import ie.setu.theshotlist.databinding.ActivityLocationBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
+import kotlinx.coroutines.*
 import timber.log.Timber
+import java.util.*
 
 class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
 
@@ -31,6 +40,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var map: GoogleMap
     private var edit = false
     private var cameraInitialized = false
+    private var searchJob: Job? = null
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +82,8 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             }
         }
 
+        setupSearch()
+
         // Edit Mode Check
         if (intent.hasExtra("location_edit")) {
             edit = true
@@ -88,6 +100,105 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
 
         binding.btnSaveLocation.setOnClickListener {
             saveLocation()
+        }
+    }
+
+    private fun setupSearch() {
+        val adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_dropdown_item_1line, mutableListOf()) {
+            override fun getFilter(): android.widget.Filter {
+                return object : android.widget.Filter() {
+                    override fun performFiltering(constraint: CharSequence?): FilterResults {
+                        val results = FilterResults()
+                        // This allows us to bypass prefix filtering
+                        // Geocoder results are already "filtered" by the search query
+                        if (constraint != null) {
+                            results.count = 1 // Dummy count to ensure dropdown shows
+                        }
+                        return results
+                    }
+                    override fun publishResults(constraint: CharSequence?, results: FilterResults?) {
+                        // Just refreshing without standard prefix filtering
+                        notifyDataSetChanged()
+                    }
+                }
+            }
+        }
+        binding.locationAddress.setAdapter(adapter)
+
+        binding.locationAddress.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val query = s.toString()
+                if (query.length >= 3) {
+                    performLiveSearch(query, adapter)
+                }
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        binding.locationAddress.setOnItemClickListener { parent, _, position, _ ->
+            val selectedAddress = parent.getItemAtPosition(position) as String
+            searchLocation(selectedAddress)
+        }
+
+        binding.locationAddress.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                searchLocation(binding.locationAddress.text.toString())
+                true
+            } else false
+        }
+
+        binding.locationAddressLayout.setEndIconOnClickListener {
+            searchLocation(binding.locationAddress.text.toString())
+        }
+    }
+
+    private fun performLiveSearch(query: String, adapter: ArrayAdapter<String>) {
+        searchJob?.cancel()
+        searchJob = lifecycleScope.launch {
+            delay(500) // Debounce search
+            val results = withContext(Dispatchers.IO) {
+                try {
+                    val geocoder = Geocoder(this@LocationActivity, Locale.getDefault())
+                    val addresses = geocoder.getFromLocationName(query, 5)
+                    addresses?.map { it.getAddressLine(0) } ?: emptyList()
+                } catch (e: Exception) {
+                    emptyList<String>()
+                }
+            }
+            adapter.clear()
+            adapter.addAll(results)
+            adapter.notifyDataSetChanged()
+            if (results.isNotEmpty()) {
+                binding.locationAddress.showDropDown()
+            }
+        }
+    }
+
+    private fun searchLocation(address: String) {
+        if (address.isNotEmpty()) {
+            lifecycleScope.launch {
+                val foundLocation = withContext(Dispatchers.IO) {
+                    try {
+                        val geocoder = Geocoder(this@LocationActivity, Locale.getDefault())
+                        val addresses = geocoder.getFromLocationName(address, 1)
+                        if (addresses != null && addresses.isNotEmpty()) {
+                            LatLng(addresses[0].latitude, addresses[0].longitude)
+                        } else null
+                    } catch (e: Exception) {
+                        null
+                    }
+                }
+
+                if (foundLocation != null) {
+                    location.lat = foundLocation.latitude
+                    location.lng = foundLocation.longitude
+                    updateMarker()
+                    map.animateCamera(CameraUpdateFactory.newLatLngZoom(foundLocation, 15f))
+                } else {
+                    Snackbar.make(binding.root, "Location not found", Snackbar.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
