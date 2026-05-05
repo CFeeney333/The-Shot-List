@@ -1,12 +1,16 @@
 package ie.setu.theshotlist.activities
 
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotBinding
 import ie.setu.theshotlist.main.MainApp
@@ -17,6 +21,7 @@ import ie.setu.theshotlist.models.ShotModel
 class ShotActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityShotBinding
+    private lateinit var imageIntentLauncher : ActivityResultLauncher<String>
     var shot = ShotModel()
     var scene = SceneModel()
     var project = ProjectModel()
@@ -77,6 +82,26 @@ class ShotActivity : AppCompatActivity() {
         binding.btnAdd.setOnClickListener {
             saveShot()
         }
+
+        binding.btnSelectImage.setOnClickListener {
+            imageIntentLauncher.launch("image/*")
+        }
+
+        registerImagePickerCallback()
+    }
+
+    private fun registerImagePickerCallback() {
+        imageIntentLauncher =
+            registerForActivityResult(ActivityResultContracts.GetContent())
+            { uri: Uri? ->
+                if (uri != null) {
+                    shot.image = uri
+                    Picasso.get()
+                        .load(shot.image)
+                        .placeholder(R.drawable.ic_launcher_background)
+                        .into(binding.shotImage)
+                }
+            }
     }
 
     private fun showEditMode(isUpdate: Boolean) {
@@ -88,6 +113,12 @@ class ShotActivity : AppCompatActivity() {
             binding.shotSize.setText(shot.size, false)
             binding.shotMovement.setText(shot.movement, false)
             binding.btnAdd.setText(R.string.button_updateShot)
+            if (shot.image != Uri.EMPTY) {
+                Picasso.get()
+                    .load(shot.image)
+                    .placeholder(R.drawable.ic_launcher_background)
+                    .into(binding.shotImage)
+            }
         } else {
             binding.toolbarTitle.setText(R.string.title_new_shot)
             val contextText = "SCENE #${scene.number}"

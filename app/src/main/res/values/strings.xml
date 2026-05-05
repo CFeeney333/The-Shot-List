@@ -130,4 +130,6 @@
     <string name="label_location_count">%1$d LOCATIONS</string>
     <string name="menu_search_locations">Search Locations</string>
     <string name="label_coming_soon">COMING SOON</string>
+    <string name="button_selectImage">Select Image</string>
+    <string name="content_description_shotImage">Shot Image</string>
 </resources>

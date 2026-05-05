@@ -1,10 +1,12 @@
 package ie.setu.theshotlist.adapters
 
+import android.net.Uri
 import android.text.Html
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardShotBinding
 import ie.setu.theshotlist.models.ShotModel
@@ -92,6 +94,16 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
 
             binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
             binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
+
+            if (shot.image != Uri.EMPTY) {
+                Picasso.get()
+                    .load(shot.image)
+                    .placeholder(R.drawable.ic_launcher_background)
+                    .error(R.drawable.ic_launcher_background)
+                    .into(binding.imageIcon)
+            } else {
+                binding.imageIcon.setImageResource(R.drawable.ic_launcher_background)
+            }
 
             binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckBox.isChecked = isSelected
