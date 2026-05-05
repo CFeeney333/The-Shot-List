@@ -30,7 +30,9 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
     lateinit var app: MainApp
     private lateinit var map: GoogleMap
     private var edit = false
+    private var cameraInitialized = false
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityLocationBinding.inflate(layoutInflater)
@@ -54,6 +56,21 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
         val mapFragment = supportFragmentManager
             .findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
+
+        // Fix for sluggish map panning in ScrollView
+        binding.mapOverlay.setOnTouchListener { _, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    binding.nestedScrollView.requestDisallowInterceptTouchEvent(true)
+                    false
+                }
+                MotionEvent.ACTION_UP -> {
+                    binding.nestedScrollView.requestDisallowInterceptTouchEvent(false)
+                    true
+                }
+                else -> false
+            }
+        }
 
         // Edit Mode Check
         if (intent.hasExtra("location_edit")) {
@@ -112,6 +129,9 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
 
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
+        map.uiSettings.isZoomControlsEnabled = true
+        map.uiSettings.isZoomGesturesEnabled = true
+        map.uiSettings.isScrollGesturesEnabled = true
         updateMarker()
 
         map.setOnMapClickListener { latLng ->
@@ -133,7 +153,10 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             .title(if (location.name.isEmpty()) "Selected" else location.name)
             .snippet("Current Selection"))
         
-        map.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPos, 14f))
+        if (!cameraInitialized) {
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(currentPos, 15f))
+            cameraInitialized = true
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
