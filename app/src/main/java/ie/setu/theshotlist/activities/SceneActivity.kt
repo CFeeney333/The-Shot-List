@@ -1,16 +1,20 @@
 package ie.setu.theshotlist.activities
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivitySceneBinding
+import ie.setu.theshotlist.helpers.copyImageToInternalStorage
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
@@ -19,6 +23,7 @@ import ie.setu.theshotlist.models.SceneModel
 class SceneActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySceneBinding
+    private lateinit var imageIntentLauncher : ActivityResultLauncher<String>
     var scene = SceneModel()
     var project = ProjectModel()
     lateinit var app: MainApp
@@ -77,6 +82,26 @@ class SceneActivity : AppCompatActivity() {
         binding.btnAdd.setOnClickListener {
             saveScene()
         }
+
+        binding.btnSelectImage.setOnClickListener {
+            imageIntentLauncher.launch("image/*")
+        }
+
+        registerImagePickerCallback()
+    }
+
+    private fun registerImagePickerCallback() {
+        imageIntentLauncher =
+            registerForActivityResult(ActivityResultContracts.GetContent())
+            { uri: Uri? ->
+                if (uri != null) {
+                    scene.image = copyImageToInternalStorage(this, uri)
+                    Picasso.get()
+                        .load(scene.image)
+                        .placeholder(R.drawable.ic_shot_placeholder)
+                        .into(binding.sceneImage)
+                }
+            }
     }
 
     private fun setupLocationDropdown(selectedName: String? = null) {
@@ -112,6 +137,12 @@ class SceneActivity : AppCompatActivity() {
             binding.sceneTimeOfDay.setText(scene.timeOfDay, false)
             binding.sceneDescription.setText(scene.description)
             binding.btnAdd.setText(R.string.button_updateScene)
+            if (scene.image != Uri.EMPTY) {
+                Picasso.get()
+                    .load(scene.image)
+                    .placeholder(R.drawable.ic_shot_placeholder)
+                    .into(binding.sceneImage)
+            }
         } else {
             binding.toolbarTitle.setText(R.string.title_new_scene)
             binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())

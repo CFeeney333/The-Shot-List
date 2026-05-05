@@ -132,4 +132,5 @@
     <string name="label_coming_soon">COMING SOON</string>
     <string name="button_selectImage">Select Image</string>
     <string name="content_description_shotImage">Shot Image</string>
+    <string name="content_description_sceneImage">Scene Image</string>
 </resources>
