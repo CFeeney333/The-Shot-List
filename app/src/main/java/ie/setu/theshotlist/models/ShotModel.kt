@@ -1,5 +1,6 @@
 package ie.setu.theshotlist.models
 
+import android.net.Uri
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
@@ -9,5 +10,6 @@ data class ShotModel(
     var name: String = "",
     var description: String = "",
     var size: String = "-",
-    var movement: String = "-"
+    var movement: String = "-",
+    var image: Uri = Uri.EMPTY
 ) : Parcelable

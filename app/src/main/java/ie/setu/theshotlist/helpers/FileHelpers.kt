@@ -52,6 +52,19 @@ fun exists(context: Context, fileName: String): Boolean {
     return file.exists()
 }
 
+fun copyImageToInternalStorage(context: Context, uri: Uri): Uri {
+    val inputStream = context.contentResolver.openInputStream(uri)
+    val fileName = "shot_${System.currentTimeMillis()}.jpg"
+    val file = File(context.filesDir, fileName)
+    val outputStream = FileOutputStream(file)
+    inputStream?.use { input ->
+        outputStream.use { output ->
+            input.copyTo(output)
+        }
+    }
+    return Uri.fromFile(file)
+}
+
 class UriParser : JsonDeserializer<Uri>, JsonSerializer<Uri> {
     override fun deserialize(
         json: JsonElement,

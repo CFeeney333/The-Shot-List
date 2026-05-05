@@ -1,9 +1,11 @@
 package ie.setu.theshotlist.adapters
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardSceneBinding
 import ie.setu.theshotlist.models.SceneModel
@@ -87,6 +89,16 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
                 scene.location.name.uppercase(Locale.getDefault()),
                 scene.timeOfDay.uppercase(Locale.getDefault())
             )
+
+            if (scene.image != Uri.EMPTY) {
+                Picasso.get()
+                    .load(scene.image)
+                    .placeholder(R.drawable.ic_shot_placeholder)
+                    .error(R.drawable.ic_shot_placeholder)
+                    .into(binding.imageIcon)
+            } else {
+                binding.imageIcon.setImageResource(R.drawable.ic_shot_placeholder)
+            }
             
             binding.sceneCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.sceneCheckBox.isChecked = isSelected

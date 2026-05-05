@@ -1,9 +1,11 @@
 package ie.setu.theshotlist.activities
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.databinding.ActivityProjectDashboardBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
@@ -50,6 +52,15 @@ class ProjectDashboardActivity : AppCompatActivity() {
         binding.projectDescription.text = project.description
         binding.sceneCount.text = project.scenes.size.toString()
         binding.locationCount.text = project.locations.size.toString()
+
+        if (project.image != Uri.EMPTY) {
+            Picasso.get()
+                .load(project.image)
+                .placeholder(R.drawable.ic_shot_placeholder)
+                .into(binding.projectImage)
+        } else {
+            binding.projectImage.setImageResource(R.drawable.ic_shot_placeholder)
+        }
     }
 
     private val getClickResult =

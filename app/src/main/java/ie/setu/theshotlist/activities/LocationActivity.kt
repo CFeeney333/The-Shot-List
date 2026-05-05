@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
@@ -15,6 +16,7 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -28,8 +30,10 @@ import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.snackbar.Snackbar
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityLocationBinding
+import ie.setu.theshotlist.helpers.copyImageToInternalStorage
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
@@ -40,6 +44,7 @@ import java.util.*
 class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
 
     private lateinit var binding: ActivityLocationBinding
+    private lateinit var imageIntentLauncher : ActivityResultLauncher<String>
     private var location = LocationModel()
     private var project = ProjectModel()
     lateinit var app: MainApp
@@ -118,6 +123,31 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
         binding.btnSaveLocation.setOnClickListener {
             saveLocation()
         }
+
+        binding.btnSelectImage.setOnClickListener {
+            imageIntentLauncher.launch("image/*")
+        }
+
+        binding.btnClearImage.setOnClickListener {
+            location.image = Uri.EMPTY
+            binding.locationImage.setImageResource(R.drawable.ic_shot_placeholder)
+        }
+
+        registerImagePickerCallback()
+    }
+
+    private fun registerImagePickerCallback() {
+        imageIntentLauncher =
+            registerForActivityResult(ActivityResultContracts.GetContent())
+            { uri: Uri? ->
+                if (uri != null) {
+                    location.image = copyImageToInternalStorage(this, uri)
+                    Picasso.get()
+                        .load(location.image)
+                        .placeholder(R.drawable.ic_shot_placeholder)
+                        .into(binding.locationImage)
+                }
+            }
     }
 
     private fun setupSearch() {
@@ -257,6 +287,12 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             binding.locationName.setText(location.name)
             binding.locationAddress.setText(location.address, false)
             binding.btnSaveLocation.setText(R.string.button_updateLocation)
+            if (location.image != Uri.EMPTY) {
+                Picasso.get()
+                    .load(location.image)
+                    .placeholder(R.drawable.ic_shot_placeholder)
+                    .into(binding.locationImage)
+            }
         } else {
             binding.toolbarTitle.setText(R.string.title_new_location)
             binding.toolbarSubtitle.text = getString(R.string.subtitle_location_details)

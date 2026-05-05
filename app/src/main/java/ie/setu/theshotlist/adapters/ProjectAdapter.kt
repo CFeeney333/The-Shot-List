@@ -1,9 +1,12 @@
 package ie.setu.theshotlist.adapters
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.squareup.picasso.Picasso
+import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardProjectBinding
 import ie.setu.theshotlist.models.ProjectModel
 
@@ -64,6 +67,16 @@ class ProjectAdapter(private var projects: List<ProjectModel>,
         fun bind(project: ProjectModel, listener: ProjectListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.projectTitle.text = project.title
             binding.projectDescription.text = project.description
+
+            if (project.image != Uri.EMPTY) {
+                Picasso.get()
+                    .load(project.image)
+                    .placeholder(R.drawable.ic_shot_placeholder)
+                    .error(R.drawable.ic_shot_placeholder)
+                    .into(binding.imageIcon)
+            } else {
+                binding.imageIcon.setImageResource(R.drawable.ic_shot_placeholder)
+            }
             
             binding.projectCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.projectCheckBox.isChecked = isSelected

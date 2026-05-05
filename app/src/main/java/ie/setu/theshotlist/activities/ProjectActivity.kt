@@ -1,20 +1,26 @@
 package ie.setu.theshotlist.activities
 
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityProjectBinding
+import ie.setu.theshotlist.helpers.copyImageToInternalStorage
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 
 class ProjectActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityProjectBinding
+    private lateinit var imageIntentLauncher : ActivityResultLauncher<String>
     var project = ProjectModel()
     lateinit var app: MainApp
     private var isEditing = false
@@ -46,6 +52,31 @@ class ProjectActivity : AppCompatActivity() {
         binding.btnAdd.setOnClickListener {
             saveProject()
         }
+
+        binding.btnSelectImage.setOnClickListener {
+            imageIntentLauncher.launch("image/*")
+        }
+
+        binding.btnClearImage.setOnClickListener {
+            project.image = Uri.EMPTY
+            binding.projectImage.setImageResource(R.drawable.ic_shot_placeholder)
+        }
+
+        registerImagePickerCallback()
+    }
+
+    private fun registerImagePickerCallback() {
+        imageIntentLauncher =
+            registerForActivityResult(ActivityResultContracts.GetContent())
+            { uri: Uri? ->
+                if (uri != null) {
+                    project.image = copyImageToInternalStorage(this, uri)
+                    Picasso.get()
+                        .load(project.image)
+                        .placeholder(R.drawable.ic_shot_placeholder)
+                        .into(binding.projectImage)
+                }
+            }
     }
 
     private fun showEditMode(isUpdate: Boolean) {
@@ -58,6 +89,12 @@ class ProjectActivity : AppCompatActivity() {
             binding.projectTitle.setText(project.title)
             binding.projectDescription.setText(project.description)
             binding.btnAdd.setText(R.string.button_updateProject)
+            if (project.image != Uri.EMPTY) {
+                Picasso.get()
+                    .load(project.image)
+                    .placeholder(R.drawable.ic_shot_placeholder)
+                    .into(binding.projectImage)
+            }
         } else {
             binding.toolbarTitle.text = "NEW PROJECT"
             binding.toolbarSubtitle.text = "PRODUCTION SLATE"
