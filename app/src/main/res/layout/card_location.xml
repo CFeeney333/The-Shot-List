@@ -26,6 +26,19 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:visibility="visible" />
 
+        <ImageView
+            android:id="@+id/imageIcon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginStart="8dp"
+            android:scaleType="centerCrop"
+            android:contentDescription="@string/content_description_locationImage"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/locationCheckBox"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_goneMarginStart="0dp"
+            app:srcCompat="@drawable/ic_shot_placeholder" />
+
         <TextView
             android:id="@+id/locationName"
             android:layout_width="0dp"
@@ -36,9 +49,8 @@
             android:textStyle="bold"
             android:fontFamily="monospace"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/locationCheckBox"
+            app:layout_constraintStart_toEndOf="@id/imageIcon"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_goneMarginStart="0dp"
             tools:text="LOCATION NAME" />
 
         <TextView
