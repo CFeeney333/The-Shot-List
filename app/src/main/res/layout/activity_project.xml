@@ -114,6 +114,29 @@
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <ImageView
+                    android:id="@+id/projectImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:layout_marginHorizontal="8dp"
+                    android:layout_marginTop="16dp"
+                    android:contentDescription="@string/content_description_projectImage"
+                    android:scaleType="centerCrop"
+                    app:srcCompat="@drawable/ic_shot_placeholder" />
+
+                <Button
+                    android:id="@+id/btnSelectImage"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="monospace"
+                    android:text="@string/button_selectImage"
+                    android:textColor="@color/accent_primary"
+                    app:cornerRadius="2dp"
+                    app:strokeColor="@color/accent_primary" />
+
                 <Button
                     android:id="@+id/btnAdd"
                     android:layout_width="match_parent"
