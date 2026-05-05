@@ -45,6 +45,13 @@ class ProjectDashboardActivity : AppCompatActivity() {
             launcherIntent.putExtra("project_id", project.id)
             getClickResult.launch(launcherIntent)
         }
+
+        binding.btnEditProject.setOnClickListener {
+            val launcherIntent = Intent(this, ProjectActivity::class.java)
+            launcherIntent.putExtra("project_edit", project)
+            launcherIntent.putExtra("edit_mode", true)
+            getClickResult.launch(launcherIntent)
+        }
     }
 
     private fun updateUI() {
