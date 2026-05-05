@@ -251,13 +251,45 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             binding.locationAddress.setText("${latLng.latitude}, ${latLng.longitude}")
             updateMarker()
         }
+
+        map.setOnPoiClickListener { poi ->
+            location.lat = poi.latLng.latitude
+            location.lng = poi.latLng.longitude
+            binding.locationAddress.setText(poi.name)
+            updateMarker()
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(poi.latLng, 15f))
+        }
+
+        map.setOnMarkerClickListener { marker ->
+            // Try to find the location in our project that matches this marker
+            val foundLoc = project.locations.find { 
+                it.lat == marker.position.latitude && it.lng == marker.position.longitude 
+            }
+            if (foundLoc != null) {
+                edit = true
+                location = foundLoc.copy()
+                showEditMode(true)
+                updateMarker()
+            }
+            false // return false to allow default behavior (showing info window)
+        }
     }
 
     private fun updateMarker() {
         if (!::map.isInitialized) return
         map.clear()
+
+        // Add markers for all existing locations in the project
+        project.locations.forEach { loc ->
+            val pos = LatLng(loc.lat, loc.lng)
+            map.addMarker(MarkerOptions()
+                .position(pos)
+                .title(loc.name)
+                .snippet("Scouted Location")
+                .alpha(0.6f)) // Make existing ones slightly transparent
+        }
         
-        // Add current selection marker
+        // Add/Highlight the current selection marker
         val currentPos = LatLng(location.lat, location.lng)
         map.addMarker(MarkerOptions()
             .position(currentPos)
