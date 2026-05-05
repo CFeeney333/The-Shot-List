@@ -3,6 +3,7 @@ package ie.setu.theshotlist.adapters
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardLocationBinding
 import ie.setu.theshotlist.models.LocationModel
 
@@ -34,6 +35,7 @@ class LocationAdapter constructor(private var locations: List<LocationModel>,
         fun bind(location: LocationModel, listener: LocationListener) {
             binding.locationName.text = location.name.uppercase()
             binding.locationAddress.text = location.address
+            binding.locationCoords.text = binding.root.context.getString(R.string.label_location_coords, location.lat, location.lng)
             binding.root.setOnClickListener { listener.onLocationClick(location) }
         }
     }

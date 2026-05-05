@@ -121,6 +121,7 @@
     <string name="title_new_location">New Location</string>
     <string name="menu_newLocation">New</string>
     <string name="label_location_details">%1$s - %2$s</string>
+    <string name="label_location_coords">%1$.4f, %2$.4f</string>
     <string name="dialog_delete_location_title">Delete Location?</string>
     <string name="dialog_delete_location_message">Are you sure you want to delete this location? This action cannot be undone.</string>
     <string name="toast_locationNameEmpty">Please Enter a Location Name</string>
