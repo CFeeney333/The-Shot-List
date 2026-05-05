@@ -102,7 +102,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@drawable/ic_drag_handle"
+                            android:src="@drawable/ic_clapperboard"
                             app:tint="@color/accent_primary" />
 
                         <TextView
