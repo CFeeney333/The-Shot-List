@@ -13,6 +13,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotBinding
+import ie.setu.theshotlist.helpers.copyImageToInternalStorage
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
@@ -95,7 +96,7 @@ class ShotActivity : AppCompatActivity() {
             registerForActivityResult(ActivityResultContracts.GetContent())
             { uri: Uri? ->
                 if (uri != null) {
-                    shot.image = uri
+                    shot.image = copyImageToInternalStorage(this, uri)
                     Picasso.get()
                         .load(shot.image)
                         .placeholder(R.drawable.ic_shot_placeholder)
