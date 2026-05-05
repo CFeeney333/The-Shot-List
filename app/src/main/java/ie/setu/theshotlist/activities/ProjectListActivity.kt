@@ -47,7 +47,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         if (isSelectionMode) {
             toggleSelection(project)
         } else {
-            val launcherIntent = Intent(this, SceneListActivity::class.java)
+            val launcherIntent = Intent(this, ProjectDashboardActivity::class.java)
             launcherIntent.putExtra("project_id", project.id)
             getClickResult.launch(launcherIntent)
         }

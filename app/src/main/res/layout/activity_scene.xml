@@ -87,27 +87,43 @@
                     android:textColor="@color/text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/layoutSceneLocation"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="8dp"
-                android:hint="@string/hint_sceneLocation"
-                app:boxStrokeColor="@color/sl_box_stroke"
-                app:hintTextColor="@color/accent_primary">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-                <AutoCompleteTextView
-                    android:id="@+id/sceneLocation"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/layoutSceneLocation"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:inputType="text"
-                    android:maxLength="50"
-                    android:maxLines="1"
-                    android:textColor="@color/text_primary"
-                    tools:ignore="LabelFor" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_margin="8dp"
+                    android:layout_weight="1"
+                    android:hint="@string/hint_sceneLocation"
+                    app:boxStrokeColor="@color/sl_box_stroke"
+                    app:hintTextColor="@color/accent_primary">
+
+                    <AutoCompleteTextView
+                        android:id="@+id/sceneLocation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:inputType="none"
+                        android:textColor="@color/text_primary"
+                        tools:ignore="LabelFor" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageButton
+                    android:id="@+id/btnAddLocation"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/menu_addLocation"
+                    android:src="@drawable/ic_add"
+                    app:tint="@color/accent_primary" />
+            </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layoutSceneTime"

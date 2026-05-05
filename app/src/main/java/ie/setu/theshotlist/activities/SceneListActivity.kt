@@ -212,7 +212,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         } else {
             val filteredScenes = allScenes.filter {
                 it.description.lowercase().contains(currentSearchText.lowercase()) ||
-                it.location.lowercase().contains(currentSearchText.lowercase()) ||
+                it.location.name.lowercase().contains(currentSearchText.lowercase()) ||
                 it.environment.lowercase().contains(currentSearchText.lowercase()) ||
                 it.timeOfDay.lowercase().contains(currentSearchText.lowercase())
             }

@@ -1,0 +1,66 @@
+package ie.setu.theshotlist.activities
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import ie.setu.theshotlist.databinding.ActivityProjectDashboardBinding
+import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.R
+
+class ProjectDashboardActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityProjectDashboardBinding
+    private var project = ProjectModel()
+    lateinit var app: MainApp
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityProjectDashboardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        app = application as MainApp
+
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+            updateUI()
+        }
+
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.title = getString(R.string.title_activity_project_dashboard)
+
+        binding.cardScenes.setOnClickListener {
+            val launcherIntent = Intent(this, SceneListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+
+        binding.cardLocations.setOnClickListener {
+            val launcherIntent = Intent(this, LocationListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+    }
+
+    private fun updateUI() {
+        binding.projectTitle.text = project.title.uppercase()
+        binding.projectDescription.text = project.description
+        binding.sceneCount.text = project.scenes.size.toString()
+        binding.locationCount.text = project.locations.size.toString()
+    }
+
+    private val getClickResult =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            // Refresh data if needed when coming back from scenes
+            project = app.projects.findById(project.id)!!
+            updateUI()
+        }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressed()
+        return true
+    }
+}

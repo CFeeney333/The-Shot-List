@@ -65,6 +65,17 @@
         <item name="colorControlNormal">@color/text_primary</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:fontFamily">monospace</item>
+        <item name="android:actionMenuTextColor">@color/text_primary</item>
+        <item name="actionMenuTextColor">@color/text_primary</item>
+        <item name="android:titleTextAppearance">@style/TextAppearance.TheShotList.Toolbar.Title</item>
+        <item name="titleTextAppearance">@style/TextAppearance.TheShotList.Toolbar.Title</item>
+    </style>
+
+    <style name="TextAppearance.TheShotList.Toolbar.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/text_primary</item>
     </style>
 
     <!-- Unified Popup Overlay (Day/Night Aware) -->
