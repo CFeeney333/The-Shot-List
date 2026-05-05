@@ -1,7 +1,9 @@
 package ie.setu.theshotlist.activities
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
 import android.os.Build
@@ -13,8 +15,12 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
@@ -38,9 +44,18 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
     private var project = ProjectModel()
     lateinit var app: MainApp
     private lateinit var map: GoogleMap
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
     private var edit = false
     private var cameraInitialized = false
     private var searchJob: Job? = null
+
+    private val requestPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+            if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
+                setCurrentLocation()
+            }
+        }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +64,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
         setContentView(binding.root)
 
         app = application as MainApp
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         Timber.i("Location Activity started")
 
         // Retrieve Hierarchy
@@ -96,6 +112,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             showEditMode(true)
         } else {
             showEditMode(false)
+            checkLocationPermissions()
         }
 
         binding.btnSaveLocation.setOnClickListener {
@@ -129,7 +146,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val query = s.toString()
-                if (query.length >= 3) {
+                if (binding.locationAddress.hasFocus() && query.length >= 3) {
                     performLiveSearch(query, adapter)
                 }
             }
@@ -196,8 +213,39 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
                     updateMarker()
                     map.animateCamera(CameraUpdateFactory.newLatLngZoom(foundLocation, 15f))
                 } else {
-                    Snackbar.make(binding.root, "Location not found", Snackbar.LENGTH_SHORT).show()
+                    Snackbar.make(binding.root, R.string.toast_location_not_found, Snackbar.LENGTH_SHORT).show()
                 }
+            }
+        }
+    }
+
+    private fun checkLocationPermissions() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            setCurrentLocation()
+        } else {
+            requestPermissionLauncher.launch(arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ))
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun setCurrentLocation() {
+        fusedLocationClient.lastLocation.addOnSuccessListener { loc ->
+            if (loc != null) {
+                location.lat = loc.latitude
+                location.lng = loc.longitude
+                updateMarker()
+                if (::map.isInitialized) {
+                    map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(loc.latitude, loc.longitude), 15f))
+                }
+            } else {
+                // Default to Dublin if location is null
+                location.lat = 53.3498
+                location.lng = -6.2603
+                updateMarker()
             }
         }
     }
@@ -207,7 +255,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
             binding.toolbarTitle.setText(R.string.title_edit_location)
             binding.toolbarSubtitle.text = location.name.uppercase()
             binding.locationName.setText(location.name)
-            binding.locationAddress.setText(location.address)
+            binding.locationAddress.setText(location.address, false)
             binding.btnSaveLocation.setText(R.string.button_updateLocation)
         } else {
             binding.toolbarTitle.setText(R.string.title_new_location)
@@ -248,14 +296,14 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
         map.setOnMapClickListener { latLng ->
             location.lat = latLng.latitude
             location.lng = latLng.longitude
-            binding.locationAddress.setText("${latLng.latitude}, ${latLng.longitude}")
+            binding.locationAddress.setText(getString(R.string.label_location_coords, latLng.latitude, latLng.longitude), false)
             updateMarker()
         }
 
         map.setOnPoiClickListener { poi ->
             location.lat = poi.latLng.latitude
             location.lng = poi.latLng.longitude
-            binding.locationAddress.setText(poi.name)
+            binding.locationAddress.setText(poi.name, false)
             updateMarker()
             map.animateCamera(CameraUpdateFactory.newLatLngZoom(poi.latLng, 15f))
         }
