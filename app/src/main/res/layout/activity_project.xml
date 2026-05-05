@@ -124,18 +124,38 @@
                     android:scaleType="centerCrop"
                     app:srcCompat="@drawable/ic_shot_placeholder" />
 
-                <Button
-                    android:id="@+id/btnSelectImage"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="monospace"
-                    android:text="@string/button_selectImage"
-                    android:textColor="@color/accent_primary"
-                    app:cornerRadius="2dp"
-                    app:strokeColor="@color/accent_primary" />
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnSelectImage"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="4dp"
+                        android:fontFamily="monospace"
+                        android:text="@string/button_selectImage"
+                        android:textColor="@color/accent_primary"
+                        app:cornerRadius="2dp"
+                        app:strokeColor="@color/accent_primary" />
+
+                    <Button
+                        android:id="@+id/btnClearImage"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginStart="4dp"
+                        android:fontFamily="monospace"
+                        android:text="@string/button_clearImage"
+                        android:textColor="@color/accent_primary"
+                        app:cornerRadius="2dp"
+                        app:strokeColor="@color/accent_primary" />
+                </LinearLayout>
 
                 <Button
                     android:id="@+id/btnAdd"

@@ -57,6 +57,11 @@ class ProjectActivity : AppCompatActivity() {
             imageIntentLauncher.launch("image/*")
         }
 
+        binding.btnClearImage.setOnClickListener {
+            project.image = Uri.EMPTY
+            binding.projectImage.setImageResource(R.drawable.ic_shot_placeholder)
+        }
+
         registerImagePickerCallback()
     }
 

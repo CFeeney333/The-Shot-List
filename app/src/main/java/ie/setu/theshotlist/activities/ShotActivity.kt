@@ -88,6 +88,11 @@ class ShotActivity : AppCompatActivity() {
             imageIntentLauncher.launch("image/*")
         }
 
+        binding.btnClearImage.setOnClickListener {
+            shot.image = Uri.EMPTY
+            binding.shotImage.setImageResource(R.drawable.ic_shot_placeholder)
+        }
+
         registerImagePickerCallback()
     }
 

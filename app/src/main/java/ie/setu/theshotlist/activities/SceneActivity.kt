@@ -87,6 +87,11 @@ class SceneActivity : AppCompatActivity() {
             imageIntentLauncher.launch("image/*")
         }
 
+        binding.btnClearImage.setOnClickListener {
+            scene.image = Uri.EMPTY
+            binding.sceneImage.setImageResource(R.drawable.ic_shot_placeholder)
+        }
+
         registerImagePickerCallback()
     }
 
