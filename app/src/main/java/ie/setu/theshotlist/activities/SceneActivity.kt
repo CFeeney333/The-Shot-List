@@ -1,10 +1,12 @@
 package ie.setu.theshotlist.activities
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -20,6 +22,7 @@ class SceneActivity : AppCompatActivity() {
     var scene = SceneModel()
     var project = ProjectModel()
     lateinit var app: MainApp
+    private lateinit var locationAdapter: ArrayAdapter<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -62,18 +65,42 @@ class SceneActivity : AppCompatActivity() {
         val timeOfDayAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, timesOfDay)
         binding.sceneTimeOfDay.setAdapter(timeOfDayAdapter)
 
-        // Setup Location Dropdown (Dynamic)
-        val locations = project.locations
-            .map { it.name.uppercase() }
-            .distinct()
-            .sorted()
-        val locationAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, locations)
-        binding.sceneLocation.setAdapter(locationAdapter)
+        // Setup Location Dropdown (Select Only)
+        setupLocationDropdown()
+
+        binding.btnAddLocation.setOnClickListener {
+            val launcherIntent = Intent(this, LocationActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            locationLauncher.launch(launcherIntent)
+        }
 
         binding.btnAdd.setOnClickListener {
             saveScene()
         }
     }
+
+    private fun setupLocationDropdown(selectedName: String? = null) {
+        val locations = project.locations
+            .map { it.name.uppercase() }
+            .distinct()
+            .sorted()
+        locationAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, locations)
+        binding.sceneLocation.setAdapter(locationAdapter)
+        
+        if (selectedName != null) {
+            binding.sceneLocation.setText(selectedName.uppercase(), false)
+        }
+    }
+
+    private val locationLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (it.resultCode == RESULT_OK) {
+                // Refresh project data to get new location
+                project = app.projects.findById(project.id) ?: ProjectModel()
+                val latestLocation = project.locations.lastOrNull()
+                setupLocationDropdown(latestLocation?.name)
+            }
+        }
 
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
