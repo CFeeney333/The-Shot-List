@@ -35,7 +35,7 @@
             app:layout_constraintStart_toEndOf="@id/shotCheckBox"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_goneMarginStart="0dp"
-            app:srcCompat="@drawable/ic_launcher_background" />
+            app:srcCompat="@drawable/ic_shot_placeholder" />
 
         <TextView
             android:id="@+id/shotName"

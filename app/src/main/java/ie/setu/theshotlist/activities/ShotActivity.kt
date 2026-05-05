@@ -98,7 +98,7 @@ class ShotActivity : AppCompatActivity() {
                     shot.image = uri
                     Picasso.get()
                         .load(shot.image)
-                        .placeholder(R.drawable.ic_launcher_background)
+                        .placeholder(R.drawable.ic_shot_placeholder)
                         .into(binding.shotImage)
                 }
             }
@@ -116,7 +116,7 @@ class ShotActivity : AppCompatActivity() {
             if (shot.image != Uri.EMPTY) {
                 Picasso.get()
                     .load(shot.image)
-                    .placeholder(R.drawable.ic_launcher_background)
+                    .placeholder(R.drawable.ic_shot_placeholder)
                     .into(binding.shotImage)
             }
         } else {

@@ -98,11 +98,11 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
             if (shot.image != Uri.EMPTY) {
                 Picasso.get()
                     .load(shot.image)
-                    .placeholder(R.drawable.ic_launcher_background)
-                    .error(R.drawable.ic_launcher_background)
+                    .placeholder(R.drawable.ic_shot_placeholder)
+                    .error(R.drawable.ic_shot_placeholder)
                     .into(binding.imageIcon)
             } else {
-                binding.imageIcon.setImageResource(R.drawable.ic_launcher_background)
+                binding.imageIcon.setImageResource(R.drawable.ic_shot_placeholder)
             }
 
             binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE

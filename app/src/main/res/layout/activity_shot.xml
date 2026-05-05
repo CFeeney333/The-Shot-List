@@ -151,7 +151,7 @@
                     android:layout_margin="8dp"
                     android:contentDescription="@string/content_description_shotImage"
                     android:scaleType="centerCrop"
-                    app:srcCompat="@drawable/ic_launcher_background" />
+                    app:srcCompat="@drawable/ic_shot_placeholder" />
 
                 <Button
                     android:id="@+id/btnSelectImage"
