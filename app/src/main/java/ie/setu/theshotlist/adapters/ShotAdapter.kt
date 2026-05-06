@@ -12,14 +12,18 @@ import ie.setu.theshotlist.databinding.CardShotBinding
 import ie.setu.theshotlist.models.ShotModel
 import java.util.Collections
 
+import java.util.Locale
+
 interface ShotListener {
     fun onShotClick(shot: ShotModel)
     fun onShotLongClick(shot: ShotModel)
-    fun onStartDrag(viewHolder: RecyclerView.ViewHolder)
 }
 
-class ShotAdapter(private var shots: List<ShotModel>, private val listener: ShotListener) :
-    RecyclerView.Adapter<ShotAdapter.MainHolder>() {
+class ShotAdapter(
+    private var shots: List<ShotModel>, 
+    private val listener: ShotListener,
+    private val sceneNumber: Int
+) : RecyclerView.Adapter<ShotAdapter.MainHolder>() {
 
     var isSelectionMode = false
     val selectedShotIds = mutableSetOf<Long>()
@@ -31,7 +35,7 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
 
     override fun onBindViewHolder(holder: MainHolder, position: Int) {
         val shot = shots[holder.adapterPosition]
-        holder.bind(shot, listener, isSelectionMode, selectedShotIds.contains(shot.id))
+        holder.bind(shot, listener, isSelectionMode, selectedShotIds.contains(shot.id), sceneNumber)
     }
 
     override fun getItemCount(): Int = shots.size
@@ -66,25 +70,13 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
         notifyDataSetChanged()
     }
 
-    fun onItemMove(fromPosition: Int, toPosition: Int): Boolean {
-        if (fromPosition < toPosition) {
-            for (i in fromPosition until toPosition) {
-                Collections.swap(shots, i, i + 1)
-            }
-        } else {
-            for (i in fromPosition downTo toPosition + 1) {
-                Collections.swap(shots, i, i - 1)
-            }
-        }
-        notifyItemMoved(fromPosition, toPosition)
-        return true
-    }
-
     class MainHolder(private val binding: CardShotBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean) {
+        fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
             val context = binding.root.context
-            binding.shotName.text = shot.name
+            
+            // Pro Setup ID: SceneNumber + Suffix (e.g. 1, 1A, 1B)
+            binding.shotName.text = String.format(Locale.US, "%d%s", sceneNumber, shot.name.uppercase())
             
             if (shot.description.isEmpty()) {
                 binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)
@@ -124,13 +116,9 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
             binding.shotCheckBox.setOnClickListener {
                 listener.onShotLongClick(shot)
             }
-
-            binding.dragHandle.setOnTouchListener { _, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                    listener.onStartDrag(this)
-                }
-                false
-            }
+            
+            // Remove drag handle logic as we are sorting automatically
+            binding.dragHandle.visibility = View.GONE
         }
     }
 }
