@@ -32,7 +32,7 @@ class ProjectDashboardActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(R.string.title_activity_project_dashboard)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
         binding.cardScenes.setOnClickListener {
             val launcherIntent = Intent(this, SceneListActivity::class.java)
