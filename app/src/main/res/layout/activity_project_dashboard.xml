@@ -222,16 +222,19 @@
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
-                <!-- Cast Card (Coming Soon) -->
+                <!-- Cast Card -->
                 <androidx.cardview.widget.CardView
+                    android:id="@+id/cardCast"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_columnWeight="1"
                     android:layout_margin="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?android:attr/selectableItemBackground"
                     app:cardBackgroundColor="@color/bg_primary"
                     app:cardCornerRadius="0dp"
-                    app:cardElevation="0dp"
-                    android:alpha="0.5">
+                    app:cardElevation="0dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -245,7 +248,7 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:src="@android:drawable/ic_menu_myplaces"
-                            app:tint="@color/text_secondary" />
+                            app:tint="@color/accent_primary" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -253,17 +256,18 @@
                             android:layout_marginTop="12dp"
                             android:fontFamily="monospace"
                             android:text="@string/label_cast"
-                            android:textColor="@color/text_secondary"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/castCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
-                            android:text="@string/label_coming_soon"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="10sp" />
+                            android:text="0"
+                            android:textColor="@color/accent_primary"
+                            android:textSize="12sp" />
 
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>

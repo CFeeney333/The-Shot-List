@@ -11,5 +11,6 @@ data class ShotModel(
     var description: String = "",
     var size: String = "-",
     var movement: String = "-",
+    var cast: MutableList<CastModel> = mutableListOf(),
     var image: Uri = Uri.EMPTY
 ) : Parcelable

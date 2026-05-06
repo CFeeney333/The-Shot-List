@@ -56,6 +56,12 @@
         <activity
             android:name=".activities.LocationActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.CastListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CastActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
