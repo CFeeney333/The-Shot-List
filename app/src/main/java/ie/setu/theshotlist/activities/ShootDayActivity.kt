@@ -13,6 +13,7 @@ import ie.setu.theshotlist.databinding.ActivityShootDayBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ShootDayModel
+import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import java.text.SimpleDateFormat
@@ -23,6 +24,7 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
     private lateinit var binding: ActivityShootDayBinding
     private var project = ProjectModel()
     private var shootDay = ShootDayModel()
+    private var selectedSceneItem: ScheduleItemModel? = null
     lateinit var app: MainApp
     private val sdf = SimpleDateFormat("dd MMM", Locale.getDefault())
 
@@ -68,17 +70,36 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
     }
 
     private fun showAddMenu() {
-        val options = arrayOf(
+        val menuOptions = mutableListOf<String>()
+        
+        // Context-aware option
+        selectedSceneItem?.let { item ->
+            val scene = project.scenes.find { it.id == item.sceneId }
+            scene?.let {
+                menuOptions.add("Add Shots for Scene ${it.number}")
+            }
+        }
+
+        menuOptions.addAll(listOf(
             getString(R.string.option_add_scene),
             getString(R.string.option_add_shot),
             getString(R.string.option_add_break),
             getString(R.string.option_add_move)
-        )
+        ))
 
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.title_add_to_schedule)
-            .setItems(options) { _, which ->
-                when (which) {
+            .setItems(menuOptions.toTypedArray()) { _, which ->
+                var adjustedWhich = which
+                if (selectedSceneItem != null) {
+                    if (which == 0) {
+                        showShotPickerForScene(selectedSceneItem!!)
+                        return@setItems
+                    }
+                    adjustedWhich--
+                }
+
+                when (adjustedWhich) {
                     0 -> showScenePicker()
                     1 -> showShotPicker()
                     2 -> showBreakDialog(ScheduleItemType.BREAK)
@@ -94,19 +115,100 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
             .setTitle(R.string.title_select_scene)
             .setItems(scenes) { _, which ->
                 val selectedScene = project.scenes[which]
-                
-                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle("Include all shots?")
-                    .setMessage("Would you like to automatically add all shots from Scene ${selectedScene.number} to the schedule?")
-                    .setPositiveButton("Yes, include all") { _, _ ->
-                        addItemToSchedule(ScheduleItemType.SCENE, sceneId = selectedScene.id, includeShots = true)
-                    }
-                    .setNegativeButton("No, just header") { _, _ ->
-                        addItemToSchedule(ScheduleItemType.SCENE, sceneId = selectedScene.id, includeShots = false)
-                    }
-                    .show()
+                showShotMultiPicker(selectedScene)
             }
             .show()
+    }
+
+    private fun showShotMultiPicker(scene: SceneModel) {
+        val shots = scene.shots.toTypedArray()
+        val shotLabels = shots.map { "Shot ${it.name}: ${it.size}" }.toTypedArray()
+        val checkedItems = BooleanArray(shots.size) { true } // Default all checked
+        
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Select Shots for Scene ${scene.number}")
+            .setMultiChoiceItems(shotLabels, checkedItems) { _, index, isChecked ->
+                checkedItems[index] = isChecked
+            }
+            .setPositiveButton("Add Scene") { _, _ ->
+                val selectedShotIds = shots.filterIndexed { index, _ -> checkedItems[index] }.map { it.id }
+                addItemWithShots(scene.id, selectedShotIds)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showShotPickerForScene(sceneItem: ScheduleItemModel) {
+        val scene = project.scenes.find { it.id == sceneItem.sceneId } ?: return
+        
+        // Filter out shots already in the schedule for this day/scene combo? 
+        // For now just show all shots of that scene.
+        val shots = scene.shots.toTypedArray()
+        val shotLabels = shots.map { "Shot ${it.name}: ${it.size}" }.toTypedArray()
+        val checkedItems = BooleanArray(shots.size) { false }
+
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Add Shots to Scene ${scene.number}")
+            .setMultiChoiceItems(shotLabels, checkedItems) { _, index, isChecked ->
+                checkedItems[index] = isChecked
+            }
+            .setPositiveButton("Add Selected") { _, _ ->
+                val selectedShotIds = shots.filterIndexed { index, _ -> checkedItems[index] }.map { it.id }
+                addShotsToExistingScene(sceneItem, selectedShotIds)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun addItemWithShots(sceneId: Long, shotIds: List<Long>) {
+        // Add Scene Header
+        val sceneHeader = ScheduleItemModel(
+            id = System.currentTimeMillis(),
+            type = ScheduleItemType.SCENE,
+            sceneId = sceneId,
+            startTime = "TBD"
+        )
+        shootDay.items.add(sceneHeader)
+
+        // Add selected shots
+        shotIds.forEachIndexed { index, shotId ->
+            shootDay.items.add(ScheduleItemModel(
+                id = System.currentTimeMillis() + index + 1,
+                type = ScheduleItemType.SHOT,
+                sceneId = sceneId,
+                shotId = shotId,
+                startTime = "TBD"
+            ))
+        }
+
+        app.projects.update(project)
+        setupRecyclerView()
+        updateUI()
+    }
+
+    private fun addShotsToExistingScene(sceneItem: ScheduleItemModel, shotIds: List<Long>) {
+        val sceneIndex = shootDay.items.indexOf(sceneItem)
+        if (sceneIndex == -1) return
+
+        // Find how many shots are already under this scene to insert at the right place
+        var insertIndex = sceneIndex + 1
+        while (insertIndex < shootDay.items.size && shootDay.items[insertIndex].type == ScheduleItemType.SHOT && shootDay.items[insertIndex].sceneId == sceneItem.sceneId) {
+            insertIndex++
+        }
+
+        shotIds.forEachIndexed { index, shotId ->
+            shootDay.items.add(insertIndex + index, ScheduleItemModel(
+                id = System.currentTimeMillis() + index + 1,
+                type = ScheduleItemType.SHOT,
+                sceneId = sceneItem.sceneId,
+                shotId = shotId,
+                startTime = "TBD"
+            ))
+        }
+
+        app.projects.update(project)
+        setupRecyclerView()
+        updateUI()
     }
 
     private fun showShotPicker() {
@@ -145,48 +247,18 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
         sceneId: Long? = null,
         shotId: Long? = null,
         title: String = "",
-        duration: Int = 30,
-        includeShots: Boolean = false
+        duration: Int = 30
     ) {
-        if (type == ScheduleItemType.SCENE && sceneId != null) {
-            // Add Scene Header
-            val sceneHeader = ScheduleItemModel(
-                id = System.currentTimeMillis(),
-                type = ScheduleItemType.SCENE,
-                sceneId = sceneId,
-                durationMinutes = duration,
-                startTime = "TBD"
-            )
-            shootDay.items.add(sceneHeader)
-
-            // Automatically add all shots from this scene
-            if (includeShots) {
-                val scene = project.scenes.find { it.id == sceneId }
-                scene?.shots?.forEachIndexed { index, shot ->
-                    shootDay.items.add(
-                        ScheduleItemModel(
-                            id = System.currentTimeMillis() + index + 1,
-                            type = ScheduleItemType.SHOT,
-                            sceneId = sceneId,
-                            shotId = shot.id,
-                            durationMinutes = 20, // Default duration per shot
-                            startTime = "TBD"
-                        )
-                    )
-                }
-            }
-        } else {
-            val newItem = ScheduleItemModel(
-                id = System.currentTimeMillis(),
-                type = type,
-                sceneId = sceneId,
-                shotId = shotId,
-                title = title,
-                durationMinutes = duration,
-                startTime = "TBD"
-            )
-            shootDay.items.add(newItem)
-        }
+        val newItem = ScheduleItemModel(
+            id = System.currentTimeMillis(),
+            type = type,
+            sceneId = sceneId,
+            shotId = shotId,
+            title = title,
+            durationMinutes = duration,
+            startTime = "TBD"
+        )
+        shootDay.items.add(newItem)
 
         app.projects.update(project)
         setupRecyclerView() // Refresh list
@@ -212,7 +284,30 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
     }
 
     override fun onScheduleItemClick(item: ScheduleItemModel) {
-        // Handle click on schedule item (e.g. edit details)
+        if (item.type == ScheduleItemType.SCENE) {
+            // Toggle selection
+            if (selectedSceneItem?.id == item.id) {
+                selectedSceneItem = null
+            } else {
+                selectedSceneItem = item
+            }
+            
+            // Update adapter to show highlighting
+            val adapter = binding.recyclerView.adapter as? ScheduleItemAdapter
+            adapter?.let {
+                it.selectedItemId = selectedSceneItem?.id ?: -1L
+                it.notifyDataSetChanged()
+            }
+        } else {
+            // If clicking a shot or break, deselect the scene?
+            // Or just leave it. Usually, clicking away deselects.
+            selectedSceneItem = null
+            val adapter = binding.recyclerView.adapter as? ScheduleItemAdapter
+            adapter?.let {
+                it.selectedItemId = -1L
+                it.notifyDataSetChanged()
+            }
+        }
     }
 
     override fun onScheduleItemToggleComplete(item: ScheduleItemModel, isCompleted: Boolean) {

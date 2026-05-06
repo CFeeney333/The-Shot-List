@@ -24,6 +24,8 @@ class ScheduleItemAdapter(
     private val listener: ScheduleItemListener
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    var selectedItemId: Long = -1L
+
     companion object {
         const val VIEW_TYPE_BLOCK = 0
         const val VIEW_TYPE_SHOT = 1
@@ -45,10 +47,11 @@ class ScheduleItemAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = items[holder.bindingAdapterPosition]
+        val isSelected = item.id == selectedItemId
         if (holder is ShotViewHolder) {
             holder.bind(item, project, listener)
         } else if (holder is BlockViewHolder) {
-            holder.bind(item, project, listener)
+            holder.bind(item, project, listener, isSelected)
         }
     }
 
@@ -57,7 +60,7 @@ class ScheduleItemAdapter(
     class BlockViewHolder(private val binding: ItemScheduleStripBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(item: ScheduleItemModel, project: ProjectModel, listener: ScheduleItemListener) {
+        fun bind(item: ScheduleItemModel, project: ProjectModel, listener: ScheduleItemListener, isSelected: Boolean = false) {
             val context = binding.root.context
             binding.stripTime.text = item.startTime
             
@@ -67,7 +70,18 @@ class ScheduleItemAdapter(
                     if (scene != null) {
                         binding.stripTitle.text = context.getString(R.string.label_strip_scene, scene.number, scene.location.name.uppercase())
                         binding.stripSubtitle.text = context.getString(R.string.label_strip_scene_subtitle, scene.shots.size, item.durationMinutes)
-                        binding.root.setCardBackgroundColor(context.getColor(R.color.studio_surface))
+                        
+                        if (isSelected) {
+                            binding.root.setCardBackgroundColor(context.getColor(R.color.accent_primary))
+                            binding.stripTitle.setTextColor(context.getColor(R.color.white))
+                            binding.stripSubtitle.setTextColor(context.getColor(R.color.white))
+                            binding.stripTime.setTextColor(context.getColor(R.color.white))
+                        } else {
+                            binding.root.setCardBackgroundColor(context.getColor(R.color.studio_surface))
+                            binding.stripTitle.setTextColor(context.getColor(R.color.text_primary))
+                            binding.stripSubtitle.setTextColor(context.getColor(R.color.text_secondary))
+                            binding.stripTime.setTextColor(context.getColor(R.color.accent_primary))
+                        }
                     } else {
                         binding.stripTitle.text = "SCENE NOT FOUND"
                         binding.stripSubtitle.text = ""
