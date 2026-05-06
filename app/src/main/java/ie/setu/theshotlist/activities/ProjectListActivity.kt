@@ -79,7 +79,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
                 exitSelectionMode()
             }
         } else {
-            binding.toolbarTitle.text = getString(R.string.app_name) // Or whatever the original title is
+            binding.toolbarTitle.text = getString(R.string.title_projects)
             binding.toolbar.navigationIcon = null
         }
 
@@ -92,7 +92,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         adapter.clearSelection()
         adapter.isSelectionMode = false
         binding.toolbar.navigationIcon = null
-        binding.toolbarTitle.text = getString(R.string.app_name)
+        binding.toolbarTitle.text = getString(R.string.title_projects)
         invalidateOptionsMenu()
     }
 
