@@ -143,6 +143,8 @@
     <string name="content_description_castImage">Cast Image</string>
     <string name="label_cast_count">%1$d CAST MEMBERS</string>
     <string name="label_cast_details">%1$s | %2$d | %3$dcm</string>
+    <string name="dialog_delete_cast_title">Delete Cast Members</string>
+    <string name="dialog_delete_cast_message">Are you sure you want to delete %1$d cast members?</string>
     <string name="hint_locationName">Location Name</string>
     <string name="hint_locationAddress">Address / GPS</string>
     <string name="button_saveLocation">Save Location</string>

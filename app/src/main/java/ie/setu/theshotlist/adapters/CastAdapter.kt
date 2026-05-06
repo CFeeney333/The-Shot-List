@@ -2,6 +2,7 @@ package ie.setu.theshotlist.adapters
 
 import android.net.Uri
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.squareup.picasso.Picasso
@@ -12,6 +13,7 @@ import ie.setu.theshotlist.models.CastModel
 
 interface CastListener {
     fun onCastClick(cast: CastModel)
+    fun onCastLongClick(cast: CastModel)
 }
 
 class CastAdapter(
@@ -19,6 +21,9 @@ class CastAdapter(
     private val listener: CastListener,
     var isListView: Boolean = true
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    var isSelectionMode = false
+    val selectedCastIds = mutableSetOf<Long>()
 
     companion object {
         const val VIEW_TYPE_LIST = 0
@@ -41,19 +46,45 @@ class CastAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val castMember = castMembers[holder.adapterPosition]
+        val isSelected = selectedCastIds.contains(castMember.id)
         if (holder is ListViewHolder) {
-            holder.bind(castMember, listener)
+            holder.bind(castMember, listener, isSelectionMode, isSelected)
         } else if (holder is CardViewHolder) {
-            holder.bind(castMember, listener)
+            holder.bind(castMember, listener, isSelectionMode, isSelected)
         }
     }
 
     override fun getItemCount(): Int = castMembers.size
 
+    fun toggleSelection(castId: Long) {
+        if (selectedCastIds.contains(castId)) {
+            selectedCastIds.remove(castId)
+        } else {
+            selectedCastIds.add(castId)
+        }
+        notifyDataSetChanged()
+    }
+
+    fun selectAll() {
+        if (selectedCastIds.size == castMembers.size) {
+            selectedCastIds.clear()
+        } else {
+            selectedCastIds.clear()
+            castMembers.forEach { selectedCastIds.add(it.id) }
+        }
+        notifyDataSetChanged()
+    }
+
+    fun clearSelection() {
+        isSelectionMode = false
+        selectedCastIds.clear()
+        notifyDataSetChanged()
+    }
+
     class ListViewHolder(private val binding: ItemCastListBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(cast: CastModel, listener: CastListener) {
+        fun bind(cast: CastModel, listener: CastListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
             binding.scriptName.text = cast.scriptName
             binding.realName.text = cast.realName
@@ -67,14 +98,19 @@ class CastAdapter(
                 binding.castImage.setImageResource(R.drawable.ic_shot_placeholder)
             }
 
-            binding.root.setOnClickListener { listener.onCastClick(cast) }
+            binding.castCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.castCheckBox.isChecked = isSelected
+
+            binding.root.setOnClickListener { if (isSelectionMode) listener.onCastLongClick(cast) else listener.onCastClick(cast) }
+            binding.root.setOnLongClickListener { listener.onCastLongClick(cast); true }
+            binding.castCheckBox.setOnClickListener { listener.onCastLongClick(cast) }
         }
     }
 
     class CardViewHolder(private val binding: ItemCastCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(cast: CastModel, listener: CastListener) {
+        fun bind(cast: CastModel, listener: CastListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
             binding.scriptName.text = cast.scriptName
             binding.realName.text = cast.realName
@@ -88,7 +124,12 @@ class CastAdapter(
                 binding.castImage.setImageResource(R.drawable.ic_shot_placeholder)
             }
 
-            binding.root.setOnClickListener { listener.onCastClick(cast) }
+            binding.castCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.castCheckBox.isChecked = isSelected
+
+            binding.root.setOnClickListener { if (isSelectionMode) listener.onCastLongClick(cast) else listener.onCastClick(cast) }
+            binding.root.setOnLongClickListener { listener.onCastLongClick(cast); true }
+            binding.castCheckBox.setOnClickListener { listener.onCastLongClick(cast) }
         }
     }
 }
