@@ -2,7 +2,6 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -17,13 +16,12 @@ import ie.setu.theshotlist.adapters.ShotAdapter
 import ie.setu.theshotlist.adapters.ShotListener
 import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.helpers.*
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
 import androidx.core.view.isGone
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.RecyclerView
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
@@ -33,7 +31,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private var scene = SceneModel()
     private var project = ProjectModel()
     private var isSelectionMode = false
-    private lateinit var itemTouchHelper: ItemTouchHelper
+    private var isListView = true
 
     override fun onShotClick(shot: ShotModel) {
         if (isSelectionMode) {
@@ -55,10 +53,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         toggleSelection(shot)
     }
 
-    override fun onStartDrag(viewHolder: RecyclerView.ViewHolder) {
-        itemTouchHelper.startDrag(viewHolder)
-    }
-
     private fun toggleSelection(shot: ShotModel) {
         val adapter = binding.recyclerView.adapter as ShotAdapter
         adapter.isSelectionMode = true
@@ -67,17 +61,32 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun updateUI() {
-        val adapter = binding.recyclerView.adapter as ShotAdapter
-        val count = adapter.selectedShotIds.size
+        val adapter = binding.recyclerView.adapter as? ShotAdapter
+        val count = adapter?.selectedShotIds?.size ?: 0
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbarSubtitle.visibility = View.GONE
+            binding.statBar.visibility = View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
-            binding.toolbarTitle.text = getString(R.string.app_name)
+            binding.toolbarTitle.text = getString(R.string.title_shots)
+            binding.toolbarSubtitle.text = getString(R.string.label_scene_stats_subtitle, scene.number)
+            binding.toolbarSubtitle.visibility = View.VISIBLE
+            
+            val shotCount = scene.shots.size
+            binding.statBar.text = getString(
+                R.string.label_scene_stats_ribbon,
+                scene.environment.uppercase(Locale.getDefault()),
+                scene.location.name.uppercase(Locale.getDefault()),
+                scene.timeOfDay.uppercase(Locale.getDefault()),
+                shotCount
+            )
+            binding.statBar.visibility = View.VISIBLE
+
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
                 finish()
@@ -89,9 +98,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     private fun exitSelectionMode() {
         isSelectionMode = false
-        val adapter = binding.recyclerView.adapter as ShotAdapter
-        adapter.clearSelection()
-        adapter.isSelectionMode = false
+        val adapter = binding.recyclerView.adapter as? ShotAdapter
+        adapter?.clearSelection()
         updateUI()
     }
 
@@ -148,25 +156,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
-        binding.recyclerView.adapter = ShotAdapter(scene.shots, this)
-
-        itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
-            override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
-                val adapter = recyclerView.adapter as ShotAdapter
-                val fromPos = viewHolder.bindingAdapterPosition
-                val toPos = target.bindingAdapterPosition
-                adapter.onItemMove(fromPos, toPos)
-                app.projects.update(project)
-                return true
-            }
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
-
-            override fun isLongPressDragEnabled(): Boolean {
-                return false
-            }
-        })
-        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
+        loadData()
 
         binding.fab.setOnClickListener {
             val launcherIntent = Intent(this, ShotActivity::class.java)
@@ -184,29 +174,15 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun refreshData() {
-        if (intent.hasExtra("project")) {
-            project = intent.extras?.getParcelable("project")!!
-        } else if (intent.hasExtra("project_id")) {
-            val projectId = intent.getLongExtra("project_id", 0L)
-            project = app.projects.findById(projectId)!!
-        }
-        
+        val projectId = intent.getLongExtra("project_id", 0L)
+        project = app.projects.findById(projectId)!!
         val sceneId = intent.getLongExtra("scene_id", 0L)
         scene = project.scenes.find { it.id == sceneId }!!
         updateHeader()
     }
 
     private fun updateHeader() {
-        binding.sceneHeaderName.text = getString(R.string.label_scene_num, scene.number.toString())
-        binding.sceneHeaderDescription.text = scene.description
-        val shotCount = scene.shots.size
-        binding.sceneHeaderLocation.text = getString(
-            R.string.label_sceneLocation,
-            scene.environment.uppercase(Locale.getDefault()),
-            scene.location.name.uppercase(Locale.getDefault()),
-            scene.timeOfDay.uppercase(Locale.getDefault())
-        )
-        binding.sceneHeaderStats.text = getString(R.string.label_shotCount, shotCount)
+        updateUI()
     }
 
     private fun setupFilters() {
@@ -215,7 +191,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         shotSizes[0] = allLabel
         val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
         binding.spinnerSizeFilter.setAdapter(sizeAdapter)
-        // Ensure the text is set without filtering the adapter list
         if (binding.spinnerSizeFilter.text.isEmpty()) {
             binding.spinnerSizeFilter.setText(allLabel, false)
         }
@@ -225,7 +200,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         shotMovements[0] = allLabel
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.spinnerMovementFilter.setAdapter(movementAdapter)
-        // Ensure the text is set without filtering the adapter list
         if (binding.spinnerMovementFilter.text.isEmpty()) {
             binding.spinnerMovementFilter.setText(allLabel, false)
         }
@@ -235,11 +209,11 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         if (isSelectionMode) {
             menuInflater.inflate(R.menu.menu_project_selection, menu)
-            val adapter = binding.recyclerView.adapter as ShotAdapter
-            val count = adapter.selectedShotIds.size
+            val adapter = binding.recyclerView.adapter as? ShotAdapter
+            val count = adapter?.selectedShotIds?.size ?: 0
             
             menu.findItem(R.id.item_select_all)?.let { item ->
-                if (count == adapter.itemCount && count > 0) {
+                if (count == adapter?.itemCount && count > 0) {
                     item.setIcon(R.drawable.ic_deselect_all)
                 } else {
                     item.setIcon(R.drawable.ic_select_all)
@@ -248,6 +222,11 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_shot_list, menu)
+            
+            menu.findItem(R.id.item_toggle_view)?.setIcon(
+                if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+            )
+
             val searchItem = menu.findItem(R.id.item_search)
             val searchView = searchItem.actionView as SearchView
 
@@ -278,6 +257,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 showDeleteSelectedConfirmationDialog()
                 true
             }
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                applyFilters()
+                true
+            }
             R.id.item_edit_scene -> {
                 val launcherIntent = Intent(this, SceneActivity::class.java)
                 launcherIntent.putExtra("scene_edit", scene)
@@ -297,12 +282,18 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         }
     }
 
+    private fun loadData() {
+        refreshData()
+        applyFilters()
+    }
+
     private fun applyFilters() {
         val allLabel = getString(R.string.label_all)
         val selectedSize = binding.spinnerSizeFilter.text.toString()
         val selectedMovement = binding.spinnerMovementFilter.text.toString()
         
-        val allShots = scene.shots
+        // Dynamic Sort: Industry Standard Slate Order
+        val allShots = scene.shots.sortedWith(shotSlateComparator)
         val filteredList = ArrayList<ShotModel>()
 
         for (shot in allShots) {
@@ -317,7 +308,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
         }
         
-        (binding.recyclerView.adapter as ShotAdapter).filterList(filteredList)
+        binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView)
     }
 
     private fun toggleFilters() {

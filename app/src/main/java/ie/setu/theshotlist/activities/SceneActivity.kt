@@ -135,7 +135,7 @@ class SceneActivity : AppCompatActivity() {
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_scene)
-            binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
+            binding.toolbarSubtitle.text = getString(R.string.label_scene_id, scene.number)
             binding.sceneNumber.setText(scene.number.toString())
             binding.sceneLocation.setText(scene.location.name)
             binding.sceneTime.setText(scene.environment, false)
@@ -152,6 +152,10 @@ class SceneActivity : AppCompatActivity() {
             binding.toolbarTitle.setText(R.string.title_new_scene)
             binding.toolbarSubtitle.text = getString(R.string.title_for, project.title.uppercase())
             binding.btnAdd.setText(R.string.button_addScene)
+            
+            // Suggest the next logical scene number
+            val nextNumber = if (project.scenes.isEmpty()) 1 else project.scenes.maxOf { it.number } + 1
+            binding.sceneNumber.setText(nextNumber.toString())
         }
     }
 
@@ -174,6 +178,7 @@ class SceneActivity : AppCompatActivity() {
         scene.environment = binding.sceneTime.text.toString()
         scene.timeOfDay = binding.sceneTimeOfDay.text.toString()
         scene.description = binding.sceneDescription.text.toString()
+        scene.number = manualNumber
 
         if (scene.location.name.isEmpty()) {
             Snackbar.make(binding.root, R.string.toast_sceneLocationEmpty, Snackbar.LENGTH_LONG).show()
@@ -190,48 +195,34 @@ class SceneActivity : AppCompatActivity() {
             return
         }
 
+        if (scene.number <= 0) {
+            Snackbar.make(binding.root, R.string.toast_sceneNumberInvalid, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
         val isUpdate = intent.hasExtra("scene_edit") || scene.id != 0L
-        
+
+        // Check for duplicate scene numbers
+        val existingScene = project.scenes.find { it.number == scene.number }
+        if (existingScene != null && (!isUpdate || existingScene.id != scene.id)) {
+            Snackbar.make(binding.root, R.string.toast_sceneNumberExists, Snackbar.LENGTH_LONG).show()
+            return
+        }
+
         if (isUpdate) {
             val index = project.scenes.indexOfFirst { it.id == scene.id }
             if (index != -1) {
                 val oldScene = project.scenes[index]
-                if (manualNumber != 0 && manualNumber != oldScene.number) {
-                    // Number changed manually, re-insert
-                    project.scenes.removeAt(index)
-                    insertAndShift(manualNumber, scene.copy(shots = oldScene.shots))
-                } else {
-                    project.scenes[index] = scene.copy(shots = oldScene.shots)
-                }
+                project.scenes[index] = scene.copy(shots = oldScene.shots)
             }
         } else {
             scene.id = System.currentTimeMillis()
-            val newScene = scene.copy(shots = mutableListOf())
-            if (manualNumber != 0) {
-                insertAndShift(manualNumber, newScene)
-            } else {
-                newScene.number = project.scenes.size + 1
-                project.scenes.add(newScene)
-            }
+            project.scenes.add(scene.copy(shots = mutableListOf()))
         }
-        
-        // Final sync of numbers just in case
-        recalculateNumbers()
         
         app.projects.update(project)
         setResult(RESULT_OK)
         finish()
-    }
-
-    private fun insertAndShift(targetNumber: Int, newScene: SceneModel) {
-        val targetIndex = (targetNumber - 1).coerceIn(0, project.scenes.size)
-        project.scenes.add(targetIndex, newScene)
-    }
-
-    private fun recalculateNumbers() {
-        project.scenes.forEachIndexed { index, s ->
-            s.number = index + 1
-        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

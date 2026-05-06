@@ -15,8 +15,19 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:theme="@style/ThemeOverlay.TheShotList.Toolbar"
-            app:titleTextAppearance="@style/TextAppearance.TheShotList.Toolbar.Title" />
+            app:theme="@style/ThemeOverlay.TheShotList.Toolbar">
+
+            <TextView
+                android:id="@+id/toolbarTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/title_dashboard"
+                android:textColor="@color/text_primary"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+
+        </androidx.appcompat.widget.Toolbar>
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -61,15 +72,34 @@
                         android:orientation="vertical"
                         android:padding="16dp">
 
-                        <TextView
-                            android:id="@+id/projectTitle"
+                        <RelativeLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="PROJECT TITLE"
-                            android:textColor="@color/text_primary"
-                            android:textSize="24sp"
-                            android:textStyle="bold" />
+                            android:layout_height="wrap_content">
+
+                            <TextView
+                                android:id="@+id/projectTitle"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_toStartOf="@id/btnEditProject"
+                                android:fontFamily="monospace"
+                                android:text="PROJECT TITLE"
+                                android:textColor="@color/text_primary"
+                                android:textSize="24sp"
+                                android:textStyle="bold" />
+
+                            <ImageButton
+                                android:id="@+id/btnEditProject"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_alignParentEnd="true"
+                                android:layout_centerVertical="true"
+                                android:background="?android:attr/selectableItemBackground"
+                                android:contentDescription="@string/menu_edit_project"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_edit"
+                                app:tint="@color/accent_primary" />
+
+                        </RelativeLayout>
 
                         <TextView
                             android:id="@+id/projectDescription"

@@ -23,6 +23,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     private lateinit var binding: ActivityProjectListBinding
     private var currentSearchText: String = ""
     private var isSelectionMode = false
+    private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,17 +70,20 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     }
 
     private fun updateUI() {
-        val adapter = binding.recyclerView.adapter as ProjectAdapter
-        val count = adapter.selectedProjectIds.size
+        val adapter = binding.recyclerView.adapter as? ProjectAdapter
+        val count = adapter?.selectedProjectIds?.size ?: 0
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbarSubtitle.visibility = android.view.View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
-            binding.toolbarTitle.text = getString(R.string.app_name) // Or whatever the original title is
+            binding.toolbarTitle.text = getString(R.string.title_projects)
+            binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+            binding.toolbarSubtitle.text = getString(R.string.app_name)
             binding.toolbar.navigationIcon = null
         }
 
@@ -91,8 +95,10 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         val adapter = binding.recyclerView.adapter as ProjectAdapter
         adapter.clearSelection()
         adapter.isSelectionMode = false
-        binding.toolbar.navigationIcon = null
-        binding.toolbarTitle.text = getString(R.string.app_name)
+        binding.toolbarTitle.text = getString(R.string.title_projects)
+        binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+        binding.toolbarSubtitle.text = getString(R.string.app_name)
+
         invalidateOptionsMenu()
     }
 
@@ -153,7 +159,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     }
 
     fun showProjects(projects: List<ProjectModel>) {
-        binding.recyclerView.adapter = ProjectAdapter(projects, this)
+        binding.recyclerView.adapter = ProjectAdapter(projects, this, isListView)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -172,6 +178,11 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_project_list, menu)
+
+            menu.findItem(R.id.item_toggle_view)?.setIcon(
+                if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+            )
+
             val searchItem = menu.findItem(R.id.item_search_projects)
             val searchView = searchItem.actionView as SearchView
 
@@ -200,6 +211,12 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                loadProjects()
                 true
             }
             else -> super.onOptionsItemSelected(item)

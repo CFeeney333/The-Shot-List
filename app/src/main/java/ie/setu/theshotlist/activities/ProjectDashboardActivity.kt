@@ -32,7 +32,7 @@ class ProjectDashboardActivity : AppCompatActivity() {
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.title = getString(R.string.title_activity_project_dashboard)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
         binding.cardScenes.setOnClickListener {
             val launcherIntent = Intent(this, SceneListActivity::class.java)
@@ -43,6 +43,13 @@ class ProjectDashboardActivity : AppCompatActivity() {
         binding.cardLocations.setOnClickListener {
             val launcherIntent = Intent(this, LocationListActivity::class.java)
             launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+
+        binding.btnEditProject.setOnClickListener {
+            val launcherIntent = Intent(this, ProjectActivity::class.java)
+            launcherIntent.putExtra("project_edit", project)
+            launcherIntent.putExtra("edit_mode", true)
             getClickResult.launch(launcherIntent)
         }
     }

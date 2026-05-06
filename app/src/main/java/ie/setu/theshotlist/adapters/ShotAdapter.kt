@@ -8,30 +8,52 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
-import ie.setu.theshotlist.databinding.CardShotBinding
+import ie.setu.theshotlist.databinding.ItemShotCardBinding
+import ie.setu.theshotlist.databinding.ItemShotListBinding
 import ie.setu.theshotlist.models.ShotModel
-import java.util.Collections
 
 interface ShotListener {
     fun onShotClick(shot: ShotModel)
     fun onShotLongClick(shot: ShotModel)
-    fun onStartDrag(viewHolder: RecyclerView.ViewHolder)
 }
 
-class ShotAdapter(private var shots: List<ShotModel>, private val listener: ShotListener) :
-    RecyclerView.Adapter<ShotAdapter.MainHolder>() {
+class ShotAdapter(
+    private var shots: List<ShotModel>, 
+    private val listener: ShotListener,
+    private val sceneNumber: Int,
+    var isListView: Boolean = true
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     var isSelectionMode = false
     val selectedShotIds = mutableSetOf<Long>()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainHolder {
-        val binding = CardShotBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return MainHolder(binding)
+    companion object {
+        const val VIEW_TYPE_LIST = 0
+        const val VIEW_TYPE_CARD = 1
     }
 
-    override fun onBindViewHolder(holder: MainHolder, position: Int) {
+    override fun getItemViewType(position: Int): Int {
+        return if (isListView) VIEW_TYPE_LIST else VIEW_TYPE_CARD
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == VIEW_TYPE_LIST) {
+            val binding = ItemShotListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            ListViewHolder(binding)
+        } else {
+            val binding = ItemShotCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            CardViewHolder(binding)
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val shot = shots[holder.adapterPosition]
-        holder.bind(shot, listener, isSelectionMode, selectedShotIds.contains(shot.id))
+        val isSelected = selectedShotIds.contains(shot.id)
+        if (holder is ListViewHolder) {
+            holder.bind(shot, listener, isSelectionMode, isSelected, sceneNumber)
+        } else if (holder is CardViewHolder) {
+            holder.bind(shot, listener, isSelectionMode, isSelected, sceneNumber)
+        }
     }
 
     override fun getItemCount(): Int = shots.size
@@ -66,25 +88,37 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
         notifyDataSetChanged()
     }
 
-    fun onItemMove(fromPosition: Int, toPosition: Int): Boolean {
-        if (fromPosition < toPosition) {
-            for (i in fromPosition until toPosition) {
-                Collections.swap(shots, i, i + 1)
+    class ListViewHolder(private val binding: ItemShotListBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+        fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
+            val context = binding.root.context
+            val displayName = if (shot.name.endsWith("i", ignoreCase = true)) shot.name.dropLast(1) + "i" else shot.name
+            binding.shotName.text = context.getString(R.string.label_shot_id, sceneNumber, displayName)
+            
+            if (shot.description.isEmpty()) {
+                binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)
+            } else {
+                binding.shotDescription.text = shot.description
             }
-        } else {
-            for (i in fromPosition downTo toPosition + 1) {
-                Collections.swap(shots, i, i - 1)
-            }
+
+            binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
+            binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
+
+            binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.shotCheckBox.isChecked = isSelected
+
+            binding.root.setOnClickListener { if (isSelectionMode) listener.onShotLongClick(shot) else listener.onShotClick(shot) }
+            binding.root.setOnLongClickListener { listener.onShotLongClick(shot); true }
+            binding.shotCheckBox.setOnClickListener { listener.onShotLongClick(shot) }
         }
-        notifyItemMoved(fromPosition, toPosition)
-        return true
     }
 
-    class MainHolder(private val binding: CardShotBinding) :
+    class CardViewHolder(private val binding: ItemShotCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean) {
+        fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
             val context = binding.root.context
-            binding.shotName.text = shot.name
+            val displayName = if (shot.name.endsWith("i", ignoreCase = true)) shot.name.dropLast(1) + "i" else shot.name
+            binding.shotName.text = context.getString(R.string.label_shot_id, sceneNumber, displayName)
             
             if (shot.description.isEmpty()) {
                 binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)
@@ -96,8 +130,7 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
             binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
 
             if (shot.image != Uri.EMPTY) {
-                Picasso.get()
-                    .load(shot.image)
+                Picasso.get().load(shot.image)
                     .placeholder(R.drawable.ic_shot_placeholder)
                     .error(R.drawable.ic_shot_placeholder)
                     .into(binding.imageIcon)
@@ -108,29 +141,9 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
             binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckBox.isChecked = isSelected
 
-            binding.root.setOnClickListener { 
-                if (isSelectionMode) {
-                    listener.onShotLongClick(shot)
-                } else {
-                    listener.onShotClick(shot) 
-                }
-            }
-
-            binding.root.setOnLongClickListener {
-                listener.onShotLongClick(shot)
-                true
-            }
-
-            binding.shotCheckBox.setOnClickListener {
-                listener.onShotLongClick(shot)
-            }
-
-            binding.dragHandle.setOnTouchListener { _, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                    listener.onStartDrag(this)
-                }
-                false
-            }
+            binding.root.setOnClickListener { if (isSelectionMode) listener.onShotLongClick(shot) else listener.onShotClick(shot) }
+            binding.root.setOnLongClickListener { listener.onShotLongClick(shot); true }
+            binding.shotCheckBox.setOnClickListener { listener.onShotLongClick(shot) }
         }
     }
 }

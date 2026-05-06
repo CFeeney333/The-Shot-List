@@ -13,7 +13,8 @@ import com.google.android.material.snackbar.Snackbar
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotBinding
-import ie.setu.theshotlist.helpers.copyImageToInternalStorage
+import androidx.core.widget.doOnTextChanged
+import ie.setu.theshotlist.helpers.*
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
@@ -68,6 +69,24 @@ class ShotActivity : AppCompatActivity() {
         val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
         binding.shotMovement.setAdapter(movementAdapter)
 
+        setupSetupIdDropdown()
+
+        binding.switchInsert.setOnCheckedChangeListener { _, _ ->
+            updateToolbarCode()
+        }
+
+        binding.shotName.doOnTextChanged { _, _, _, _ ->
+            updateToolbarCode()
+        }
+
+        binding.shotName.setOnClickListener {
+            binding.shotName.showDropDown()
+        }
+
+        binding.shotName.setOnItemClickListener { _, _, _, _ ->
+            updateToolbarCode()
+        }
+
         if (intent.hasExtra("shot_edit")) {
             shot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra("shot_edit", ShotModel::class.java)!!
@@ -110,15 +129,45 @@ class ShotActivity : AppCompatActivity() {
             }
     }
 
+    private fun setupSetupIdDropdown() {
+        val options = mutableListOf("Master")
+        // Standard Industry Letters
+        for (char in SLATE_ALPHABET) {
+            options.add(char.toString())
+        }
+        // Common Special Suffixes
+        options.addAll(listOf("PU", "SER", "VFX", "SPL"))
+
+        val adapter = ArrayAdapter(this, R.layout.shot_dropdown_item, options)
+        binding.shotName.setAdapter(adapter)
+    }
+
+    private fun updateToolbarCode() {
+        val baseCode = binding.shotName.text.toString().trim()
+        val suffix = if (baseCode == "Master" || baseCode.isEmpty()) "" else baseCode.uppercase()
+        val insert = if (binding.switchInsert.isChecked) "i" else ""
+        binding.toolbarSubtitle.text = getString(R.string.label_shot_id, scene.number, "${suffix}${insert}")
+    }
+
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_shot)
-            binding.toolbarSubtitle.text = shot.name.uppercase()
-            binding.shotName.setText(shot.name)
+            
+            // Detect if it was an insert (handle case-insensitively for safety)
+            val isInsert = shot.name.endsWith("i", ignoreCase = true)
+            binding.switchInsert.isChecked = isInsert
+            
+            val baseName = if (isInsert) shot.name.dropLast(1) else shot.name
+            val dropdownValue = if (baseName.isEmpty()) "Master" else baseName.uppercase()
+            binding.shotName.setText(dropdownValue, false)
+            
+            updateToolbarCode()
+            
             binding.shotDescription.setText(shot.description)
             binding.shotSize.setText(shot.size, false)
             binding.shotMovement.setText(shot.movement, false)
             binding.btnAdd.setText(R.string.button_updateShot)
+            
             if (shot.image != Uri.EMPTY) {
                 Picasso.get()
                     .load(shot.image)
@@ -127,42 +176,57 @@ class ShotActivity : AppCompatActivity() {
             }
         } else {
             binding.toolbarTitle.setText(R.string.title_new_shot)
-            val contextText = "SCENE #${scene.number}"
-            binding.toolbarSubtitle.text = getString(R.string.title_for, contextText.uppercase())
+            val suggestion = suggestNextSuffix()
+            binding.shotName.setText(suggestion, false)
+            binding.switchInsert.isChecked = false
+            updateToolbarCode()
+            
             binding.shotSize.setText("-", false)
             binding.shotMovement.setText("-", false)
             binding.btnAdd.setText(R.string.button_addShot)
         }
     }
 
+    private fun suggestNextSuffix(): String {
+        if (scene.shots.isEmpty()) return "Master"
+        val lastShot = scene.shots.sortedWith(shotSlateComparator).last()
+        return getNextSlateSuffix(lastShot.name)
+    }
+
     private fun saveShot() {
-        shot.name = binding.shotName.text.toString()
+        val baseSuffix = binding.shotName.text.toString().trim()
+        val suffix = if (baseSuffix == "- (Master)" || baseSuffix.isEmpty()) "" else baseSuffix.uppercase()
+        val insert = if (binding.switchInsert.isChecked) "i" else ""
+        
+        shot.name = "${suffix}${insert}"
         shot.description = binding.shotDescription.text.toString()
         shot.size = binding.shotSize.text.toString()
         shot.movement = binding.shotMovement.text.toString()
 
-        if (shot.name.isNotEmpty()) {
-            val isUpdate = intent.hasExtra("shot_edit") || shot.id != 0L
-            
-            val sceneFromProject = project.scenes.find { it.id == scene.id } ?: scene
-
-            if (isUpdate) {
-                val index = sceneFromProject.shots.indexOfFirst { it.id == shot.id }
-                if (index != -1) {
-                    sceneFromProject.shots[index] = shot.copy()
-                }
-            } else {
-                shot.id = System.currentTimeMillis()
-                sceneFromProject.shots.add(shot.copy())
-            }
-
-            app.projects.update(project)
-
-            setResult(RESULT_OK)
-            finish()
-        } else {
-            Snackbar.make(binding.root, R.string.toast_shotNameEmpty, Snackbar.LENGTH_LONG).show()
+        val isUpdate = intent.hasExtra("shot_edit") || shot.id != 0L
+        
+        val sceneFromProject = project.scenes.find { it.id == scene.id }!!
+        val duplicate = sceneFromProject.shots.find { it.name.equals(shot.name, ignoreCase = true) }
+        
+        if (duplicate != null && (!isUpdate || duplicate.id != shot.id)) {
+            Snackbar.make(binding.root, "Setup ID ${scene.number}${shot.name} already exists!", Snackbar.LENGTH_LONG).show()
+            return
         }
+
+        if (isUpdate) {
+            val index = sceneFromProject.shots.indexOfFirst { it.id == shot.id }
+            if (index != -1) {
+                val oldShot = sceneFromProject.shots[index]
+                sceneFromProject.shots[index] = shot.copy()
+            }
+        } else {
+            shot.id = System.currentTimeMillis()
+            sceneFromProject.shots.add(shot.copy())
+        }
+
+        app.projects.update(project)
+        setResult(RESULT_OK)
+        finish()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

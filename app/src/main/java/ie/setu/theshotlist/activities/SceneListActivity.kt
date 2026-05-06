@@ -2,7 +2,6 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.appcompat.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
@@ -10,8 +9,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.appcompat.widget.SearchView
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.adapters.SceneAdapter
 import ie.setu.theshotlist.adapters.SceneListener
@@ -29,7 +26,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     private var projectId: Long = 0L
     private var project = ProjectModel()
     private var isSelectionMode = false
-    private lateinit var itemTouchHelper: ItemTouchHelper
+    private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,32 +49,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         loadScenes()
-
-        itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
-            override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
-                val adapter = recyclerView.adapter as SceneAdapter
-                val fromPos = viewHolder.bindingAdapterPosition
-                val toPos = target.bindingAdapterPosition
-                adapter.onItemMove(fromPos, toPos)
-                project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
-                app.projects.update(project)
-                return true
-            }
-
-            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
-
-            override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
-                super.clearView(recyclerView, viewHolder)
-                project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
-                (recyclerView.adapter as? SceneAdapter)?.notifyDataSetChanged()
-                app.projects.update(project)
-            }
-
-            override fun isLongPressDragEnabled(): Boolean {
-                return false
-            }
-        })
-        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
 
         binding.fab.setOnClickListener {
             val launcherIntent = Intent(this, SceneActivity::class.java)
@@ -105,10 +76,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         toggleSelection(scene)
     }
 
-    override fun onStartDrag(viewHolder: RecyclerView.ViewHolder) {
-        itemTouchHelper.startDrag(viewHolder)
-    }
-
     private fun toggleSelection(scene: SceneModel) {
         val adapter = binding.recyclerView.adapter as SceneAdapter
         adapter.isSelectionMode = true
@@ -117,17 +84,27 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     private fun updateUI() {
-        val adapter = binding.recyclerView.adapter as SceneAdapter
-        val count = adapter.selectedSceneIds.size
+        val adapter = binding.recyclerView.adapter as? SceneAdapter
+        val count = adapter?.selectedSceneIds?.size ?: 0
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbarSubtitle.visibility = android.view.View.GONE
+            binding.statBar.visibility = android.view.View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
-            binding.toolbarTitle.text = getString(R.string.app_name) // Or original title
+            binding.toolbarTitle.text = getString(R.string.title_activity_scenes)
+            binding.toolbarSubtitle.text = project.title
+            binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+            
+            val sceneCount = project.scenes.size
+            val shotCount = project.scenes.sumOf { it.shots.size }
+            binding.statBar.text = getString(R.string.label_project_stats_ribbon, sceneCount, shotCount)
+            binding.statBar.visibility = android.view.View.VISIBLE
+
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
                 finish()
@@ -139,9 +116,8 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
     private fun exitSelectionMode() {
         isSelectionMode = false
-        val adapter = binding.recyclerView.adapter as SceneAdapter
-        adapter.clearSelection()
-        adapter.isSelectionMode = false
+        val adapter = binding.recyclerView.adapter as? SceneAdapter
+        adapter?.clearSelection()
         updateUI()
     }
 
@@ -159,7 +135,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                     project.scenes.remove(sceneToDelete)
                 }
             }
-            project.scenes.forEachIndexed { index, s -> s.number = index + 1 }
             app.projects.update(project)
             loadScenes()
             exitSelectionMode()
@@ -196,17 +171,12 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     private fun updateHeader() {
-        binding.projectHeaderTitle.text = project.title
-        binding.projectHeaderDescription.text = project.description
-        
-        val sceneCount = project.scenes.size
-        val shotCount = project.scenes.sumOf { it.shots.size }
-        binding.projectHeaderStats.text = getString(R.string.label_project_stats, sceneCount, shotCount)
+        updateUI()
     }
 
     private fun loadScenes() {
         refreshProject()
-        val allScenes = project.scenes
+        val allScenes = project.scenes.sortedBy { it.number }
         if (currentSearchText.isEmpty()) {
             showScenes(allScenes)
         } else {
@@ -221,17 +191,17 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     fun showScenes(scenes: List<SceneModel>) {
-        binding.recyclerView.adapter = SceneAdapter(scenes, this)
+        binding.recyclerView.adapter = SceneAdapter(scenes, this, isListView)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         if (isSelectionMode) {
             menuInflater.inflate(R.menu.menu_project_selection, menu)
-            val adapter = binding.recyclerView.adapter as SceneAdapter
-            val count = adapter.selectedSceneIds.size
+            val adapter = binding.recyclerView.adapter as? SceneAdapter
+            val count = adapter?.selectedSceneIds?.size ?: 0
             
             menu.findItem(R.id.item_select_all)?.let { item ->
-                if (count == adapter.itemCount && count > 0) {
+                if (count == adapter?.itemCount && count > 0) {
                     item.setIcon(R.drawable.ic_deselect_all)
                 } else {
                     item.setIcon(R.drawable.ic_select_all)
@@ -240,6 +210,11 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_scene_list, menu)
+            
+            menu.findItem(R.id.item_toggle_view)?.setIcon(
+                if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+            )
+
             val searchItem = menu.findItem(R.id.item_search_scenes)
             val searchView = searchItem.actionView as SearchView
 
@@ -270,6 +245,12 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 showDeleteSelectedConfirmationDialog()
                 true
             }
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                loadScenes()
+                true
+            }
             R.id.item_edit_project -> {
                 val launcherIntent = Intent(this, ProjectActivity::class.java)
                 launcherIntent.putExtra("project_edit", project)
@@ -283,18 +264,5 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             }
             else -> super.onOptionsItemSelected(item)
         }
-    }
-
-    private fun showDeleteAllConfirmationDialog() {
-        val builder = AlertDialog.Builder(this)
-        builder.setTitle(R.string.dialog_title_delete_all_scenes)
-        builder.setMessage(R.string.dialog_message_delete_all_scenes)
-        builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
-            project.scenes.clear()
-            app.projects.update(project)
-            loadScenes()
-        }
-        builder.setNegativeButton(R.string.dialog_negative_cancel, null)
-        builder.show()
     }
 }
