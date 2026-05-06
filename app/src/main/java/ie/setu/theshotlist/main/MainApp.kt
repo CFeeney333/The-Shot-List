@@ -22,6 +22,9 @@ class MainApp : Application() {
 
             val castJax = CastModel(id = 1, scriptName = "JAX", realName = "Sarah Jenkins", age = 28, gender = "Female", heightCm = 170, phone = "0871234567", email = "sarah@jax.com")
             val castLeo = CastModel(id = 2, scriptName = "LEO", realName = "Mark Thompson", age = 24, gender = "Male", heightCm = 182, phone = "0877654321", email = "mark@leo.com")
+            val castMiller = CastModel(id = 3, scriptName = "MILLER", realName = "Robert Miller", age = 45, gender = "Male", heightCm = 175, phone = "0861122334", email = "miller@heist.com")
+            val castBoss = CastModel(id = 4, scriptName = "BOSS", realName = "Reginald Sterling", age = 60, gender = "Male", heightCm = 180, phone = "0851112222", email = "sterling@heist.com")
+            val castPilot = CastModel(id = 5, scriptName = "PILOT", realName = "Sofia Chen", age = 32, gender = "Female", heightCm = 168, phone = "0893334444", email = "sofia@pilot.com")
 
             val dummyProject = ProjectModel(
                 id = 1,
@@ -53,12 +56,12 @@ class MainApp : Application() {
                         location = locVan,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
-                            ShotModel(id = 201, name = "", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC", cast = mutableListOf(castJax, castLeo)),
+                            ShotModel(id = 201, name = "", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC", cast = mutableListOf(castJax, castLeo, castMiller)),
                             ShotModel(id = 202, name = "A", description = "Close-up of the Leader (JAX).", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
                             ShotModel(id = 2021, name = "Ai", description = "INSERT: Jax's hand hovering over the map.", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
                             ShotModel(id = 203, name = "B", description = "Close-up of the Hacker (LEO) typing frantically.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo)),
                             ShotModel(id = 204, name = "C", description = "Over-the-shoulder shot of the blueprint on the tablet.", size = "OTS", movement = "STATIC", cast = mutableListOf(castJax, castLeo)),
-                            ShotModel(id = 205, name = "D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo)),
+                            ShotModel(id = 205, name = "D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo, castMiller)),
                             ShotModel(id = 206, name = "E", description = "Close-up of a countdown timer on Leo's screen.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo))
                         )
                     ),
@@ -139,17 +142,17 @@ class MainApp : Application() {
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 701, name = "", description = "Wide shot of the rooftop with the city lights.", size = "WS", movement = "STATIC"),
-                            ShotModel(id = 702, name = "A", description = "The team bursts through the roof access door.", size = "MS", movement = "HANDHELD"),
-                            ShotModel(id = 703, name = "B", description = "Tracking shot as they run toward the helicopter.", size = "MS", movement = "TRACKING"),
-                            ShotModel(id = 704, name = "C", description = "Close-up of the pilot's face as the rotors spin up.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 705, name = "D", description = "Jax looks back at the building one last time.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 702, name = "A", description = "The team bursts through the roof access door.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo)),
+                            ShotModel(id = 703, name = "B", description = "Tracking shot as they run toward the helicopter.", size = "MS", movement = "TRACKING", cast = mutableListOf(castJax, castLeo)),
+                            ShotModel(id = 704, name = "C", description = "Close-up of the pilot's face as the rotors spin up.", size = "CU", movement = "STATIC", cast = mutableListOf(castPilot)),
+                            ShotModel(id = 705, name = "D", description = "Jax looks back at the building one last time.", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
                             ShotModel(id = 706, name = "E", description = "Low angle shot of the helicopter lifting off.", size = "LA", movement = "STATIC"),
                             ShotModel(id = 707, name = "F", description = "Aerial shot of the city as they fly away.", size = "WS", movement = "AERIAL")
                         )
                     )
                 ),
                 locations = mutableListOf(loc1, loc2, locVan, locVaultEnt, locSecCor, locVaultAnt, locMainVault),
-                cast = mutableListOf(castJax, castLeo)
+                cast = mutableListOf(castJax, castLeo, castMiller, castBoss, castPilot)
             )
             projects.create(dummyProject)
         }
