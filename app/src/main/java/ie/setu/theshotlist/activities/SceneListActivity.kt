@@ -26,6 +26,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     private var projectId: Long = 0L
     private var project = ProjectModel()
     private var isSelectionMode = false
+    private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -185,7 +186,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     fun showScenes(scenes: List<SceneModel>) {
-        binding.recyclerView.adapter = SceneAdapter(scenes, this)
+        binding.recyclerView.adapter = SceneAdapter(scenes, this, isListView)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -204,6 +205,11 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_scene_list, menu)
+            
+            menu.findItem(R.id.item_toggle_view)?.setIcon(
+                if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+            )
+
             val searchItem = menu.findItem(R.id.item_search_scenes)
             val searchView = searchItem.actionView as SearchView
 
@@ -232,6 +238,12 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                loadScenes()
                 true
             }
             R.id.item_edit_project -> {

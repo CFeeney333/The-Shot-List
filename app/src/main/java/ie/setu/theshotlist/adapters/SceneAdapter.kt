@@ -4,10 +4,14 @@ import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
-import ie.setu.theshotlist.databinding.CardSceneBinding
+import ie.setu.theshotlist.databinding.ItemSceneCardBinding
+import ie.setu.theshotlist.databinding.ItemSceneListBinding
 import ie.setu.theshotlist.models.SceneModel
 import java.util.Locale
 
@@ -16,21 +20,42 @@ interface SceneListener {
     fun onSceneLongClick(scene: SceneModel)
 }
 
-class SceneAdapter(private var scenes: List<SceneModel>, private val listener: SceneListener) :
-    RecyclerView.Adapter<SceneAdapter.MainHolder>() {
+class SceneAdapter(
+    private var scenes: List<SceneModel>, 
+    private val listener: SceneListener,
+    var isListView: Boolean = false
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     var isSelectionMode = false
     val selectedSceneIds = mutableSetOf<Long>()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainHolder {
-        val binding = CardSceneBinding
-            .inflate(LayoutInflater.from(parent.context), parent, false)
-        return MainHolder(binding)
+    companion object {
+        const val VIEW_TYPE_LIST = 0
+        const val VIEW_TYPE_CARD = 1
     }
 
-    override fun onBindViewHolder(holder: MainHolder, position: Int) {
+    override fun getItemViewType(position: Int): Int {
+        return if (isListView) VIEW_TYPE_LIST else VIEW_TYPE_CARD
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == VIEW_TYPE_LIST) {
+            val binding = ItemSceneListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            ListViewHolder(binding)
+        } else {
+            val binding = ItemSceneCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            CardViewHolder(binding)
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val scene = scenes[holder.adapterPosition]
-        holder.bind(scene, listener, isSelectionMode, selectedSceneIds.contains(scene.id))
+        val isSelected = selectedSceneIds.contains(scene.id)
+        if (holder is ListViewHolder) {
+            holder.bind(scene, listener, isSelectionMode, isSelected)
+        } else if (holder is CardViewHolder) {
+            holder.bind(scene, listener, isSelectionMode, isSelected)
+        }
     }
 
     override fun getItemCount(): Int = scenes.size
@@ -60,9 +85,32 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
         notifyDataSetChanged()
     }
 
-    class MainHolder(private val binding: CardSceneBinding) :
+    class ListViewHolder(private val binding: ItemSceneListBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        fun bind(scene: SceneModel, listener: SceneListener, isSelectionMode: Boolean, isSelected: Boolean) {
+            binding.sceneIndex.text = binding.root.context.getString(R.string.label_scene_id, scene.number)
+            binding.sceneDescription.text = scene.description
+            binding.sceneDescription.visibility = if (scene.description.isEmpty()) View.GONE else View.VISIBLE
+            binding.sceneLocation.text = binding.root.context.getString(
+                R.string.label_sceneLocation,
+                scene.environment.uppercase(Locale.getDefault()),
+                scene.location.name.uppercase(Locale.getDefault()),
+                scene.timeOfDay.uppercase(Locale.getDefault())
+            )
 
+            binding.sceneCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.sceneCheckBox.isChecked = isSelected
+
+            binding.root.setOnClickListener { 
+                if (isSelectionMode) listener.onSceneLongClick(scene) else listener.onSceneClick(scene) 
+            }
+            binding.root.setOnLongClickListener { listener.onSceneLongClick(scene); true }
+            binding.sceneCheckBox.setOnClickListener { listener.onSceneLongClick(scene) }
+        }
+    }
+
+    class CardViewHolder(private val binding: ItemSceneCardBinding) :
+        RecyclerView.ViewHolder(binding.root) {
         fun bind(scene: SceneModel, listener: SceneListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.sceneIndex.text = binding.root.context.getString(R.string.label_scene_id, scene.number)
             binding.sceneDescription.text = scene.description
@@ -75,8 +123,7 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
             )
 
             if (scene.image != Uri.EMPTY) {
-                Picasso.get()
-                    .load(scene.image)
+                Picasso.get().load(scene.image)
                     .placeholder(R.drawable.ic_shot_placeholder)
                     .error(R.drawable.ic_shot_placeholder)
                     .into(binding.imageIcon)
@@ -88,21 +135,10 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
             binding.sceneCheckBox.isChecked = isSelected
 
             binding.root.setOnClickListener { 
-                if (isSelectionMode) {
-                    listener.onSceneLongClick(scene)
-                } else {
-                    listener.onSceneClick(scene) 
-                }
+                if (isSelectionMode) listener.onSceneLongClick(scene) else listener.onSceneClick(scene) 
             }
-
-            binding.root.setOnLongClickListener {
-                listener.onSceneLongClick(scene)
-                true
-            }
-
-            binding.sceneCheckBox.setOnClickListener {
-                listener.onSceneLongClick(scene)
-            }
+            binding.root.setOnLongClickListener { listener.onSceneLongClick(scene); true }
+            binding.sceneCheckBox.setOnClickListener { listener.onSceneLongClick(scene) }
         }
     }
 }

@@ -31,6 +31,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     private var scene = SceneModel()
     private var project = ProjectModel()
     private var isSelectionMode = false
+    private var isListView = true
 
     override fun onShotClick(shot: ShotModel) {
         if (isSelectionMode) {
@@ -217,6 +218,11 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_shot_list, menu)
+            
+            menu.findItem(R.id.item_toggle_view)?.setIcon(
+                if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+            )
+
             val searchItem = menu.findItem(R.id.item_search)
             val searchView = searchItem.actionView as SearchView
 
@@ -245,6 +251,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                applyFilters()
                 true
             }
             R.id.item_edit_scene -> {
@@ -292,7 +304,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
         }
         
-        binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number)
+        binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView)
     }
 
     private fun toggleFilters() {
