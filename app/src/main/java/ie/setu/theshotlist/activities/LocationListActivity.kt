@@ -86,12 +86,15 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbarSubtitle.visibility = android.view.View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
             binding.toolbarTitle.text = getString(R.string.title_activity_location_list)
+            binding.toolbarSubtitle.text = project.title
+            binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
             binding.toolbar.setNavigationIcon(R.drawable.ic_back) // Using project's back icon
             binding.toolbar.setNavigationOnClickListener { 
                 finish()
@@ -127,6 +130,7 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun updateHeader() {
+        binding.toolbarSubtitle.text = project.title
         binding.projectHeaderTitle.text = project.title
         binding.projectHeaderDescription.text = project.description
         binding.projectHeaderStats.text = getString(R.string.label_location_count, project.locations.size)

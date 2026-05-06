@@ -122,12 +122,15 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbarSubtitle.visibility = android.view.View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
-            binding.toolbarTitle.text = getString(R.string.app_name) // Or original title
+            binding.toolbarTitle.text = getString(R.string.title_activity_scenes)
+            binding.toolbarSubtitle.text = project.title
+            binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
                 finish()
@@ -196,6 +199,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     private fun updateHeader() {
+        binding.toolbarSubtitle.text = project.title
         binding.projectHeaderTitle.text = project.title
         binding.projectHeaderDescription.text = project.description
         

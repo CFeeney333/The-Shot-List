@@ -74,12 +74,14 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbarSubtitle.visibility = android.view.View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
             binding.toolbarTitle.text = getString(R.string.title_projects)
+            binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
             binding.toolbar.navigationIcon = null
         }
 
@@ -93,6 +95,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         adapter.isSelectionMode = false
         binding.toolbar.navigationIcon = null
         binding.toolbarTitle.text = getString(R.string.title_projects)
+        binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
         invalidateOptionsMenu()
     }
 

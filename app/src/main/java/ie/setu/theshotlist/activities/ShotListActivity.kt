@@ -72,12 +72,15 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
+            binding.toolbarSubtitle.visibility = View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
-            binding.toolbarTitle.text = getString(R.string.app_name)
+            binding.toolbarTitle.text = getString(R.string.title_shots)
+            binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
+            binding.toolbarSubtitle.visibility = View.VISIBLE
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
                 finish()
@@ -197,6 +200,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun updateHeader() {
+        binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
         binding.sceneHeaderName.text = getString(R.string.label_scene_num, scene.number.toString())
         binding.sceneHeaderDescription.text = scene.description
         val shotCount = scene.shots.size
