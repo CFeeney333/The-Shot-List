@@ -115,6 +115,8 @@
     <string name="dialog_delete_scenes_message">Are you sure you want to delete %1$d scenes?</string>
     <string name="dialog_delete_shots_title">Delete Shots</string>
     <string name="dialog_delete_shots_message">Are you sure you want to delete %1$d shots?</string>
+    <string name="dialog_delete_shoot_days_title">Delete Shoot Days</string>
+    <string name="dialog_delete_shoot_days_message">Are you sure you want to delete %1$d shoot days?</string>
     <string name="title_activity_project_dashboard">Project Dashboard</string>
     <string name="title_dashboard">Dashboard</string>
     <string name="label_scenes">SCENES</string>
