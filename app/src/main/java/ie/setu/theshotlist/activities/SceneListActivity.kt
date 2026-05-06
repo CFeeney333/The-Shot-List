@@ -117,8 +117,8 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     private fun updateUI() {
-        val adapter = binding.recyclerView.adapter as SceneAdapter
-        val count = adapter.selectedSceneIds.size
+        val adapter = binding.recyclerView.adapter as? SceneAdapter
+        val count = adapter?.selectedSceneIds?.size ?: 0
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
@@ -129,7 +129,9 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             }
         } else {
             binding.toolbarTitle.text = getString(R.string.title_activity_scenes)
-            binding.toolbarSubtitle.text = project.title
+            val sceneCount = project.scenes.size
+            val shotCount = project.scenes.sumOf { it.shots.size }
+            binding.toolbarSubtitle.text = getString(R.string.label_project_stats_subtitle, project.title, sceneCount, shotCount)
             binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
@@ -199,13 +201,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     private fun updateHeader() {
-        binding.toolbarSubtitle.text = project.title
-        binding.projectHeaderTitle.text = project.title
-        binding.projectHeaderDescription.text = project.description
-        
-        val sceneCount = project.scenes.size
-        val shotCount = project.scenes.sumOf { it.shots.size }
-        binding.projectHeaderStats.text = getString(R.string.label_project_stats, sceneCount, shotCount)
+        updateUI()
     }
 
     private fun loadScenes() {

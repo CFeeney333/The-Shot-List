@@ -69,8 +69,8 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     }
 
     private fun updateUI() {
-        val adapter = binding.recyclerView.adapter as ProjectAdapter
-        val count = adapter.selectedProjectIds.size
+        val adapter = binding.recyclerView.adapter as? ProjectAdapter
+        val count = adapter?.selectedProjectIds?.size ?: 0
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)

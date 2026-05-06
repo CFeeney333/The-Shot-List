@@ -67,8 +67,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun updateUI() {
-        val adapter = binding.recyclerView.adapter as ShotAdapter
-        val count = adapter.selectedShotIds.size
+        val adapter = binding.recyclerView.adapter as? ShotAdapter
+        val count = adapter?.selectedShotIds?.size ?: 0
         
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
@@ -79,7 +79,15 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
         } else {
             binding.toolbarTitle.text = getString(R.string.title_shots)
-            binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
+            val shotCount = scene.shots.size
+            binding.toolbarSubtitle.text = getString(
+                R.string.label_scene_stats_subtitle,
+                scene.number,
+                scene.environment.uppercase(Locale.getDefault()),
+                scene.location.name.uppercase(Locale.getDefault()),
+                scene.timeOfDay.uppercase(Locale.getDefault()),
+                shotCount
+            )
             binding.toolbarSubtitle.visibility = View.VISIBLE
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
@@ -200,17 +208,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun updateHeader() {
-        binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
-        binding.sceneHeaderName.text = getString(R.string.label_scene_num, scene.number.toString())
-        binding.sceneHeaderDescription.text = scene.description
-        val shotCount = scene.shots.size
-        binding.sceneHeaderLocation.text = getString(
-            R.string.label_sceneLocation,
-            scene.environment.uppercase(Locale.getDefault()),
-            scene.location.name.uppercase(Locale.getDefault()),
-            scene.timeOfDay.uppercase(Locale.getDefault())
-        )
-        binding.sceneHeaderStats.text = getString(R.string.label_shotCount, shotCount)
+        updateUI()
     }
 
     private fun setupFilters() {
