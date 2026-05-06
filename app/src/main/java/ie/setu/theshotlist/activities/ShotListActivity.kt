@@ -16,6 +16,7 @@ import ie.setu.theshotlist.adapters.ShotAdapter
 import ie.setu.theshotlist.adapters.ShotListener
 import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
+import ie.setu.theshotlist.helpers.*
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
@@ -275,8 +276,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val selectedSize = binding.spinnerSizeFilter.text.toString()
         val selectedMovement = binding.spinnerMovementFilter.text.toString()
         
-        // Dynamic Sort: Alphabetical by Suffix (name)
-        val allShots = scene.shots.sortedBy { it.name }
+        // Dynamic Sort: Industry Standard Slate Order
+        val allShots = scene.shots.sortedWith(shotSlateComparator)
         val filteredList = ArrayList<ShotModel>()
 
         for (shot in allShots) {

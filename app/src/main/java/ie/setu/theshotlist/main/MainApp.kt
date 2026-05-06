@@ -34,7 +34,9 @@ class MainApp : Application() {
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
                             ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC"),
+                            ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC"),
                             ShotModel(id = 102, name = "A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN"),
+                            ShotModel(id = 1021, name = "Ai", description = "INSERT: Van license plate.", size = "CU", movement = "STATIC"),
                             ShotModel(id = 103, name = "B", description = "Close-up of the driver's side mirror, reflecting the vault entrance.", size = "CU", movement = "STATIC"),
                             ShotModel(id = 104, name = "C", description = "Medium shot of the side door sliding open.", size = "MS", movement = "STATIC"),
                             ShotModel(id = 105, name = "D", description = "Low angle shot of boots stepping onto the pavement.", size = "LA", movement = "STATIC")
@@ -50,6 +52,7 @@ class MainApp : Application() {
                         shots = mutableListOf(
                             ShotModel(id = 201, name = "", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC"),
                             ShotModel(id = 202, name = "A", description = "Close-up of the Leader (JAX).", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 2021, name = "Ai", description = "INSERT: Jax's hand hovering over the map.", size = "CU", movement = "STATIC"),
                             ShotModel(id = 203, name = "B", description = "Close-up of the Hacker (LEO) typing frantically.", size = "CU", movement = "STATIC"),
                             ShotModel(id = 204, name = "C", description = "Over-the-shoulder shot of the blueprint on the tablet.", size = "OTS", movement = "STATIC"),
                             ShotModel(id = 205, name = "D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD"),

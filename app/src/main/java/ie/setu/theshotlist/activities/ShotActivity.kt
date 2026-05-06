@@ -13,7 +13,8 @@ import com.google.android.material.snackbar.Snackbar
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotBinding
-import ie.setu.theshotlist.helpers.copyImageToInternalStorage
+import androidx.core.widget.doOnTextChanged
+import ie.setu.theshotlist.helpers.*
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
@@ -74,6 +75,14 @@ class ShotActivity : AppCompatActivity() {
             updateToolbarCode()
         }
 
+        binding.shotName.doOnTextChanged { _, _, _, _ ->
+            updateToolbarCode()
+        }
+
+        binding.shotName.setOnClickListener {
+            binding.shotName.showDropDown()
+        }
+
         binding.shotName.setOnItemClickListener { _, _, _, _ ->
             updateToolbarCode()
         }
@@ -122,16 +131,20 @@ class ShotActivity : AppCompatActivity() {
 
     private fun setupSetupIdDropdown() {
         val options = mutableListOf("- (Master)")
-        for (i in 0 until 26) {
-            options.add(('A'.code + i).toChar().toString())
+        // Standard Industry Letters
+        for (char in SLATE_ALPHABET) {
+            options.add(char.toString())
         }
+        // Common Special Suffixes
+        options.addAll(listOf("PU", "SER", "VFX", "SPL"))
+
         val adapter = ArrayAdapter(this, R.layout.shot_dropdown_item, options)
         binding.shotName.setAdapter(adapter)
     }
 
     private fun updateToolbarCode() {
-        val baseCode = binding.shotName.text.toString()
-        val suffix = if (baseCode == "- (Master)") "" else baseCode
+        val baseCode = binding.shotName.text.toString().trim()
+        val suffix = if (baseCode == "- (Master)" || baseCode.isEmpty()) "" else baseCode.uppercase()
         val insert = if (binding.switchInsert.isChecked) "i" else ""
         binding.toolbarSubtitle.text = "${scene.number}${suffix}${insert}"
     }
@@ -176,21 +189,13 @@ class ShotActivity : AppCompatActivity() {
 
     private fun suggestNextSuffix(): String {
         if (scene.shots.isEmpty()) return "- (Master)"
-        val lastShot = scene.shots.sortedBy { it.name }.last()
-        // Strip 'i' for suggestion logic (case-insensitive)
-        val cleanName = if (lastShot.name.endsWith("i", ignoreCase = true)) lastShot.name.dropLast(1) else lastShot.name
-        if (cleanName.isEmpty()) return "A"
-        
-        val lastChar = cleanName.uppercase().last()
-        if (lastChar in 'A'..'Y') {
-            return (lastChar.code + 1).toChar().toString()
-        }
-        return "Z"
+        val lastShot = scene.shots.sortedWith(shotSlateComparator).last()
+        return getNextSlateSuffix(lastShot.name)
     }
 
     private fun saveShot() {
-        val baseSuffix = binding.shotName.text.toString()
-        val suffix = if (baseSuffix == "- (Master)") "" else baseSuffix
+        val baseSuffix = binding.shotName.text.toString().trim()
+        val suffix = if (baseSuffix == "- (Master)" || baseSuffix.isEmpty()) "" else baseSuffix.uppercase()
         val insert = if (binding.switchInsert.isChecked) "i" else ""
         
         shot.name = "${suffix}${insert}"
