@@ -12,5 +12,6 @@ data class ProjectModel(
     var scenes: MutableList<SceneModel> = mutableListOf(),
     var locations: MutableList<LocationModel> = mutableListOf(),
     var cast: MutableList<CastModel> = mutableListOf(),
+    var crew: MutableList<CrewModel> = mutableListOf(),
     var image: Uri = Uri.EMPTY
 ) : Parcelable

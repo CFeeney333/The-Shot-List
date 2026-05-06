@@ -62,6 +62,12 @@
         <activity
             android:name=".activities.CastActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.CrewListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CrewActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

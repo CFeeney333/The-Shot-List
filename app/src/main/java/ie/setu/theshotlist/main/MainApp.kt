@@ -26,6 +26,34 @@ class MainApp : Application() {
             val castBoss = CastModel(id = 4, scriptName = "BOSS", realName = "Reginald Sterling", age = 60, gender = "Male", heightCm = 180, phone = "0851112222", email = "sterling@heist.com")
             val castPilot = CastModel(id = 5, scriptName = "PILOT", realName = "Sofia Chen", age = 32, gender = "Female", heightCm = 168, phone = "0893334444", email = "sofia@pilot.com")
 
+            val crewMembers = mutableListOf(
+                CrewModel(id = 1, name = "Christopher Nolan", role = "Director", phone = "0871111111", email = "chris@theshotlist.com"),
+                CrewModel(id = 2, name = "Hoyte van Hoytema", role = "Cinematographer", phone = "0872222222", email = "hoyte@theshotlist.com"),
+                CrewModel(id = 3, name = "Hans Zimmer", role = "Composer", phone = "0873333333", email = "hans@theshotlist.com"),
+                CrewModel(id = 4, name = "Emma Thomas", role = "Producer", phone = "0874444444", email = "emma@theshotlist.com"),
+                CrewModel(id = 5, name = "Lee Smith", role = "Editor", phone = "0875555555", email = "lee@theshotlist.com"),
+                CrewModel(id = 6, name = "Nathan Crowley", role = "Production Designer", phone = "0876666666", email = "nathan@theshotlist.com"),
+                CrewModel(id = 7, name = "Jeffrey Kurland", role = "Costume Designer", phone = "0877777777", email = "jeff@theshotlist.com"),
+                CrewModel(id = 8, name = "John Papsidera", role = "Casting Director", phone = "0878888888", email = "john@theshotlist.com"),
+                CrewModel(id = 9, name = "Scott Fisher", role = "Special Effects Supervisor", phone = "0879999999", email = "scott@theshotlist.com"),
+                CrewModel(id = 10, name = "Andrew Jackson", role = "Visual Effects Supervisor", phone = "0871010101", email = "andrew@theshotlist.com"),
+                CrewModel(id = 11, name = "Nilo Otero", role = "First Assistant Director", phone = "0871112111", email = "nilo@theshotlist.com"),
+                CrewModel(id = 12, name = "Steve Hall", role = "Gaffer", phone = "0871212121", email = "steve@theshotlist.com"),
+                CrewModel(id = 13, name = "Herb Ault", role = "Key Grip", phone = "0871313131", email = "herb@theshotlist.com"),
+                CrewModel(id = 14, name = "Ed Novick", role = "Sound Mixer", phone = "0871414141", email = "ed@theshotlist.com"),
+                CrewModel(id = 15, name = "Richard King", role = "Sound Designer", phone = "0871515151", email = "richard@theshotlist.com"),
+                CrewModel(id = 16, name = "Tom Struthers", role = "Stunt Coordinator", phone = "0871616161", email = "tom@theshotlist.com"),
+                CrewModel(id = 17, name = "Gregg Pallante", role = "Script Supervisor", phone = "0871717171", email = "gregg@theshotlist.com"),
+                CrewModel(id = 18, name = "Bob Richardson", role = "Unit Production Manager", phone = "0871818181", email = "bob@theshotlist.com"),
+                CrewModel(id = 19, name = "Jane Doe", role = "Makeup Artist", phone = "0871919191", email = "jane@theshotlist.com"),
+                CrewModel(id = 20, name = "Mark White", role = "Hair Stylist", phone = "0872020202", email = "mark@theshotlist.com"),
+                CrewModel(id = 21, name = "Sarah Black", role = "Property Master", phone = "0872121212", email = "sarah@theshotlist.com"),
+                CrewModel(id = 22, name = "Lucy Green", role = "Set Decorator", phone = "0872223222", email = "lucy@theshotlist.com"),
+                CrewModel(id = 23, name = "David Blue", role = "Location Manager", phone = "0872323232", email = "david@theshotlist.com"),
+                CrewModel(id = 24, name = "Emma Red", role = "Production Coordinator", phone = "0872424242", email = "emma.red@theshotlist.com"),
+                CrewModel(id = 25, name = "Paul Gray", role = "Still Photographer", phone = "0872525252", email = "paul@theshotlist.com")
+            )
+
             val dummyProject = ProjectModel(
                 id = 1,
                 title = "The Midnight Heist",
@@ -152,7 +180,8 @@ class MainApp : Application() {
                     )
                 ),
                 locations = mutableListOf(loc1, loc2, locVan, locVaultEnt, locSecCor, locVaultAnt, locMainVault),
-                cast = mutableListOf(castJax, castLeo, castMiller, castBoss, castPilot)
+                cast = mutableListOf(castJax, castLeo, castMiller, castBoss, castPilot),
+                crew = crewMembers
             )
             projects.create(dummyProject)
         }
