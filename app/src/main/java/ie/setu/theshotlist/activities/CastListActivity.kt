@@ -77,13 +77,8 @@ class CastListActivity : AppCompatActivity(), CastListener {
             }
         }
         
-        if (adapter == null) {
-            binding.recyclerView.adapter = CastAdapter(project.cast, this, isListView)
-        } else {
-            // If already created, we just update the mode
-            adapter.isSelectionMode = isSelectionMode
-            adapter.isListView = isListView
-            adapter.notifyDataSetChanged()
+        binding.recyclerView.adapter = CastAdapter(project.cast, this, isListView).apply {
+            this.isSelectionMode = this@CastListActivity.isSelectionMode
         }
         invalidateOptionsMenu()
     }

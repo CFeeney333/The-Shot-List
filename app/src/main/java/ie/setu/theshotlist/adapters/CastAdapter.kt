@@ -93,6 +93,7 @@ class CastAdapter(
             if (cast.image != Uri.EMPTY) {
                 Picasso.get().load(cast.image)
                     .placeholder(R.drawable.ic_shot_placeholder)
+                    .error(R.drawable.ic_shot_placeholder)
                     .into(binding.castImage)
             } else {
                 binding.castImage.setImageResource(R.drawable.ic_shot_placeholder)
@@ -119,6 +120,7 @@ class CastAdapter(
             if (cast.image != Uri.EMPTY) {
                 Picasso.get().load(cast.image)
                     .placeholder(R.drawable.ic_shot_placeholder)
+                    .error(R.drawable.ic_shot_placeholder)
                     .into(binding.castImage)
             } else {
                 binding.castImage.setImageResource(R.drawable.ic_shot_placeholder)
