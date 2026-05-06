@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.ArrayAdapter
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -44,6 +45,10 @@ class CastActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowTitleEnabled(false)
 
+        val genders = resources.getStringArray(R.array.gender_options)
+        val genderAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, genders)
+        binding.castGender.setAdapter(genderAdapter)
+
         if (intent.hasExtra("cast_edit")) {
             cast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra("cast_edit", CastModel::class.java)!!
@@ -78,7 +83,7 @@ class CastActivity : AppCompatActivity() {
             binding.scriptName.setText(cast.scriptName)
             binding.realName.setText(cast.realName)
             binding.castAge.setText(cast.age.toString())
-            binding.castGender.setText(cast.gender)
+            binding.castGender.setText(cast.gender, false)
             binding.castHeight.setText(cast.heightCm.toString())
             binding.castPhone.setText(cast.phone)
             binding.castEmail.setText(cast.email)
