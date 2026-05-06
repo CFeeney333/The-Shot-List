@@ -48,6 +48,30 @@
 
         </androidx.appcompat.widget.Toolbar>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_primary" />
+
+        <TextView
+            android:id="@+id/statBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/studio_surface"
+            android:padding="8dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/accent_primary"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            tools:text="0 LOCATIONS" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_primary" />
+
     </com.google.android.material.appbar.AppBarLayout>
 
     <LinearLayout

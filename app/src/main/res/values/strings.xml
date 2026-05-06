@@ -71,6 +71,7 @@
     <string name="button_updateProject">Update Project</string>
     <string name="toast_projectTitleEmpty">Please Enter a Project Title</string>
     <string name="title_project_label">Project: %1$s</string>
+    <string name="label_project_count">%1$d PROJECTS</string>
     <string name="label_projectTitle">Project Title</string>
     <string name="label_projectDescription">Description</string>
     <string name="content_description_addProject">Add Project</string>
@@ -98,10 +99,12 @@
     <string name="toast_sceneNumberInvalid">Invalid Scene Number</string>
     <string name="toast_sceneNumberExists">Scene Number already exists in this project</string>
     <string name="label_scene_num">Scene %1$s</string>
-    <string name="label_scene_stats_subtitle">Scene %1$d | %2$s - %3$s - %4$s | %5$d SHOTS</string>
+    <string name="label_scene_stats_subtitle">Scene %1$d</string>
+    <string name="label_scene_stats_ribbon">%1$s - %2$s - %3$s | %4$d SHOTS</string>
     <string name="menu_edit_project">Edit Project</string>
     <string name="label_project_stats">%1$d SCENES | %2$d SHOTS</string>
-    <string name="label_project_stats_subtitle">%1$s | %2$d SCENES | %3$d SHOTS</string>
+    <string name="label_project_stats_subtitle">%1$s</string>
+    <string name="label_project_stats_ribbon">%1$d SCENES | %2$d SHOTS</string>
     <string name="label_selected_count">%1$d SELECTED</string>
     <string name="dialog_delete_projects_title">Delete Projects</string>
     <string name="dialog_delete_projects_message">Are you sure you want to delete %1$d projects?</string>
@@ -134,7 +137,8 @@
     <string name="toast_locationNameEmpty">Please Enter a Location Name</string>
     <string name="label_no_locations">NO LOCATIONS SCOUTED</string>
     <string name="label_location_count">%1$d LOCATIONS</string>
-    <string name="label_location_stats_subtitle">%1$s | %2$d LOCATIONS</string>
+    <string name="label_location_stats_subtitle">%1$s</string>
+    <string name="label_location_stats_ribbon">%1$d LOCATIONS</string>
     <string name="menu_search_locations">Search Locations</string>
     <string name="label_coming_soon">COMING SOON</string>
     <string name="button_selectImage">Select Image</string>

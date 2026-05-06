@@ -83,6 +83,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         } else {
             binding.toolbarTitle.text = getString(R.string.title_projects)
             binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+            binding.toolbarSubtitle.text = getString(R.string.app_name)
             binding.toolbar.navigationIcon = null
         }
 
@@ -94,9 +95,10 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         val adapter = binding.recyclerView.adapter as ProjectAdapter
         adapter.clearSelection()
         adapter.isSelectionMode = false
-        binding.toolbar.navigationIcon = null
         binding.toolbarTitle.text = getString(R.string.title_projects)
         binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+        binding.toolbarSubtitle.text = getString(R.string.app_name)
+
         invalidateOptionsMenu()
     }
 

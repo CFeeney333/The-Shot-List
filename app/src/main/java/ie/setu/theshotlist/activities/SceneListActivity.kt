@@ -90,16 +90,21 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
             binding.toolbarSubtitle.visibility = android.view.View.GONE
+            binding.statBar.visibility = android.view.View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
             binding.toolbarTitle.text = getString(R.string.title_activity_scenes)
+            binding.toolbarSubtitle.text = project.title
+            binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+            
             val sceneCount = project.scenes.size
             val shotCount = project.scenes.sumOf { it.shots.size }
-            binding.toolbarSubtitle.text = getString(R.string.label_project_stats_subtitle, project.title, sceneCount, shotCount)
-            binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+            binding.statBar.text = getString(R.string.label_project_stats_ribbon, sceneCount, shotCount)
+            binding.statBar.visibility = android.view.View.VISIBLE
+
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
                 finish()

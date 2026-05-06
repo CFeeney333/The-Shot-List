@@ -67,22 +67,26 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         if (isSelectionMode) {
             binding.toolbarTitle.text = getString(R.string.label_selected_count, count)
             binding.toolbarSubtitle.visibility = View.GONE
+            binding.statBar.visibility = View.GONE
             binding.toolbar.setNavigationIcon(R.drawable.ic_close)
             binding.toolbar.setNavigationOnClickListener { 
                 exitSelectionMode()
             }
         } else {
             binding.toolbarTitle.text = getString(R.string.title_shots)
+            binding.toolbarSubtitle.text = getString(R.string.label_scene_stats_subtitle, scene.number)
+            binding.toolbarSubtitle.visibility = View.VISIBLE
+            
             val shotCount = scene.shots.size
-            binding.toolbarSubtitle.text = getString(
-                R.string.label_scene_stats_subtitle,
-                scene.number,
+            binding.statBar.text = getString(
+                R.string.label_scene_stats_ribbon,
                 scene.environment.uppercase(Locale.getDefault()),
                 scene.location.name.uppercase(Locale.getDefault()),
                 scene.timeOfDay.uppercase(Locale.getDefault()),
                 shotCount
             )
-            binding.toolbarSubtitle.visibility = View.VISIBLE
+            binding.statBar.visibility = View.VISIBLE
+
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
                 finish()
