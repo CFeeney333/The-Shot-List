@@ -25,6 +25,7 @@
     <string name="label_shotSize">&lt;b>Size:&lt;/b> %1$s</string>
     <string name="label_shotMovement">&lt;b>Movement:&lt;/b> %1$s</string>
     <string name="label_shot_id">Shot %1$d%2$s</string>
+    <string name="label_scene_id">Scene %1$d</string>
     <string name="label_noDescription">&lt;i>No description&lt;/i></string>
     <string name="button_addScene">Create Scene</string>
     <string name="button_updateScene">Update Scene</string>
@@ -97,7 +98,7 @@
     <string name="toast_sceneNumberInvalid">Invalid Scene Number</string>
     <string name="toast_sceneNumberExists">Scene Number already exists in this project</string>
     <string name="label_scene_num">Scene %1$s</string>
-    <string name="label_scene_stats_subtitle">SCENE %1$d | %2$s - %3$s - %4$s | %5$d SHOTS</string>
+    <string name="label_scene_stats_subtitle">Scene %1$d | %2$s - %3$s - %4$s | %5$d SHOTS</string>
     <string name="menu_edit_project">Edit Project</string>
     <string name="label_project_stats">%1$d SCENES | %2$d SHOTS</string>
     <string name="label_project_stats_subtitle">%1$s | %2$d SCENES | %3$d SHOTS</string>

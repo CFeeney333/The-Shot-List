@@ -64,7 +64,7 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(scene: SceneModel, listener: SceneListener, isSelectionMode: Boolean, isSelected: Boolean) {
-            binding.sceneIndex.text = String.format(Locale.US, "%02d", scene.number)
+            binding.sceneIndex.text = binding.root.context.getString(R.string.label_scene_id, scene.number)
             binding.sceneDescription.text = scene.description
             binding.sceneDescription.visibility = if (scene.description.isEmpty()) View.GONE else View.VISIBLE
             binding.sceneLocation.text = binding.root.context.getString(

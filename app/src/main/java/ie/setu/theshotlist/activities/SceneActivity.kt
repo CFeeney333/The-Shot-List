@@ -135,7 +135,7 @@ class SceneActivity : AppCompatActivity() {
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_scene)
-            binding.toolbarSubtitle.text = getString(R.string.label_scene_num, scene.number.toString())
+            binding.toolbarSubtitle.text = getString(R.string.label_scene_id, scene.number)
             binding.sceneNumber.setText(scene.number.toString())
             binding.sceneLocation.setText(scene.location.name)
             binding.sceneTime.setText(scene.environment, false)
