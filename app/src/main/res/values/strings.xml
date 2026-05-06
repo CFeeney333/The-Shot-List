@@ -130,6 +130,13 @@
     <string name="label_call_time">CALL: %1$s</string>
     <string name="label_no_location">NO LOCATION SET</string>
     <string name="label_schedule_stats">%1$d SCENES | %2$d SHOTS</string>
+    <string name="label_day_details">DAY DETAILS</string>
+    <string name="hint_shoot_date">Shoot Date</string>
+    <string name="hint_call_time">General Call Time</string>
+    <string name="hint_shoot_location">Base Location</string>
+    <string name="button_save_shoot_day">SAVE SHOOT DAY</string>
+    <string name="toast_shoot_date_empty">Please Select a Date</string>
+    <string name="toast_shoot_location_empty">Please Select a Location</string>
     <string name="title_activity_location_list">Locations</string>
     <string name="title_activity_location">Location Details</string>
     <string name="subtitle_location_details">Scout &amp; Geo-tag</string>
@@ -197,4 +204,10 @@
     <string name="content_description_locationImage">Location Image</string>
     <string name="content_description_drag_handle">Drag Handle</string>
     <string name="menu_toggle_view">Toggle View</string>
+    <string name="label_day_info_strip">%1$s | CALL: %2$s | %3$d SCENES</string>
+    <string name="label_strip_scene">SCENE %1$d - %2$s</string>
+    <string name="label_strip_scene_subtitle">%1$d SHOTS | EST. %2$dm</string>
+    <string name="label_strip_break_subtitle">DURATION: %1$dm</string>
+    <string name="label_strip_move">COMPANY MOVE: %1$s</string>
+    <string name="label_strip_move_subtitle">EST. TRAVEL: %1$dm</string>
 </resources>

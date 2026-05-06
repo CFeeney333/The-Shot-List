@@ -74,6 +74,9 @@
         <activity
             android:name=".activities.ShootDayActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.ShootDaySettingsActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

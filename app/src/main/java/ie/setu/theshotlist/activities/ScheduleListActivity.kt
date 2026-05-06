@@ -2,6 +2,7 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import ie.setu.theshotlist.adapters.ScheduleAdapter
@@ -25,11 +26,25 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
 
         app = application as MainApp
 
+        loadProject()
+        setupToolbar()
+        setupRecyclerView()
+
+        binding.fab.setOnClickListener {
+            val launcherIntent = Intent(this, ShootDaySettingsActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+    }
+
+    private fun loadProject() {
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
         }
+    }
 
+    private fun setupToolbar() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowTitleEnabled(false)
@@ -37,22 +52,25 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
         binding.toolbarTitle.text = getString(R.string.title_activity_schedule)
         binding.toolbarSubtitle.text = project.title
         binding.statBar.text = getString(R.string.label_day_count, project.schedule.size)
+    }
 
+    private fun setupRecyclerView() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.adapter = ScheduleAdapter(project.schedule, this)
-
-        binding.fab.setOnClickListener {
-            val launcherIntent = Intent(this, ShootDayActivity::class.java)
-            launcherIntent.putExtra("project_id", project.id)
-            startActivity(launcherIntent)
-        }
     }
+
+    private val getClickResult =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            project = app.projects.findById(project.id)!!
+            setupToolbar()
+            setupRecyclerView()
+        }
 
     override fun onShootDayClick(shootDay: ShootDayModel) {
         val launcherIntent = Intent(this, ShootDayActivity::class.java)
         launcherIntent.putExtra("project_id", project.id)
         launcherIntent.putExtra("shoot_day_edit", shootDay)
-        startActivity(launcherIntent)
+        getClickResult.launch(launcherIntent)
     }
 
     override fun onSupportNavigateUp(): Boolean {

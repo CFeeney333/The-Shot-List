@@ -18,10 +18,11 @@ data class ScheduleItemModel(
     var id: Long = 0,
     var type: ScheduleItemType = ScheduleItemType.SCENE,
     var sceneId: Long? = null,
-    var shotIds: MutableList<Long> = mutableListOf(),
-    var title: String = "", // For breaks like "Lunch"
-    var durationMinutes: Int = 60,
-    var startTime: String = ""
+    var shotId: Long? = null,
+    var title: String = "", // For breaks or specific notes
+    var durationMinutes: Int = 30,
+    var startTime: String = "",
+    var isCompleted: Boolean = false
 ) : Parcelable
 
 enum class ScheduleItemType {

@@ -3,14 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/bg_primary"
+    tools:context=".activities.ShootDayActivity">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/bg_primary"
-        android:fitsSystemWindows="true"
-        app:elevation="0dip">
+        app:elevation="0dp">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
@@ -27,7 +28,7 @@
                     android:id="@+id/toolbarTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/title_activity_shoot_day"
+                    android:text="DAY 01"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
                     android:textStyle="bold"
@@ -40,7 +41,7 @@
                     android:textColor="@color/accent_primary"
                     android:textSize="12sp"
                     android:fontFamily="monospace"
-                    tools:text="Project Name" />
+                    tools:text="CENTRAL BANK VAULT" />
 
             </LinearLayout>
 
@@ -51,29 +52,60 @@
             android:layout_height="1dp"
             android:background="@color/border_primary" />
 
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
-
-        <LinearLayout
+        <RelativeLayout
+            android:id="@+id/dayStatsBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:background="@color/studio_surface"
+            android:padding="8dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
             <TextView
-                android:layout_width="match_parent"
+                android:id="@+id/dayInfo"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Shoot Day Details (Coming Soon)"
-                android:textColor="@color/text_secondary"
+                android:layout_centerVertical="true"
                 android:fontFamily="monospace"
-                android:gravity="center"
-                android:layout_marginTop="32dp" />
+                android:textColor="@color/accent_primary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="24 OCT | CALL: 07:00 | 0 SCENES" />
 
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+            <ImageButton
+                android:id="@+id/btnEditDay"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_alignParentEnd="true"
+                android:background="?android:attr/selectableItemBackground"
+                android:src="@drawable/ic_edit"
+                app:tint="@color/accent_primary" />
+
+        </RelativeLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_primary" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:paddingBottom="80dp"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/accent_primary"
+        app:tint="@color/white" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
