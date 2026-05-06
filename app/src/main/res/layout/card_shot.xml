@@ -92,7 +92,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:src="@drawable/ic_drag_handle"
-            android:contentDescription="Drag Handle"
+            android:contentDescription="@string/content_description_drag_handle"
             android:alpha="0.4"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
