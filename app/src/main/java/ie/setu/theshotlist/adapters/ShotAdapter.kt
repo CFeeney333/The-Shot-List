@@ -10,7 +10,6 @@ import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardShotBinding
 import ie.setu.theshotlist.models.ShotModel
-import java.util.Locale
 
 interface ShotListener {
     fun onShotClick(shot: ShotModel)
@@ -80,7 +79,7 @@ class ShotAdapter(
             } else {
                 shot.name
             }
-            binding.shotName.text = String.format(Locale.US, "%d%s", sceneNumber, displayName)
+            binding.shotName.text = context.getString(R.string.label_shot_id, sceneNumber, displayName)
             
             if (shot.description.isEmpty()) {
                 binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)

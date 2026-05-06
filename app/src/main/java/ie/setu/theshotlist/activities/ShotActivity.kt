@@ -146,7 +146,7 @@ class ShotActivity : AppCompatActivity() {
         val baseCode = binding.shotName.text.toString().trim()
         val suffix = if (baseCode == "- (Master)" || baseCode.isEmpty()) "" else baseCode.uppercase()
         val insert = if (binding.switchInsert.isChecked) "i" else ""
-        binding.toolbarSubtitle.text = "${scene.number}${suffix}${insert}"
+        binding.toolbarSubtitle.text = getString(R.string.label_shot_id, scene.number, "${suffix}${insert}")
     }
 
     private fun showEditMode(isUpdate: Boolean) {

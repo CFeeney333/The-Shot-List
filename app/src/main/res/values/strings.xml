@@ -24,6 +24,7 @@
     <string name="toggle_filters">Toggle Filters</string>
     <string name="label_shotSize">&lt;b>Size:&lt;/b> %1$s</string>
     <string name="label_shotMovement">&lt;b>Movement:&lt;/b> %1$s</string>
+    <string name="label_shot_id">Shot %1$d%2$s</string>
     <string name="label_noDescription">&lt;i>No description&lt;/i></string>
     <string name="button_addScene">Create Scene</string>
     <string name="button_updateScene">Update Scene</string>
