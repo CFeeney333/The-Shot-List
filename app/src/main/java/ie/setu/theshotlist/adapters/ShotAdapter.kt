@@ -104,6 +104,14 @@ class ShotAdapter(
             binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
             binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
 
+            if (shot.cast.isNotEmpty()) {
+                val castList = shot.cast.joinToString(", ") { it.scriptName }
+                binding.shotCast.text = Html.fromHtml(context.getString(R.string.label_shotCast, castList), Html.FROM_HTML_MODE_LEGACY)
+                binding.shotCast.visibility = View.VISIBLE
+            } else {
+                binding.shotCast.visibility = View.GONE
+            }
+
             binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckBox.isChecked = isSelected
 
@@ -128,6 +136,14 @@ class ShotAdapter(
 
             binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
             binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
+
+            if (shot.cast.isNotEmpty()) {
+                val castList = shot.cast.joinToString(", ") { it.scriptName }
+                binding.shotCast.text = Html.fromHtml(context.getString(R.string.label_shotCast, castList), Html.FROM_HTML_MODE_LEGACY)
+                binding.shotCast.visibility = View.VISIBLE
+            } else {
+                binding.shotCast.visibility = View.GONE
+            }
 
             if (shot.image != Uri.EMPTY) {
                 Picasso.get().load(shot.image)

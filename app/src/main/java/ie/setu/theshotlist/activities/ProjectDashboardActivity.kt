@@ -46,6 +46,12 @@ class ProjectDashboardActivity : AppCompatActivity() {
             getClickResult.launch(launcherIntent)
         }
 
+        binding.cardCast.setOnClickListener {
+            val launcherIntent = Intent(this, CastListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+
         binding.btnEditProject.setOnClickListener {
             val launcherIntent = Intent(this, ProjectActivity::class.java)
             launcherIntent.putExtra("project_edit", project)
@@ -59,6 +65,7 @@ class ProjectDashboardActivity : AppCompatActivity() {
         binding.projectDescription.text = project.description
         binding.sceneCount.text = project.scenes.size.toString()
         binding.locationCount.text = project.locations.size.toString()
+        binding.castCount.text = project.cast.size.toString()
 
         if (project.image != Uri.EMPTY) {
             Picasso.get()

@@ -10,6 +10,8 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.chip.Chip
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotBinding
@@ -103,6 +105,10 @@ class ShotActivity : AppCompatActivity() {
             saveShot()
         }
 
+        binding.btnAssignCast.setOnClickListener {
+            showCastSelectionDialog()
+        }
+
         binding.btnSelectImage.setOnClickListener {
             imageIntentLauncher.launch("image/*")
         }
@@ -166,6 +172,7 @@ class ShotActivity : AppCompatActivity() {
             binding.shotDescription.setText(shot.description)
             binding.shotSize.setText(shot.size, false)
             binding.shotMovement.setText(shot.movement, false)
+            updateCastChips()
             binding.btnAdd.setText(R.string.button_updateShot)
             
             if (shot.image != Uri.EMPTY) {
@@ -191,6 +198,46 @@ class ShotActivity : AppCompatActivity() {
         if (scene.shots.isEmpty()) return "Master"
         val lastShot = scene.shots.sortedWith(shotSlateComparator).last()
         return getNextSlateSuffix(lastShot.name)
+    }
+
+    private fun showCastSelectionDialog() {
+        val castNames = project.cast.map { it.scriptName }.toTypedArray()
+        val checkedItems = BooleanArray(project.cast.size) { index ->
+            shot.cast.any { it.id == project.cast[index].id }
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.title_assign_cast)
+            .setMultiChoiceItems(castNames, checkedItems) { _, which, isChecked ->
+                checkedItems[which] = isChecked
+            }
+            .setPositiveButton("OK") { _, _ ->
+                shot.cast.clear()
+                for (i in checkedItems.indices) {
+                    if (checkedItems[i]) {
+                        shot.cast.add(project.cast[i])
+                    }
+                }
+                updateCastChips()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun updateCastChips() {
+        binding.castChips.removeAllViews()
+        shot.cast.forEach { castMember ->
+            val chip = Chip(this).apply {
+                text = castMember.scriptName
+                isCheckable = false
+                isCloseIconVisible = true
+                setOnCloseIconClickListener {
+                    shot.cast.remove(castMember)
+                    updateCastChips()
+                }
+            }
+            binding.castChips.addView(chip)
+        }
     }
 
     private fun saveShot() {
