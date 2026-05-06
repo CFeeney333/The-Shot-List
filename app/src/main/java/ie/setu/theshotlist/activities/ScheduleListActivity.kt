@@ -131,9 +131,9 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
         if (isSelectionMode) {
             toggleSelection(shootDay)
         } else {
-            val launcherIntent = Intent(this, ShootDaySettingsActivity::class.java)
+            val launcherIntent = Intent(this, ShootDayActivity::class.java)
             launcherIntent.putExtra("project_id", project.id)
-            launcherIntent.putExtra("shoot_day_edit", shootDay)
+            launcherIntent.putExtra("shoot_day", shootDay)
             getClickResult.launch(launcherIntent)
         }
     }
