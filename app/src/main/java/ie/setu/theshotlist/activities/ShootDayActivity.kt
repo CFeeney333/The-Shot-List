@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.adapters.ScheduleItemAdapter
 import ie.setu.theshotlist.adapters.ScheduleItemListener
@@ -121,9 +122,15 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
     }
 
     private fun showShotMultiPicker(scene: SceneModel) {
-        val shots = scene.shots.toTypedArray()
-        val shotLabels = shots.map { "Shot ${it.name}: ${it.size}" }.toTypedArray()
-        val checkedItems = BooleanArray(shots.size) { true } // Default all checked
+        val availableShots = scene.shots.filter { !isShotAlreadyScheduled(it.id) }
+        
+        if (availableShots.isEmpty()) {
+            addItemWithShots(scene.id, emptyList())
+            return
+        }
+
+        val shotLabels = availableShots.map { "Shot ${it.name}: ${it.size}" }.toTypedArray()
+        val checkedItems = BooleanArray(availableShots.size) { true } 
         
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Select Shots for Scene ${scene.number}")
@@ -131,7 +138,7 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
                 checkedItems[index] = isChecked
             }
             .setPositiveButton("Add Scene") { _, _ ->
-                val selectedShotIds = shots.filterIndexed { index, _ -> checkedItems[index] }.map { it.id }
+                val selectedShotIds = availableShots.filterIndexed { index, _ -> checkedItems[index] }.map { it.id }
                 addItemWithShots(scene.id, selectedShotIds)
             }
             .setNegativeButton("Cancel", null)
@@ -141,11 +148,15 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
     private fun showShotPickerForScene(sceneItem: ScheduleItemModel) {
         val scene = project.scenes.find { it.id == sceneItem.sceneId } ?: return
         
-        // Filter out shots already in the schedule for this day/scene combo? 
-        // For now just show all shots of that scene.
-        val shots = scene.shots.toTypedArray()
-        val shotLabels = shots.map { "Shot ${it.name}: ${it.size}" }.toTypedArray()
-        val checkedItems = BooleanArray(shots.size) { false }
+        val availableShots = scene.shots.filter { !isShotAlreadyScheduled(it.id) }
+        
+        if (availableShots.isEmpty()) {
+            Snackbar.make(binding.root, "All shots for this scene are already scheduled", Snackbar.LENGTH_SHORT).show()
+            return
+        }
+
+        val shotLabels = availableShots.map { "Shot ${it.name}: ${it.size}" }.toTypedArray()
+        val checkedItems = BooleanArray(availableShots.size) { false }
 
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Add Shots to Scene ${scene.number}")
@@ -153,7 +164,7 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
                 checkedItems[index] = isChecked
             }
             .setPositiveButton("Add Selected") { _, _ ->
-                val selectedShotIds = shots.filterIndexed { index, _ -> checkedItems[index] }.map { it.id }
+                val selectedShotIds = availableShots.filterIndexed { index, _ -> checkedItems[index] }.map { it.id }
                 addShotsToExistingScene(sceneItem, selectedShotIds)
             }
             .setNegativeButton("Cancel", null)
@@ -212,13 +223,21 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
     }
 
     private fun showShotPicker() {
-        val allShots = project.scenes.flatMap { s -> s.shots.map { it to s } }
-        val shotLabels = allShots.map { (shot, scene) -> "Scene ${scene.number} - Shot ${shot.name}" }.toTypedArray()
+        val availableShots = project.scenes.flatMap { s -> 
+            s.shots.filter { !isShotAlreadyScheduled(it.id) }.map { it to s } 
+        }
+
+        if (availableShots.isEmpty()) {
+            Snackbar.make(binding.root, "All project shots are already scheduled", Snackbar.LENGTH_SHORT).show()
+            return
+        }
+
+        val shotLabels = availableShots.map { (shot, scene) -> "Scene ${scene.number} - Shot ${shot.name}" }.toTypedArray()
         
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.title_select_shot)
             .setItems(shotLabels) { _, which ->
-                val (selectedShot, selectedScene) = allShots[which]
+                val (selectedShot, selectedScene) = availableShots[which]
                 addItemToSchedule(ScheduleItemType.SHOT, sceneId = selectedScene.id, shotId = selectedShot.id)
             }
             .show()
@@ -249,6 +268,10 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
         title: String = "",
         duration: Int = 30
     ) {
+        if (type == ScheduleItemType.SHOT && shotId != null && isShotAlreadyScheduled(shotId)) {
+            return
+        }
+
         val newItem = ScheduleItemModel(
             id = System.currentTimeMillis(),
             type = type,
@@ -263,6 +286,12 @@ class ShootDayActivity : AppCompatActivity(), ScheduleItemListener {
         app.projects.update(project)
         setupRecyclerView() // Refresh list
         updateUI()
+    }
+
+    private fun isShotAlreadyScheduled(shotId: Long): Boolean {
+        return project.schedule.any { day -> 
+            day.items.any { it.type == ScheduleItemType.SHOT && it.shotId == shotId }
+        }
     }
 
     private fun updateUI() {
