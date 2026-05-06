@@ -3,15 +3,22 @@ package ie.setu.theshotlist.activities
 import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ie.setu.theshotlist.R
+import ie.setu.theshotlist.adapters.DailyScheduleAdapter
+import ie.setu.theshotlist.adapters.DailyScheduleListener
 import ie.setu.theshotlist.databinding.ActivityShootDayBinding
+import ie.setu.theshotlist.databinding.DialogAddBreakBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.models.ScheduleItemModel
+import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShootDayModel
 import java.text.SimpleDateFormat
 import java.util.*
 
-class ShootDayActivity : AppCompatActivity() {
+class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     private lateinit var binding: ActivityShootDayBinding
     private var project = ProjectModel()
@@ -38,13 +45,20 @@ class ShootDayActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("shoot_day")!!
             }
+            // Ensure we are working with the latest data from the store
+            shootDay = project.schedule.find { it.id == shootDay.id } ?: shootDay
         }
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowTitleEnabled(false)
 
+        setupRecyclerView()
         updateUI()
+
+        binding.fab.setOnClickListener {
+            showAddMenu()
+        }
     }
 
     private fun updateUI() {
@@ -53,6 +67,72 @@ class ShootDayActivity : AppCompatActivity() {
         
         binding.toolbarTitle.text = getString(R.string.label_day_num, dayNumber)
         binding.toolbarSubtitle.text = sdf.format(shootDay.date).uppercase()
+        
+        (binding.recyclerView.adapter as? DailyScheduleAdapter)?.refresh()
+    }
+
+    private fun setupRecyclerView() {
+        binding.recyclerView.layoutManager = LinearLayoutManager(this)
+        binding.recyclerView.adapter = DailyScheduleAdapter(project, shootDay.items, this)
+    }
+
+    private fun showAddMenu() {
+        val options = arrayOf("Add Scene", "Add Break")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Add to Schedule")
+            .setItems(options) { _, which ->
+                if (which == 0) showScenePicker() else showBreakDialog()
+            }
+            .show()
+    }
+
+    private fun showScenePicker() {
+        val scenes = project.scenes.map { "Scene ${it.number}: ${it.location.name}" }.toTypedArray()
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Select Scene")
+            .setItems(scenes) { _, which ->
+                val selectedScene = project.scenes[which]
+                val newItem = ScheduleItemModel(
+                    id = System.currentTimeMillis(),
+                    type = ScheduleItemType.SCENE,
+                    sceneId = selectedScene.id
+                )
+                shootDay.items.add(newItem)
+                app.projects.update(project)
+                updateUI()
+            }
+            .show()
+    }
+
+    private fun showBreakDialog() {
+        val dialogBinding = DialogAddBreakBinding.inflate(layoutInflater)
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Add Break")
+            .setView(dialogBinding.root)
+            .setPositiveButton("Add") { _, _ ->
+                val title = dialogBinding.editTitle.text.toString()
+                val duration = dialogBinding.editDuration.text.toString().toIntOrNull() ?: 30
+                val newItem = ScheduleItemModel(
+                    id = System.currentTimeMillis(),
+                    type = ScheduleItemType.BREAK,
+                    title = title,
+                    durationMinutes = duration
+                )
+                shootDay.items.add(newItem)
+                app.projects.update(project)
+                updateUI()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    override fun onSceneClick(item: ScheduleItemModel) {
+        item.isExpanded = !item.isExpanded
+        updateUI()
+    }
+
+    override fun onShotToggle(shotId: Long, isDone: Boolean) {
+        // Completion tracking will be added later
     }
 
     override fun onSupportNavigateUp(): Boolean {

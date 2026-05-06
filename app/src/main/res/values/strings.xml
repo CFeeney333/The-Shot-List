@@ -223,4 +223,7 @@
     <string name="hint_move_title">Destination (e.g. Studio)</string>
     <string name="hint_duration">Duration (minutes)</string>
     <string name="button_add_item">ADD TO DAY</string>
+    <string name="hint_break_title_simple">Break Title (e.g. LUNCH)</string>
+    <string name="hint_duration_simple">Duration (minutes)</string>
+    <string name="label_break_format">--- %1$s (%2$d MINS) ---</string>
 </resources>
