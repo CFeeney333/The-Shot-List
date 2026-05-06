@@ -2,6 +2,8 @@ package ie.setu.theshotlist.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -18,6 +20,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
     lateinit var app: MainApp
     private lateinit var binding: ActivityCastListBinding
     private var project = ProjectModel()
+    private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +53,31 @@ class CastListActivity : AppCompatActivity(), CastListener {
     private fun updateUI() {
         binding.toolbarSubtitle.text = project.title
         binding.statBar.text = getString(R.string.label_cast_count, project.cast.size)
-        binding.recyclerView.adapter = CastAdapter(project.cast, this)
+        binding.recyclerView.adapter = CastAdapter(project.cast, this, isListView)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_cast_list, menu)
+        menu.findItem(R.id.item_toggle_view)?.setIcon(
+            if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+        )
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                updateUI()
+                true
+            }
+            android.R.id.home -> {
+                finish()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     override fun onCastClick(cast: CastModel) {
