@@ -40,7 +40,6 @@ class ScheduleAdapter(
             val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
             binding.dayDate.text = sdf.format(shootDay.date).uppercase()
             
-            binding.dayLocation.text = shootDay.location?.name?.uppercase() ?: context.getString(R.string.label_no_location)
             binding.callTime.text = context.getString(R.string.label_call_time, shootDay.callTime)
 
             binding.root.setOnClickListener { listener.onShootDayClick(shootDay) }

@@ -8,6 +8,5 @@ import java.util.Date
 data class ShootDayModel(
     var id: Long = 0,
     var date: Date = Date(),
-    var callTime: String = "08:00",
-    var location: LocationModel? = null
+    var callTime: String = "08:00"
 ) : Parcelable

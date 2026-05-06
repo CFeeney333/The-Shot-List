@@ -4,7 +4,6 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Build
 import android.os.Bundle
-import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -58,7 +57,6 @@ class ShootDaySettingsActivity : AppCompatActivity() {
         binding.toolbarSubtitle.text = project.title
 
         setupPickers()
-        setupLocationDropdown()
 
         binding.btnSave.setOnClickListener {
             saveShootDay()
@@ -68,9 +66,6 @@ class ShootDaySettingsActivity : AppCompatActivity() {
     private fun updateUI() {
         binding.shootDate.setText(sdf.format(shootDay.date))
         binding.callTime.setText(shootDay.callTime)
-        shootDay.location?.let {
-            binding.shootLocation.setText(it.name.uppercase(), false)
-        }
     }
 
     private fun setupPickers() {
@@ -106,22 +101,7 @@ class ShootDaySettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupLocationDropdown() {
-        val locations = project.locations.map { it.name.uppercase() }.sorted()
-        val adapter = ArrayAdapter(this, R.layout.shot_dropdown_item, locations)
-        binding.shootLocation.setAdapter(adapter)
-    }
-
     private fun saveShootDay() {
-        val locationName = binding.shootLocation.text.toString()
-        if (locationName.isEmpty()) {
-            Snackbar.make(binding.root, R.string.toast_shoot_location_empty, Snackbar.LENGTH_LONG).show()
-            return
-        }
-
-        val foundLocation = project.locations.find { it.name.equals(locationName, ignoreCase = true) }
-        shootDay.location = foundLocation ?: LocationModel(name = locationName)
-
         if (intent.hasExtra("shoot_day_edit")) {
             val index = project.schedule.indexOfFirst { it.id == shootDay.id }
             if (index != -1) {

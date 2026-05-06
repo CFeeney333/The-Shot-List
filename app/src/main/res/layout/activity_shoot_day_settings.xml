@@ -98,7 +98,7 @@
                 style="@style/Widget.TheShotList.TextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="24dp"
                 android:hint="@string/hint_call_time">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -109,22 +109,6 @@
                     android:focusable="false"
                     android:inputType="none"
                     android:text="08:00" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/locationLayout"
-                style="@style/Widget.TheShotList.TextInputLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
-                android:hint="@string/hint_shoot_location"
-                app:endIconMode="dropdown_menu">
-
-                <AutoCompleteTextView
-                    android:id="@+id/shootLocation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <Button
