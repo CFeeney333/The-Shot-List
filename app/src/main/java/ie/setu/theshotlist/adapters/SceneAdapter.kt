@@ -9,13 +9,11 @@ import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardSceneBinding
 import ie.setu.theshotlist.models.SceneModel
-import java.util.Collections
 import java.util.Locale
 
 interface SceneListener {
     fun onSceneClick(scene: SceneModel)
     fun onSceneLongClick(scene: SceneModel)
-    fun onStartDrag(viewHolder: RecyclerView.ViewHolder)
 }
 
 class SceneAdapter(private var scenes: List<SceneModel>, private val listener: SceneListener) :
@@ -62,20 +60,6 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
         notifyDataSetChanged()
     }
 
-    fun onItemMove(fromPosition: Int, toPosition: Int): Boolean {
-        if (fromPosition < toPosition) {
-            for (i in fromPosition until toPosition) {
-                Collections.swap(scenes, i, i + 1)
-            }
-        } else {
-            for (i in fromPosition downTo toPosition + 1) {
-                Collections.swap(scenes, i, i - 1)
-            }
-        }
-        notifyItemMoved(fromPosition, toPosition)
-        return true
-    }
-
     class MainHolder(private val binding: CardSceneBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
@@ -118,14 +102,6 @@ class SceneAdapter(private var scenes: List<SceneModel>, private val listener: S
 
             binding.sceneCheckBox.setOnClickListener {
                 listener.onSceneLongClick(scene)
-            }
-
-            binding.dragHandle.setOnTouchListener { v, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                    listener.onStartDrag(this)
-                }
-                v.performClick()
-                false
             }
         }
     }

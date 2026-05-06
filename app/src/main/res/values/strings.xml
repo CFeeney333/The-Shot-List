@@ -94,6 +94,7 @@
     <string name="title_for">For %1$s</string>
     <string name="hint_sceneNumber">Scene #</string>
     <string name="toast_sceneNumberInvalid">Invalid Scene Number</string>
+    <string name="toast_sceneNumberExists">Scene Number already exists in this project</string>
     <string name="label_scene_num">Scene %1$s</string>
     <string name="label_scene_stats_subtitle">SCENE %1$d | %2$s - %3$s - %4$s | %5$d SHOTS</string>
     <string name="menu_edit_project">Edit Project</string>
