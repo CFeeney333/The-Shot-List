@@ -8,6 +8,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.adapters.CastAdapter
@@ -24,6 +25,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
     private var project = ProjectModel()
     private var isListView = true
     private var isSelectionMode = false
+    private var currentSearchText: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,12 +46,36 @@ class CastListActivity : AppCompatActivity(), CastListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         
+        loadCast()
         updateUI()
 
         binding.fab.setOnClickListener {
             val launcherIntent = Intent(this, CastActivity::class.java)
             launcherIntent.putExtra("project", project)
             getResult.launch(launcherIntent)
+        }
+    }
+
+    private fun loadCast() {
+        val filteredCast = if (currentSearchText.isEmpty()) {
+            project.cast
+        } else {
+            project.cast.filter {
+                it.scriptName.lowercase().contains(currentSearchText.lowercase()) ||
+                it.realName.lowercase().contains(currentSearchText.lowercase())
+            }
+        }
+
+        val adapter = binding.recyclerView.adapter as? CastAdapter
+        if (adapter == null) {
+            binding.recyclerView.adapter = CastAdapter(filteredCast, this, isListView).apply {
+                this.isSelectionMode = this@CastListActivity.isSelectionMode
+            }
+        } else {
+            binding.recyclerView.adapter = CastAdapter(filteredCast, this, isListView).apply {
+                this.isSelectionMode = this@CastListActivity.isSelectionMode
+                adapter.selectedCastIds.forEach { this.selectedCastIds.add(it) }
+            }
         }
     }
 
@@ -77,9 +103,6 @@ class CastListActivity : AppCompatActivity(), CastListener {
             }
         }
         
-        binding.recyclerView.adapter = CastAdapter(project.cast, this, isListView).apply {
-            this.isSelectionMode = this@CastListActivity.isSelectionMode
-        }
         invalidateOptionsMenu()
     }
 
@@ -88,6 +111,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
         val adapter = binding.recyclerView.adapter as? CastAdapter
         adapter?.clearSelection()
         updateUI()
+        loadCast()
     }
 
     override fun onCastClick(cast: CastModel) {
@@ -155,6 +179,35 @@ class CastListActivity : AppCompatActivity(), CastListener {
             menu.findItem(R.id.item_toggle_view)?.setIcon(
                 if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
             )
+
+            val searchItem = menu.findItem(R.id.item_search_cast)
+            val searchView = searchItem.actionView as SearchView
+
+            searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.GONE
+                    binding.toolbarSubtitle.visibility = View.GONE
+                    return true
+                }
+
+                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.VISIBLE
+                    binding.toolbarSubtitle.visibility = View.VISIBLE
+                    return true
+                }
+            })
+
+            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    return false
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    currentSearchText = newText ?: ""
+                    loadCast()
+                    return true
+                }
+            })
         }
         return true
     }
@@ -163,6 +216,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
         return when (item.itemId) {
             R.id.item_toggle_view -> {
                 isListView = !isListView
+                loadCast()
                 updateUI()
                 true
             }
@@ -188,6 +242,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (it.resultCode == RESULT_OK) {
                 project = app.projects.findById(project.id)!!
+                loadCast()
                 updateUI()
             }
         }

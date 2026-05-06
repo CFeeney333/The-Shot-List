@@ -8,6 +8,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.adapters.CrewAdapter
@@ -23,6 +24,7 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
     private lateinit var binding: ActivityCrewListBinding
     private var project = ProjectModel()
     private var isSelectionMode = false
+    private var currentSearchText: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,12 +45,36 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
         val layoutManager = LinearLayoutManager(this)
         binding.recyclerView.layoutManager = layoutManager
         
+        loadCrew()
         updateUI()
 
         binding.fab.setOnClickListener {
             val launcherIntent = Intent(this, CrewActivity::class.java)
             launcherIntent.putExtra("project", project)
             getResult.launch(launcherIntent)
+        }
+    }
+
+    private fun loadCrew() {
+        val filteredCrew = if (currentSearchText.isEmpty()) {
+            project.crew
+        } else {
+            project.crew.filter {
+                it.name.lowercase().contains(currentSearchText.lowercase()) ||
+                it.role.lowercase().contains(currentSearchText.lowercase())
+            }
+        }
+        
+        val adapter = binding.recyclerView.adapter as? CrewAdapter
+        if (adapter == null) {
+            binding.recyclerView.adapter = CrewAdapter(filteredCrew, this).apply {
+                this.isSelectionMode = this@CrewListActivity.isSelectionMode
+            }
+        } else {
+            binding.recyclerView.adapter = CrewAdapter(filteredCrew, this).apply {
+                this.isSelectionMode = this@CrewListActivity.isSelectionMode
+                adapter.selectedCrewIds.forEach { this.selectedCrewIds.add(it) }
+            }
         }
     }
 
@@ -76,20 +102,6 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
             }
         }
         
-        if (adapter == null) {
-            binding.recyclerView.adapter = CrewAdapter(project.crew, this).apply {
-                this.isSelectionMode = this@CrewListActivity.isSelectionMode
-            }
-        } else {
-            // Ensure the adapter is using the current project's crew list
-            // We can't easily update the list in the current CrewAdapter without a method,
-            // so let's just recreate it to be safe, like in CastListActivity.
-            binding.recyclerView.adapter = CrewAdapter(project.crew, this).apply {
-                this.isSelectionMode = this@CrewListActivity.isSelectionMode
-                // Restore selection if we are just updating UI
-                adapter.selectedCrewIds.forEach { this.selectedCrewIds.add(it) }
-            }
-        }
         invalidateOptionsMenu()
     }
 
@@ -98,6 +110,7 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
         val adapter = binding.recyclerView.adapter as? CrewAdapter
         adapter?.clearSelection()
         updateUI()
+        loadCrew()
     }
 
     override fun onCrewClick(crew: CrewModel) {
@@ -162,6 +175,35 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_crew_list, menu)
+
+            val searchItem = menu.findItem(R.id.item_search_crew)
+            val searchView = searchItem.actionView as SearchView
+
+            searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.GONE
+                    binding.toolbarSubtitle.visibility = View.GONE
+                    return true
+                }
+
+                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.VISIBLE
+                    binding.toolbarSubtitle.visibility = View.VISIBLE
+                    return true
+                }
+            })
+
+            searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+                override fun onQueryTextSubmit(query: String?): Boolean {
+                    return false
+                }
+
+                override fun onQueryTextChange(newText: String?): Boolean {
+                    currentSearchText = newText ?: ""
+                    loadCrew()
+                    return true
+                }
+            })
         }
         return true
     }
@@ -190,6 +232,7 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (it.resultCode == RESULT_OK) {
                 project = app.projects.findById(project.id)!!
+                loadCrew()
                 updateUI()
             }
         }
