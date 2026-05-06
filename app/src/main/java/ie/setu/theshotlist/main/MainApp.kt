@@ -183,14 +183,7 @@ class MainApp : Application() {
                 cast = mutableListOf(castJax, castLeo, castMiller, castBoss, castPilot),
                 crew = crewMembers,
                 schedule = mutableListOf(
-                    ShootDayModel(id = 1, callTime = "07:00", location = loc1, items = mutableListOf(
-                        ScheduleItemModel(id = 1, type = ScheduleItemType.SCENE, sceneId = 1L, startTime = "07:30", durationMinutes = 120),
-                        ScheduleItemModel(id = 101, type = ScheduleItemType.SHOT, sceneId = 1L, shotId = 101L, durationMinutes = 30),
-                        ScheduleItemModel(id = 102, type = ScheduleItemType.SHOT, sceneId = 1L, shotId = 102L, durationMinutes = 45),
-                        ScheduleItemModel(id = 2, type = ScheduleItemType.BREAK, title = "LUNCH", startTime = "12:30", durationMinutes = 60),
-                        ScheduleItemModel(id = 3, type = ScheduleItemType.SCENE, sceneId = 2L, startTime = "13:30", durationMinutes = 180),
-                        ScheduleItemModel(id = 201, type = ScheduleItemType.SHOT, sceneId = 2L, shotId = 201L, durationMinutes = 60)
-                    )),
+                    ShootDayModel(id = 1, callTime = "07:00", location = loc1),
                     ShootDayModel(id = 2, callTime = "08:00", location = locVan)
                 )
             )

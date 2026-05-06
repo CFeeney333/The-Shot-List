@@ -6,7 +6,6 @@ import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ItemScheduleDayBinding
 import ie.setu.theshotlist.models.ShootDayModel
-import ie.setu.theshotlist.models.ScheduleItemType
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -43,10 +42,6 @@ class ScheduleAdapter(
             
             binding.dayLocation.text = shootDay.location?.name?.uppercase() ?: context.getString(R.string.label_no_location)
             binding.callTime.text = context.getString(R.string.label_call_time, shootDay.callTime)
-            
-            val sceneCount = shootDay.items.count { it.type == ScheduleItemType.SCENE }
-            val shotCount = shootDay.items.count { it.type == ScheduleItemType.SHOT }
-            binding.itemCount.text = context.getString(R.string.label_schedule_stats, sceneCount, shotCount)
 
             binding.root.setOnClickListener { listener.onShootDayClick(shootDay) }
         }

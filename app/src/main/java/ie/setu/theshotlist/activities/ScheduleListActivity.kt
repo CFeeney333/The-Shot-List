@@ -67,7 +67,7 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
         }
 
     override fun onShootDayClick(shootDay: ShootDayModel) {
-        val launcherIntent = Intent(this, ShootDayActivity::class.java)
+        val launcherIntent = Intent(this, ShootDaySettingsActivity::class.java)
         launcherIntent.putExtra("project_id", project.id)
         launcherIntent.putExtra("shoot_day_edit", shootDay)
         getClickResult.launch(launcherIntent)
