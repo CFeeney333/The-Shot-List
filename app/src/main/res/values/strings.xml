@@ -118,7 +118,7 @@
     <string name="label_locations">LOCATIONS</string>
     <string name="label_cast">CAST</string>
     <string name="label_crew">CREW</string>
-    <string name="title_activity_location_list">Scout List</string>
+    <string name="title_activity_location_list">Locations</string>
     <string name="title_activity_location">Location Details</string>
     <string name="subtitle_location_details">Scout &amp; Geo-tag</string>
     <string name="menu_addLocation">Add Location</string>
