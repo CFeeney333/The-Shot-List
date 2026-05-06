@@ -24,6 +24,7 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
     lateinit var app: MainApp
     private var currentSearchText: String = ""
     private var isSelectionMode = false
+    private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,7 +128,7 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun showLocations(locations: List<LocationModel>) {
-        binding.recyclerView.adapter = LocationAdapter(locations, this)
+        binding.recyclerView.adapter = LocationAdapter(locations, this, isListView)
     }
 
     private fun updateHeader() {
@@ -150,6 +151,11 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_location_list, menu)
+
+            menu.findItem(R.id.item_toggle_view)?.setIcon(
+                if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+            )
+
             val searchItem = menu.findItem(R.id.item_search_locations)
             val searchView = searchItem.actionView as SearchView
 
@@ -178,6 +184,12 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                loadLocations()
                 true
             }
             android.R.id.home -> {

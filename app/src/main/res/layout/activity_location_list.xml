@@ -64,7 +64,7 @@
             android:paddingBottom="80dp"
             android:clipToPadding="false"
             android:scrollbars="vertical"
-            tools:listitem="@layout/card_location" />
+            tools:listitem="@layout/item_location_list" />
 
     </LinearLayout>
 
