@@ -20,6 +20,9 @@ class MainApp : Application() {
             val locVaultAnt = LocationModel(id = 6, name = "VAULT ANTECHAMBER", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
             val locMainVault = LocationModel(id = 7, name = "MAIN VAULT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
 
+            val castJax = CastModel(id = 1, scriptName = "JAX", realName = "Sarah Jenkins", age = 28, gender = "Female", heightCm = 170, phone = "0871234567", email = "sarah@jax.com")
+            val castLeo = CastModel(id = 2, scriptName = "LEO", realName = "Mark Thompson", age = 24, gender = "Male", heightCm = 182, phone = "0877654321", email = "mark@leo.com")
+
             val dummyProject = ProjectModel(
                 id = 1,
                 title = "The Midnight Heist",
@@ -50,13 +53,13 @@ class MainApp : Application() {
                         location = locVan,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
-                            ShotModel(id = 201, name = "", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC"),
-                            ShotModel(id = 202, name = "A", description = "Close-up of the Leader (JAX).", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 2021, name = "Ai", description = "INSERT: Jax's hand hovering over the map.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 203, name = "B", description = "Close-up of the Hacker (LEO) typing frantically.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 204, name = "C", description = "Over-the-shoulder shot of the blueprint on the tablet.", size = "OTS", movement = "STATIC"),
-                            ShotModel(id = 205, name = "D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD"),
-                            ShotModel(id = 206, name = "E", description = "Close-up of a countdown timer on Leo's screen.", size = "CU", movement = "STATIC")
+                            ShotModel(id = 201, name = "", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC", cast = mutableListOf(castJax, castLeo)),
+                            ShotModel(id = 202, name = "A", description = "Close-up of the Leader (JAX).", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
+                            ShotModel(id = 2021, name = "Ai", description = "INSERT: Jax's hand hovering over the map.", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
+                            ShotModel(id = 203, name = "B", description = "Close-up of the Hacker (LEO) typing frantically.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo)),
+                            ShotModel(id = 204, name = "C", description = "Over-the-shoulder shot of the blueprint on the tablet.", size = "OTS", movement = "STATIC", cast = mutableListOf(castJax, castLeo)),
+                            ShotModel(id = 205, name = "D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo)),
+                            ShotModel(id = 206, name = "E", description = "Close-up of a countdown timer on Leo's screen.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo))
                         )
                     ),
                     SceneModel(
@@ -145,7 +148,8 @@ class MainApp : Application() {
                         )
                     )
                 ),
-                locations = mutableListOf(loc1, loc2, locVan, locVaultEnt, locSecCor, locVaultAnt, locMainVault)
+                locations = mutableListOf(loc1, loc2, locVan, locVaultEnt, locSecCor, locVaultAnt, locMainVault),
+                cast = mutableListOf(castJax, castLeo)
             )
             projects.create(dummyProject)
         }
