@@ -70,6 +70,14 @@ class ShotActivity : AppCompatActivity() {
 
         setupSetupIdDropdown()
 
+        binding.switchInsert.setOnCheckedChangeListener { _, _ ->
+            updateToolbarCode()
+        }
+
+        binding.shotName.setOnItemClickListener { _, _, _, _ ->
+            updateToolbarCode()
+        }
+
         if (intent.hasExtra("shot_edit")) {
             shot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 intent.getParcelableExtra("shot_edit", ShotModel::class.java)!!
@@ -113,7 +121,6 @@ class ShotActivity : AppCompatActivity() {
     }
 
     private fun setupSetupIdDropdown() {
-        // Industry Standard: Master has no letter, then A, B, C...
         val options = mutableListOf("- (Master)")
         for (i in 0 until 26) {
             options.add(('A'.code + i).toChar().toString())
@@ -122,14 +129,26 @@ class ShotActivity : AppCompatActivity() {
         binding.shotName.setAdapter(adapter)
     }
 
+    private fun updateToolbarCode() {
+        val baseCode = binding.shotName.text.toString()
+        val suffix = if (baseCode == "- (Master)") "" else baseCode
+        val insert = if (binding.switchInsert.isChecked) "i" else ""
+        binding.toolbarSubtitle.text = "${scene.number}${suffix}${insert}"
+    }
+
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_shot)
-            val displayCode = "${scene.number}${shot.name.uppercase()}"
-            binding.toolbarSubtitle.text = displayCode
             
-            val suffix = if (shot.name.isEmpty()) "- (Master)" else shot.name.uppercase()
-            binding.shotName.setText(suffix, false)
+            // Detect if it was an insert (handle case-insensitively for safety)
+            val isInsert = shot.name.endsWith("i", ignoreCase = true)
+            binding.switchInsert.isChecked = isInsert
+            
+            val baseName = if (isInsert) shot.name.dropLast(1) else shot.name
+            val dropdownValue = if (baseName.isEmpty()) "- (Master)" else baseName.uppercase()
+            binding.shotName.setText(dropdownValue, false)
+            
+            updateToolbarCode()
             
             binding.shotDescription.setText(shot.description)
             binding.shotSize.setText(shot.size, false)
@@ -144,12 +163,10 @@ class ShotActivity : AppCompatActivity() {
             }
         } else {
             binding.toolbarTitle.setText(R.string.title_new_shot)
-            val contextText = "SCENE #${scene.number}"
-            binding.toolbarSubtitle.text = getString(R.string.title_for, contextText.uppercase())
-            
-            // Suggest the next setup ID
             val suggestion = suggestNextSuffix()
             binding.shotName.setText(suggestion, false)
+            binding.switchInsert.isChecked = false
+            updateToolbarCode()
             
             binding.shotSize.setText("-", false)
             binding.shotMovement.setText("-", false)
@@ -159,11 +176,12 @@ class ShotActivity : AppCompatActivity() {
 
     private fun suggestNextSuffix(): String {
         if (scene.shots.isEmpty()) return "- (Master)"
-        
         val lastShot = scene.shots.sortedBy { it.name }.last()
-        if (lastShot.name.isEmpty()) return "A"
+        // Strip 'i' for suggestion logic (case-insensitive)
+        val cleanName = if (lastShot.name.endsWith("i", ignoreCase = true)) lastShot.name.dropLast(1) else lastShot.name
+        if (cleanName.isEmpty()) return "A"
         
-        val lastChar = lastShot.name.uppercase().last()
+        val lastChar = cleanName.uppercase().last()
         if (lastChar in 'A'..'Y') {
             return (lastChar.code + 1).toChar().toString()
         }
@@ -171,16 +189,17 @@ class ShotActivity : AppCompatActivity() {
     }
 
     private fun saveShot() {
-        val selectedSuffix = binding.shotName.text.toString()
-        shot.name = if (selectedSuffix == "- (Master)") "" else selectedSuffix
+        val baseSuffix = binding.shotName.text.toString()
+        val suffix = if (baseSuffix == "- (Master)") "" else baseSuffix
+        val insert = if (binding.switchInsert.isChecked) "i" else ""
         
+        shot.name = "${suffix}${insert}"
         shot.description = binding.shotDescription.text.toString()
         shot.size = binding.shotSize.text.toString()
         shot.movement = binding.shotMovement.text.toString()
 
         val isUpdate = intent.hasExtra("shot_edit") || shot.id != 0L
         
-        // Validation: Unique Suffix within Scene
         val sceneFromProject = project.scenes.find { it.id == scene.id }!!
         val duplicate = sceneFromProject.shots.find { it.name.equals(shot.name, ignoreCase = true) }
         
@@ -192,6 +211,7 @@ class ShotActivity : AppCompatActivity() {
         if (isUpdate) {
             val index = sceneFromProject.shots.indexOfFirst { it.id == shot.id }
             if (index != -1) {
+                val oldShot = sceneFromProject.shots[index]
                 sceneFromProject.shots[index] = shot.copy()
             }
         } else {

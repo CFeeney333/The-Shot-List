@@ -10,8 +10,6 @@ import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.CardShotBinding
 import ie.setu.theshotlist.models.ShotModel
-import java.util.Collections
-
 import java.util.Locale
 
 interface ShotListener {
@@ -75,8 +73,14 @@ class ShotAdapter(
         fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
             val context = binding.root.context
             
-            // Pro Setup ID: SceneNumber + Suffix (e.g. 1, 1A, 1B)
-            binding.shotName.text = String.format(Locale.US, "%d%s", sceneNumber, shot.name.uppercase())
+            // Pro Setup ID: SceneNumber + Suffix (e.g. 1, 1A, 1Ai)
+            // Ensure the 'i' for inserts is always lowercase in the display
+            val displayName = if (shot.name.endsWith("i", ignoreCase = true)) {
+                shot.name.dropLast(1) + "i"
+            } else {
+                shot.name
+            }
+            binding.shotName.text = String.format(Locale.US, "%d%s", sceneNumber, displayName)
             
             if (shot.description.isEmpty()) {
                 binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)
