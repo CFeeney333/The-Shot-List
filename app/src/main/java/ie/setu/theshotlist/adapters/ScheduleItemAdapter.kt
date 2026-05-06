@@ -15,6 +15,7 @@ import java.util.*
 interface ScheduleItemListener {
     fun onScheduleItemClick(item: ScheduleItemModel)
     fun onScheduleItemToggleComplete(item: ScheduleItemModel, isCompleted: Boolean)
+    fun onScheduleItemLongClick(item: ScheduleItemModel)
 }
 
 class ScheduleItemAdapter(
@@ -85,6 +86,10 @@ class ScheduleItemAdapter(
             }
 
             binding.root.setOnClickListener { listener.onScheduleItemClick(item) }
+            binding.root.setOnLongClickListener { 
+                listener.onScheduleItemLongClick(item)
+                true
+            }
         }
     }
 
@@ -111,6 +116,10 @@ class ScheduleItemAdapter(
             }
 
             binding.root.setOnClickListener { listener.onScheduleItemClick(item) }
+            binding.root.setOnLongClickListener { 
+                listener.onScheduleItemLongClick(item)
+                true
+            }
         }
 
         private fun updateStrikeThrough(isCompleted: Boolean) {

@@ -210,4 +210,15 @@
     <string name="label_strip_break_subtitle">DURATION: %1$dm</string>
     <string name="label_strip_move">COMPANY MOVE: %1$s</string>
     <string name="label_strip_move_subtitle">EST. TRAVEL: %1$dm</string>
+    <string name="title_add_to_schedule">Add to Schedule</string>
+    <string name="option_add_scene">Add Scene</string>
+    <string name="option_add_shot">Add Shot</string>
+    <string name="option_add_break">Add Break</string>
+    <string name="option_add_move">Add Company Move</string>
+    <string name="title_select_scene">Select Scene</string>
+    <string name="title_select_shot">Select Shot</string>
+    <string name="hint_break_title">Break Title (e.g. Lunch)</string>
+    <string name="hint_move_title">Destination (e.g. Studio)</string>
+    <string name="hint_duration">Duration (minutes)</string>
+    <string name="button_add_item">ADD TO DAY</string>
 </resources>
