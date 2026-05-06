@@ -87,7 +87,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:inputType="text"
-                        android:maxLength="25"
+                        android:maxLength="50"
                         android:maxLines="1"
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -109,8 +109,7 @@
                         android:fontFamily="monospace"
                         android:gravity="top"
                         android:inputType="textMultiLine"
-                        android:maxLength="100"
-                        android:lines="3"
+                        android:minLines="3"
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 

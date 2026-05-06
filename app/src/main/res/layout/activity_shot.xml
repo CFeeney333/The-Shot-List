@@ -97,9 +97,8 @@
                         android:id="@+id/shotDescription"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="text"
-                        android:maxLength="100"
-                        android:maxLines="3"
+                        android:inputType="textMultiLine"
+                        android:minLines="3"
                         android:textColor="@color/text_primary"
                         android:fontFamily="monospace" />
                 </com.google.android.material.textfield.TextInputLayout>
