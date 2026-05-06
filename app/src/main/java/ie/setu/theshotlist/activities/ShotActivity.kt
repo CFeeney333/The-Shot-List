@@ -130,7 +130,7 @@ class ShotActivity : AppCompatActivity() {
     }
 
     private fun setupSetupIdDropdown() {
-        val options = mutableListOf("- (Master)")
+        val options = mutableListOf("Master")
         // Standard Industry Letters
         for (char in SLATE_ALPHABET) {
             options.add(char.toString())
@@ -144,7 +144,7 @@ class ShotActivity : AppCompatActivity() {
 
     private fun updateToolbarCode() {
         val baseCode = binding.shotName.text.toString().trim()
-        val suffix = if (baseCode == "- (Master)" || baseCode.isEmpty()) "" else baseCode.uppercase()
+        val suffix = if (baseCode == "Master" || baseCode.isEmpty()) "" else baseCode.uppercase()
         val insert = if (binding.switchInsert.isChecked) "i" else ""
         binding.toolbarSubtitle.text = getString(R.string.label_shot_id, scene.number, "${suffix}${insert}")
     }
@@ -158,7 +158,7 @@ class ShotActivity : AppCompatActivity() {
             binding.switchInsert.isChecked = isInsert
             
             val baseName = if (isInsert) shot.name.dropLast(1) else shot.name
-            val dropdownValue = if (baseName.isEmpty()) "- (Master)" else baseName.uppercase()
+            val dropdownValue = if (baseName.isEmpty()) "Master" else baseName.uppercase()
             binding.shotName.setText(dropdownValue, false)
             
             updateToolbarCode()
@@ -188,7 +188,7 @@ class ShotActivity : AppCompatActivity() {
     }
 
     private fun suggestNextSuffix(): String {
-        if (scene.shots.isEmpty()) return "- (Master)"
+        if (scene.shots.isEmpty()) return "Master"
         val lastShot = scene.shots.sortedWith(shotSlateComparator).last()
         return getNextSlateSuffix(lastShot.name)
     }

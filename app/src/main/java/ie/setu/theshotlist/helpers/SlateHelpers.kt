@@ -5,7 +5,7 @@ import ie.setu.theshotlist.models.ShotModel
 const val SLATE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXY" // Omit I, O, Z
 
 fun getNextSlateSuffix(current: String): String {
-    if (current.isEmpty() || current == "- (Master)") return "A"
+    if (current.isEmpty() || current == "Master") return "A"
     
     // Strip 'i' if present for calculation (case-insensitive)
     val clean = if (current.endsWith("i", ignoreCase = true)) current.dropLast(1) else current
