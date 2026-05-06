@@ -122,7 +122,7 @@
     <string name="label_cast">CAST</string>
     <string name="label_crew">CREW</string>
     <string name="label_schedule">SCHEDULE</string>
-    <string name="label_day_count">%1$d DAYS</string>
+    <string name="label_day_count">%1$d SHOOT DAYS</string>
     <string name="title_activity_schedule">Production Schedule</string>
     <string name="title_activity_shoot_day">Shoot Day</string>
     <string name="menu_addShootDay">Add Shoot Day</string>
