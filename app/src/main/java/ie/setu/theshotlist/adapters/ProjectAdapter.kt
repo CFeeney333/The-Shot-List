@@ -7,7 +7,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
-import ie.setu.theshotlist.databinding.CardProjectBinding
+import ie.setu.theshotlist.databinding.ItemProjectCardBinding
+import ie.setu.theshotlist.databinding.ItemProjectListBinding
 import ie.setu.theshotlist.models.ProjectModel
 
 interface ProjectListener {
@@ -15,23 +16,42 @@ interface ProjectListener {
     fun onProjectLongClick(project: ProjectModel)
 }
 
-class ProjectAdapter(private var projects: List<ProjectModel>,
-                    private val listener: ProjectListener) :
-    RecyclerView.Adapter<ProjectAdapter.MainHolder>() {
+class ProjectAdapter(
+    private var projects: List<ProjectModel>,
+    private val listener: ProjectListener,
+    var isListView: Boolean = true
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     var isSelectionMode = false
     val selectedProjectIds = mutableSetOf<Long>()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainHolder {
-        val binding = CardProjectBinding
-            .inflate(LayoutInflater.from(parent.context), parent, false)
-
-        return MainHolder(binding)
+    companion object {
+        const val VIEW_TYPE_LIST = 0
+        const val VIEW_TYPE_CARD = 1
     }
 
-    override fun onBindViewHolder(holder: MainHolder, position: Int) {
+    override fun getItemViewType(position: Int): Int {
+        return if (isListView) VIEW_TYPE_LIST else VIEW_TYPE_CARD
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == VIEW_TYPE_LIST) {
+            val binding = ItemProjectListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            ListViewHolder(binding)
+        } else {
+            val binding = ItemProjectCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            CardViewHolder(binding)
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val project = projects[holder.adapterPosition]
-        holder.bind(project, listener, isSelectionMode, selectedProjectIds.contains(project.id))
+        val isSelected = selectedProjectIds.contains(project.id)
+        if (holder is ListViewHolder) {
+            holder.bind(project, listener, isSelectionMode, isSelected)
+        } else if (holder is CardViewHolder) {
+            holder.bind(project, listener, isSelectionMode, isSelected)
+        }
     }
 
     override fun getItemCount(): Int = projects.size
@@ -61,16 +81,31 @@ class ProjectAdapter(private var projects: List<ProjectModel>,
         notifyDataSetChanged()
     }
 
-    class MainHolder(private val binding: CardProjectBinding) :
+    class ListViewHolder(private val binding: ItemProjectListBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        fun bind(project: ProjectModel, listener: ProjectListener, isSelectionMode: Boolean, isSelected: Boolean) {
+            binding.projectTitle.text = project.title
+            binding.projectDescription.text = project.description
 
+            binding.projectCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.projectCheckBox.isChecked = isSelected
+
+            binding.root.setOnClickListener {
+                if (isSelectionMode) listener.onProjectLongClick(project) else listener.onProjectClick(project)
+            }
+            binding.root.setOnLongClickListener { listener.onProjectLongClick(project); true }
+            binding.projectCheckBox.setOnClickListener { listener.onProjectLongClick(project) }
+        }
+    }
+
+    class CardViewHolder(private val binding: ItemProjectCardBinding) :
+        RecyclerView.ViewHolder(binding.root) {
         fun bind(project: ProjectModel, listener: ProjectListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.projectTitle.text = project.title
             binding.projectDescription.text = project.description
 
             if (project.image != Uri.EMPTY) {
-                Picasso.get()
-                    .load(project.image)
+                Picasso.get().load(project.image)
                     .placeholder(R.drawable.ic_shot_placeholder)
                     .error(R.drawable.ic_shot_placeholder)
                     .into(binding.imageIcon)
@@ -82,21 +117,10 @@ class ProjectAdapter(private var projects: List<ProjectModel>,
             binding.projectCheckBox.isChecked = isSelected
 
             binding.root.setOnClickListener {
-                if (isSelectionMode) {
-                    listener.onProjectLongClick(project)
-                } else {
-                    listener.onProjectClick(project)
-                }
+                if (isSelectionMode) listener.onProjectLongClick(project) else listener.onProjectClick(project)
             }
-            
-            binding.root.setOnLongClickListener {
-                listener.onProjectLongClick(project)
-                true
-            }
-
-            binding.projectCheckBox.setOnClickListener {
-                listener.onProjectLongClick(project)
-            }
+            binding.root.setOnLongClickListener { listener.onProjectLongClick(project); true }
+            binding.projectCheckBox.setOnClickListener { listener.onProjectLongClick(project) }
         }
     }
 }

@@ -23,6 +23,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     private lateinit var binding: ActivityProjectListBinding
     private var currentSearchText: String = ""
     private var isSelectionMode = false
+    private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -156,7 +157,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
     }
 
     fun showProjects(projects: List<ProjectModel>) {
-        binding.recyclerView.adapter = ProjectAdapter(projects, this)
+        binding.recyclerView.adapter = ProjectAdapter(projects, this, isListView)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -175,6 +176,11 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_project_list, menu)
+
+            menu.findItem(R.id.item_toggle_view)?.setIcon(
+                if (isListView) R.drawable.ic_view_card else R.drawable.ic_view_list
+            )
+
             val searchItem = menu.findItem(R.id.item_search_projects)
             val searchView = searchItem.actionView as SearchView
 
@@ -203,6 +209,12 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_toggle_view -> {
+                isListView = !isListView
+                invalidateOptionsMenu()
+                loadProjects()
                 true
             }
             else -> super.onOptionsItemSelected(item)
