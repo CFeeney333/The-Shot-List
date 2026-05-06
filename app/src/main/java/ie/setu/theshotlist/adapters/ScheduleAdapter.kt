@@ -14,7 +14,7 @@ interface ScheduleListener {
 }
 
 class ScheduleAdapter(
-    private var shootDays: List<ShootDayModel>,
+    private var shootDays: List<Pair<ShootDayModel, Int>>,
     private val listener: ScheduleListener
 ) : RecyclerView.Adapter<ScheduleAdapter.ViewHolder>() {
 
@@ -24,8 +24,8 @@ class ScheduleAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val shootDay = shootDays[holder.bindingAdapterPosition]
-        holder.bind(shootDay, listener)
+        val (shootDay, dayNumber) = shootDays[holder.bindingAdapterPosition]
+        holder.bind(shootDay, dayNumber, listener)
     }
 
     override fun getItemCount(): Int = shootDays.size
@@ -33,9 +33,9 @@ class ScheduleAdapter(
     class ViewHolder(private val binding: ItemScheduleDayBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(shootDay: ShootDayModel, listener: ScheduleListener) {
+        fun bind(shootDay: ShootDayModel, dayNumber: Int, listener: ScheduleListener) {
             val context = binding.root.context
-            binding.dayNumber.text = context.getString(R.string.label_day_num, bindingAdapterPosition + 1)
+            binding.dayNumber.text = context.getString(R.string.label_day_num, dayNumber)
             
             val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
             binding.dayDate.text = sdf.format(shootDay.date).uppercase()
