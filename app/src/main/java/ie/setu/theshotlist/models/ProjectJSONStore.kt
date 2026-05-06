@@ -42,6 +42,7 @@ class ProjectJSONStore(private val context: Context) : ProjectStore {
             foundProject.locations = project.locations
             foundProject.cast = project.cast
             foundProject.crew = project.crew
+            foundProject.schedule = project.schedule
             foundProject.image = project.image
             serialize()
         }

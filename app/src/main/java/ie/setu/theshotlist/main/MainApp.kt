@@ -181,7 +181,11 @@ class MainApp : Application() {
                 ),
                 locations = mutableListOf(loc1, loc2, locVan, locVaultEnt, locSecCor, locVaultAnt, locMainVault),
                 cast = mutableListOf(castJax, castLeo, castMiller, castBoss, castPilot),
-                crew = crewMembers
+                crew = crewMembers,
+                schedule = mutableListOf(
+                    ShootDayModel(id = 1, callTime = "07:00", location = loc1),
+                    ShootDayModel(id = 2, callTime = "08:00", location = locVan)
+                )
             )
             projects.create(dummyProject)
         }

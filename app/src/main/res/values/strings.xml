@@ -121,6 +121,15 @@
     <string name="label_locations">LOCATIONS</string>
     <string name="label_cast">CAST</string>
     <string name="label_crew">CREW</string>
+    <string name="label_schedule">SCHEDULE</string>
+    <string name="label_day_count">%1$d DAYS</string>
+    <string name="title_activity_schedule">Production Schedule</string>
+    <string name="title_activity_shoot_day">Shoot Day</string>
+    <string name="menu_addShootDay">Add Shoot Day</string>
+    <string name="label_day_num">DAY %1$02d</string>
+    <string name="label_call_time">CALL: %1$s</string>
+    <string name="label_no_location">NO LOCATION SET</string>
+    <string name="label_schedule_stats">%1$d SCENES | %2$d SHOTS</string>
     <string name="title_activity_location_list">Locations</string>
     <string name="title_activity_location">Location Details</string>
     <string name="subtitle_location_details">Scout &amp; Geo-tag</string>
