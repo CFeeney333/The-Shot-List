@@ -37,8 +37,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         if (isSelectionMode) {
             toggleSelection(shot)
         } else {
-            val launcherIntent = Intent(this, ShotActivity::class.java)
-            launcherIntent.putExtra("shot_edit", shot)
+            val launcherIntent = Intent(this, ShotViewActivity::class.java)
+            launcherIntent.putExtra("shot", shot)
             launcherIntent.putExtra("scene", scene)
             launcherIntent.putExtra("project", project)
             getClickResult.launch(launcherIntent)

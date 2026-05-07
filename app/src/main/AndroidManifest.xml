@@ -48,6 +48,9 @@
             android:name=".activities.ShotActivity"
             android:exported="false" />
         <activity
+            android:name=".activities.ShotViewActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.ShotListActivity"
             android:exported="false" />
         <activity
