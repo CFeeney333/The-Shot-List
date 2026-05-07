@@ -188,6 +188,7 @@ class MainApp : Application() {
                 ),
                 scheduledItems = mutableListOf(
                     // Day 1: The Heist Setup & Exterior
+                    ScheduleItemModel(id = 0, shootDayId = 1, type = ScheduleItemType.NOTE, title = "REMINDER: All crew must wear safety vests on the street."),
                     ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101, durationMinutes = 45, notes = "Need wet pavement for reflections. Crane shot if possible."),
                     ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011, durationMinutes = 15, notes = "Quick insert, keep light moody."),
                     ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102, durationMinutes = 30, notes = "Precision driving needed. Van must stop exactly on mark."),
@@ -207,6 +208,8 @@ class MainApp : Application() {
                     ScheduleItemModel(id = 14, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 204, durationMinutes = 20, notes = "Focus rack from Jax to the screen."),
                     ScheduleItemModel(id = 15, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 205, durationMinutes = 45, notes = "Go gritty. Keep it frantic but readable."),
                     ScheduleItemModel(id = 16, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 206, durationMinutes = 15, notes = "Sync with VFX timer later."),
+
+                    ScheduleItemModel(id = 161, shootDayId = 1, type = ScheduleItemType.NOTE, title = "Check weather forecast for Day 2 exterior shots."),
 
                     // End of Day 1: Prep for Day 2 Vault Entrance
                     ScheduleItemModel(id = 17, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301, notes = "Dusk lighting transition."),

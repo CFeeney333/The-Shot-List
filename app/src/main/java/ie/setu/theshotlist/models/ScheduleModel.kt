@@ -25,5 +25,5 @@ data class ScheduleItemModel(
 ) : Parcelable
 
 enum class ScheduleItemType {
-    SCENE, BREAK
+    SCENE, BREAK, NOTE
 }

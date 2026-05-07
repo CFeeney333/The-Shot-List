@@ -72,6 +72,9 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     private fun updateUI() {
+        // Refresh shootDay reference from project in case it was edited
+        shootDay = project.schedule.find { it.id == shootDay.id } ?: shootDay
+
         updateToolbarText()
         
         currentDayItems.clear()
@@ -130,12 +133,41 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     private fun getItemsForDay() = currentDayItems
 
     private fun showAddMenu() {
-        val options = arrayOf("Add Scenes/Shots", "Add Break")
+        val options = arrayOf("Add Scenes/Shots", "Add Break", "Add Note")
         MaterialAlertDialogBuilder(this)
             .setTitle("Add to Schedule")
             .setItems(options) { _, which ->
-                if (which == 0) showScenePicker() else showBreakDialog()
+                when (which) {
+                    0 -> showScenePicker()
+                    1 -> showBreakDialog()
+                    2 -> showNoteDialog()
+                }
             }
+            .show()
+    }
+
+    private fun showNoteDialog() {
+        val dialogBinding = DialogAddBreakBinding.inflate(layoutInflater)
+        dialogBinding.editTitle.hint = "Note Content"
+        dialogBinding.durationLayout.visibility = View.GONE
+        
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Add Note")
+            .setView(dialogBinding.root)
+            .setPositiveButton("Add") { _, _ ->
+                val title = dialogBinding.editTitle.text.toString()
+                val newItem = ScheduleItemModel(
+                    id = System.currentTimeMillis(),
+                    shootDayId = shootDay.id,
+                    type = ScheduleItemType.NOTE,
+                    title = title,
+                    durationMinutes = 0
+                )
+                project.scheduledItems.add(newItem)
+                app.projects.update(project)
+                updateUI()
+            }
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
@@ -255,6 +287,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val editDay = menu.findItem(R.id.item_edit_day)
         val toggleExpand = menu.findItem(R.id.item_toggle_expand)
         val selectAll = menu.findItem(R.id.item_select_all)
         val delete = menu.findItem(R.id.item_delete)
@@ -263,6 +296,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         
         if (adapter != null) {
             if (adapter.isSelectionMode) {
+                editDay.isVisible = false
                 toggleExpand.isVisible = false
                 selectAll.isVisible = true
                 delete.isVisible = adapter.selectedItemIds.isNotEmpty()
@@ -279,6 +313,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 binding.toolbarSubtitle.text = ""
                 binding.fab.hide()
             } else {
+                editDay.isVisible = true
                 toggleExpand.isVisible = true
                 selectAll.isVisible = false
                 delete.isVisible = false
@@ -307,6 +342,13 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter ?: return super.onOptionsItemSelected(item)
         return when (item.itemId) {
+            R.id.item_edit_day -> {
+                val launcherIntent = Intent(this, ShootDaySettingsActivity::class.java)
+                launcherIntent.putExtra("project_id", project.id)
+                launcherIntent.putExtra("shoot_day_edit", shootDay)
+                getDetailsResult.launch(launcherIntent)
+                true
+            }
             R.id.item_toggle_expand -> {
                 if (adapter.isAllExpanded()) {
                     adapter.collapseAll()

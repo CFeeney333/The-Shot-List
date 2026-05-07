@@ -74,7 +74,7 @@ class ScheduleItemActivity : AppCompatActivity() {
                 }
             }
             binding.titleLayout.visibility = View.GONE
-        } else {
+        } else if (item.type == ScheduleItemType.BREAK) {
             binding.toolbarTitle.text = item.title
             binding.toolbarSubtitle.text = "BREAK DETAILS"
             binding.shotSpecs.text = "TYPE: ${item.title.uppercase()}"
@@ -82,6 +82,15 @@ class ScheduleItemActivity : AppCompatActivity() {
             
             binding.titleLayout.visibility = View.VISIBLE
             binding.editTitle.setText(item.title)
+        } else if (item.type == ScheduleItemType.NOTE) {
+            binding.toolbarTitle.text = "PRODUCTION NOTE"
+            binding.toolbarSubtitle.text = "GENERAL NOTE"
+            binding.shotSpecs.text = "TYPE: PRODUCTION NOTE"
+            binding.shotDescription.text = "General information for the crew."
+            
+            binding.titleLayout.visibility = View.VISIBLE
+            binding.editTitle.setText(item.title)
+            binding.durationLayout.visibility = View.GONE
         }
 
         binding.editDuration.setText(item.durationMinutes.toString())
@@ -89,7 +98,7 @@ class ScheduleItemActivity : AppCompatActivity() {
     }
 
     private fun saveChanges() {
-        if (item.type == ScheduleItemType.BREAK) {
+        if (item.type == ScheduleItemType.BREAK || item.type == ScheduleItemType.NOTE) {
             item.title = binding.editTitle.text.toString()
         }
         item.durationMinutes = binding.editDuration.text.toString().toIntOrNull() ?: 30

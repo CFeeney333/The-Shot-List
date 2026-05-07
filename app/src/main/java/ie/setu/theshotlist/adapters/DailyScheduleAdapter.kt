@@ -46,6 +46,7 @@ class DailyScheduleAdapter(
             is DisplayItem.SceneHeader -> item.id
             is DisplayItem.Shot -> item.item.id
             is DisplayItem.Break -> item.item.id
+            is DisplayItem.Note -> item.item.id
         }
     }
     
@@ -82,6 +83,7 @@ class DailyScheduleAdapter(
             val sceneNumber: Int
         ) : DisplayItem()
         data class Break(val item: ScheduleItemModel) : DisplayItem()
+        data class Note(val item: ScheduleItemModel) : DisplayItem()
     }
 
     private fun updateDisplayItems() {
@@ -138,8 +140,11 @@ class DailyScheduleAdapter(
                         totalDuration = currentSceneDuration
                     )
                 }
-            } else {
+            } else if (item.type == ScheduleItemType.BREAK) {
                 displayItems.add(DisplayItem.Break(item))
+                currentSceneId = null
+            } else if (item.type == ScheduleItemType.NOTE) {
+                displayItems.add(DisplayItem.Note(item))
                 currentSceneId = null
             }
         }
@@ -167,6 +172,7 @@ class DailyScheduleAdapter(
             val fromRealId = when (fromItem) {
                 is DisplayItem.Shot -> fromItem.item.id
                 is DisplayItem.Break -> fromItem.item.id
+                is DisplayItem.Note -> fromItem.item.id
                 else -> -1L
             }
             val idx = items.indexOfFirst { it.id == fromRealId }
@@ -179,6 +185,7 @@ class DailyScheduleAdapter(
         val toRealId = when (toItem) {
             is DisplayItem.Shot -> toItem.item.id
             is DisplayItem.Break -> toItem.item.id
+            is DisplayItem.Note -> toItem.item.id
             is DisplayItem.SceneHeader -> toItem.id
         }
 
@@ -302,6 +309,7 @@ class DailyScheduleAdapter(
         is DisplayItem.SceneHeader -> 0
         is DisplayItem.Shot -> 1
         is DisplayItem.Break -> 2
+        is DisplayItem.Note -> 3
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -309,7 +317,8 @@ class DailyScheduleAdapter(
         return when (viewType) {
             0 -> SceneViewHolder(ItemShootDaySceneBinding.inflate(inflater, parent, false))
             1 -> ShotViewHolder(ItemShootDayShotBinding.inflate(inflater, parent, false))
-            else -> BreakViewHolder(ItemShootDayBreakBinding.inflate(inflater, parent, false))
+            2 -> BreakViewHolder(ItemShootDayBreakBinding.inflate(inflater, parent, false))
+            else -> NoteViewHolder(ie.setu.theshotlist.databinding.ItemShootDayNoteBinding.inflate(inflater, parent, false))
         }
     }
 
@@ -335,6 +344,10 @@ class DailyScheduleAdapter(
                 val brk = item as DisplayItem.Break
                 holder.bind(brk.item, listener, isSelectionMode, selectedItemIds.contains(brk.item.id))
             }
+            is NoteViewHolder -> {
+                val note = item as DisplayItem.Note
+                holder.bind(note.item, listener, isSelectionMode, selectedItemIds.contains(note.item.id))
+            }
         }
     }
 
@@ -359,7 +372,7 @@ class DailyScheduleAdapter(
             val title = "SCENE ${item.sceneNumber}${if (item.isContinuation) " (CONT.)" else ""}"
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS | ${item.totalDuration} MINS"
-            
+
             binding.expandIcon.visibility = View.VISIBLE
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
             
@@ -460,6 +473,39 @@ class DailyScheduleAdapter(
             }
             
             binding.breakCheckbox.setOnClickListener {
+                listener.onItemLongClick(item)
+            }
+
+            binding.dragHandle.setOnTouchListener { _, event ->
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                    listener.onStartDrag(this)
+                }
+                false
+            }
+        }
+    }
+
+    class NoteViewHolder(val binding: ie.setu.theshotlist.databinding.ItemShootDayNoteBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(item: ScheduleItemModel, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
+            binding.noteTitle.text = item.title
+            
+            binding.noteCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.noteCheckbox.isChecked = isSelected
+
+            binding.root.setOnClickListener {
+                if (isSelectionMode) {
+                    listener.onItemLongClick(item)
+                } else {
+                    listener.onBreakClick(item) // Reusing onBreakClick for now
+                }
+            }
+            
+            binding.root.setOnLongClickListener {
+                listener.onItemLongClick(item)
+                true
+            }
+            
+            binding.noteCheckbox.setOnClickListener {
                 listener.onItemLongClick(item)
             }
 
