@@ -282,13 +282,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 applyFilters()
                 true
             }
-            R.id.item_edit_scene -> {
-                val launcherIntent = Intent(this, SceneActivity::class.java)
-                launcherIntent.putExtra("scene_edit", scene)
-                launcherIntent.putExtra("project", project)
-                getResult.launch(launcherIntent)
-                true
-            }
             R.id.item_filter -> {
                 toggleFilters()
                 true
