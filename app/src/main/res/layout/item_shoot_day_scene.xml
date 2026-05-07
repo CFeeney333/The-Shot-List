@@ -47,7 +47,7 @@
             android:id="@+id/expandIcon"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@android:drawable/arrow_down_float"
+            android:src="@drawable/ic_expand"
             app:tint="@color/border_primary"
             android:contentDescription="Expand Scene" />
 

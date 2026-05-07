@@ -20,11 +20,12 @@ interface DailyScheduleListener {
 
 class DailyScheduleAdapter(
     private val project: ProjectModel,
-    private val items: List<ScheduleItemModel>,
+    private val items: MutableList<ScheduleItemModel>,
     private val listener: DailyScheduleListener
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val displayItems = mutableListOf<DisplayItem>()
+    private val collapsedHeaderIds = mutableSetOf<Long>()
 
     init {
         updateDisplayItems()
@@ -32,19 +33,21 @@ class DailyScheduleAdapter(
 
     sealed class DisplayItem {
         data class SceneHeader(
+            val id: Long, // ID of the first shot in this block to uniquely identify the header
             val sceneId: Long, 
             val sceneNumber: Int, 
             val locationName: String, 
             val shotCount: Int,
-            val isContinuation: Boolean = false
+            val isContinuation: Boolean = false,
+            val isExpanded: Boolean = true
         ) : DisplayItem()
-        data class Shot(val shot: ShotModel, val sceneNumber: Int) : DisplayItem()
+        data class Shot(val shot: ShotModel, val sceneNumber: Int, val originalId: Long) : DisplayItem()
         data class Break(val item: ScheduleItemModel) : DisplayItem()
     }
 
     private fun updateDisplayItems() {
         displayItems.clear()
-        val sceneOccurrences = mutableMapOf<Long, Int>() // To track (CONT.)
+        val sceneOccurrences = mutableMapOf<Long, Int>()
         
         var currentSceneId: Long? = null
         var currentSceneShotCount = 0
@@ -54,7 +57,6 @@ class DailyScheduleAdapter(
             val item = items[i]
             
             if (item.type == ScheduleItemType.SCENE) {
-                // If the scene changed or we hit a break/different type previously
                 if (item.sceneId != currentSceneId) {
                     currentSceneId = item.sceneId
                     val scene = project.scenes.find { it.id == item.sceneId }
@@ -62,34 +64,111 @@ class DailyScheduleAdapter(
                     val count = sceneOccurrences.getOrDefault(item.sceneId!!, 0)
                     sceneOccurrences[item.sceneId!!] = count + 1
                     
+                    val isExpanded = !collapsedHeaderIds.contains(item.id)
+                    
                     displayItems.add(DisplayItem.SceneHeader(
+                        id = item.id,
                         sceneId = item.sceneId!!,
                         sceneNumber = scene?.number ?: 0,
                         locationName = scene?.location?.name ?: "Unknown",
-                        shotCount = 0, // Will update this
-                        isContinuation = count > 0
+                        shotCount = 0,
+                        isContinuation = count > 0,
+                        isExpanded = isExpanded
                     ))
                     headerIndex = displayItems.size - 1
                     currentSceneShotCount = 0
                 }
 
-                // Add the shot
                 val scene = project.scenes.find { it.id == item.sceneId }
                 val shot = scene?.shots?.find { it.id == item.shotId }
                 if (shot != null) {
-                    displayItems.add(DisplayItem.Shot(shot, scene.number))
+                    val isExpanded = (displayItems[headerIndex] as DisplayItem.SceneHeader).isExpanded
+                    if (isExpanded) {
+                        displayItems.add(DisplayItem.Shot(shot, scene.number, item.id))
+                    }
                     currentSceneShotCount++
                     
-                    // Update the header's shot count
                     val header = displayItems[headerIndex] as DisplayItem.SceneHeader
                     displayItems[headerIndex] = header.copy(shotCount = currentSceneShotCount)
                 }
             } else {
-                // It's a break
                 displayItems.add(DisplayItem.Break(item))
-                currentSceneId = null // Reset grouping on breaks
+                currentSceneId = null
             }
         }
+    }
+
+    fun onItemMove(fromPosition: Int, toPosition: Int): Boolean {
+        val fromItem = displayItems[fromPosition]
+        val toItem = displayItems[toPosition]
+
+        // 1. Identify the items to move
+        val itemsToMove = mutableListOf<ScheduleItemModel>()
+        if (fromItem is DisplayItem.SceneHeader) {
+            // Find all items in the original list that belong to this block
+            val startIndex = items.indexOfFirst { it.id == fromItem.id }
+            if (startIndex == -1) return false
+            
+            itemsToMove.add(items[startIndex])
+            for (i in startIndex + 1 until items.size) {
+                if (items[i].type == ScheduleItemType.SCENE && items[i].sceneId == fromItem.sceneId) {
+                    itemsToMove.add(items[i])
+                } else {
+                    break
+                }
+            }
+        } else {
+            val fromRealId = when(fromItem) {
+                is DisplayItem.Shot -> fromItem.originalId
+                is DisplayItem.Break -> fromItem.item.id
+                else -> return false
+            }
+            val originalIndex = items.indexOfFirst { it.id == fromRealId }
+            if (originalIndex != -1) itemsToMove.add(items[originalIndex])
+        }
+
+        if (itemsToMove.isEmpty()) return false
+
+        // 2. Identify where they should land
+        val toRealId = when(toItem) {
+            is DisplayItem.Shot -> toItem.originalId
+            is DisplayItem.Break -> toItem.item.id
+            is DisplayItem.SceneHeader -> toItem.id
+        }
+
+        var toIndex = items.indexOfFirst { it.id == toRealId }
+        if (toIndex == -1) return false
+
+        // Adjustment: if moving down, the target index shifts
+        // val fromIndex = items.indexOfFirst { it.id == itemsToMove.first().id }
+        
+        // Remove items
+        items.removeAll(itemsToMove)
+        
+        // Find new toIndex after removal
+        toIndex = items.indexOfFirst { it.id == toRealId }
+        
+        // If we dropped onto an item, decide if we go before or after
+        if (toPosition > fromPosition) toIndex++ 
+        
+        if (toIndex < 0) toIndex = 0
+        if (toIndex > items.size) toIndex = items.size
+
+        items.addAll(toIndex, itemsToMove)
+        
+        updateDisplayItems()
+        notifyDataSetChanged()
+        return true
+    }
+
+    fun toggleHeader(headerId: Long) {
+        if (collapsedHeaderIds.contains(headerId)) {
+            collapsedHeaderIds.remove(headerId)
+        } else {
+            collapsedHeaderIds.add(headerId)
+        }
+        updateDisplayItems()
+        notifyDataSetChanged()
     }
 
     fun refresh() {
@@ -115,7 +194,7 @@ class DailyScheduleAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = displayItems[position]
         when (holder) {
-            is SceneViewHolder -> holder.bind((item as DisplayItem.SceneHeader), listener)
+            is SceneViewHolder -> holder.bind((item as DisplayItem.SceneHeader), this)
             is ShotViewHolder -> holder.bind((item as DisplayItem.Shot), listener)
             is BreakViewHolder -> holder.bind((item as DisplayItem.Break).item)
         }
@@ -124,13 +203,15 @@ class DailyScheduleAdapter(
     override fun getItemCount(): Int = displayItems.size
 
     class SceneViewHolder(val binding: ItemShootDaySceneBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: DisplayItem.SceneHeader, listener: DailyScheduleListener) {
+        fun bind(item: DisplayItem.SceneHeader, adapter: DailyScheduleAdapter) {
             val title = "SCENE ${item.sceneNumber}${if (item.isContinuation) " (CONT.)" else ""}"
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
             
-            // Expansion logic removed for now as requested or until re-implemented for flat list
-            binding.expandIcon.visibility = android.view.View.GONE
+            binding.expandIcon.visibility = View.VISIBLE
+            binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
+            
+            binding.root.setOnClickListener { adapter.toggleHeader(item.id) }
         }
     }
 
