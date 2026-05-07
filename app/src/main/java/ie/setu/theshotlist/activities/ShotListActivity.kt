@@ -22,6 +22,10 @@ import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
 import androidx.core.view.isGone
+import com.google.android.material.snackbar.Snackbar
+import ie.setu.theshotlist.models.ScheduleItemModel
+import ie.setu.theshotlist.models.ScheduleItemType
+import ie.setu.theshotlist.models.ShootDayModel
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
@@ -51,6 +55,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             invalidateOptionsMenu()
         }
         toggleSelection(shot)
+    }
+
+    override fun onShotToggleFilmed(shot: ShotModel) {
+        shot.isFilmed = !shot.isFilmed
+        app.projects.update(project)
+        applyFilters()
     }
 
     private fun toggleSelection(shot: ShotModel) {
@@ -220,6 +230,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 }
             }
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
+            menu.findItem(R.id.item_schedule_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_shot_list, menu)
             
@@ -255,6 +266,10 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_schedule_selected -> {
+                showDayPickerDialog()
                 true
             }
             R.id.item_toggle_view -> {
@@ -321,6 +336,48 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             binding.spinnerMovementFilter.setText(allLabel, false)
             applyFilters()
         }
+    }
+
+    private fun showDayPickerDialog() {
+        val adapter = binding.recyclerView.adapter as? ShotAdapter ?: return
+        val selectedIds = adapter.selectedShotIds.toList()
+        if (selectedIds.isEmpty()) return
+
+        if (project.schedule.isEmpty()) {
+            Snackbar.make(binding.root, "No shoot days created yet. Go to Schedule to add one.", Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        val dayStrings = project.schedule.mapIndexed { index, day ->
+            val sdf = java.text.SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+            "Day ${index + 1} - ${sdf.format(day.date)}"
+        }.toTypedArray()
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.title_select_day)
+            .setItems(dayStrings) { _, which ->
+                val targetDay = project.schedule[which]
+                scheduleShots(selectedIds, targetDay)
+            }
+            .setNegativeButton(R.string.dialog_negative_cancel, null)
+            .show()
+    }
+
+    private fun scheduleShots(shotIds: List<Long>, targetDay: ShootDayModel) {
+        var timestamp = System.currentTimeMillis()
+        shotIds.forEach { shotId ->
+            val newItem = ScheduleItemModel(
+                id = timestamp++,
+                shootDayId = targetDay.id,
+                type = ScheduleItemType.SCENE,
+                sceneId = scene.id,
+                shotId = shotId
+            )
+            project.scheduledItems.add(newItem)
+        }
+        app.projects.update(project)
+        exitSelectionMode()
+        Snackbar.make(binding.root, "Scheduled ${shotIds.size} shots for Day ${project.schedule.indexOf(targetDay) + 1}", Snackbar.LENGTH_LONG).show()
     }
 
     private val getResult =

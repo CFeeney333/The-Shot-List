@@ -68,6 +68,18 @@
         <activity
             android:name=".activities.CrewActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.ScheduleListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ShootDayActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ShootDaySettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ScheduleItemActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

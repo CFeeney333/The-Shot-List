@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/item_edit_day"
+        android:icon="@drawable/ic_edit"
+        android:title="@string/menu_edit_day"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_toggle_expand"
+        android:icon="@drawable/ic_expand_all"
+        android:title="Expand/Collapse All"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_select_all"
+        android:icon="@drawable/ic_select_all"
+        android:title="Select All"
+        android:visible="false"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/item_delete"
+        android:icon="@drawable/ic_delete"
+        android:title="Delete"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_move"
+        android:icon="@drawable/ic_clapperboard"
+        android:title="@string/menu_move_to_day"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
+</menu>

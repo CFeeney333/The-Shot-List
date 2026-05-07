@@ -67,8 +67,8 @@ class MainApp : Application() {
                         location = loc1,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
-                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC"),
-                            ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC", isFilmed = true),
+                            ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC", isFilmed = true),
                             ShotModel(id = 102, name = "A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN"),
                             ShotModel(id = 1021, name = "Ai", description = "INSERT: Van license plate.", size = "CU", movement = "STATIC"),
                             ShotModel(id = 103, name = "B", description = "Close-up of the driver's side mirror, reflecting the vault entrance.", size = "CU", movement = "STATIC"),
@@ -181,7 +181,43 @@ class MainApp : Application() {
                 ),
                 locations = mutableListOf(loc1, loc2, locVan, locVaultEnt, locSecCor, locVaultAnt, locMainVault),
                 cast = mutableListOf(castJax, castLeo, castMiller, castBoss, castPilot),
-                crew = crewMembers
+                crew = crewMembers,
+                schedule = mutableListOf(
+                    ShootDayModel(id = 1, callTime = "07:00"),
+                    ShootDayModel(id = 2, callTime = "08:00")
+                ),
+                scheduledItems = mutableListOf(
+                    // Day 1: The Heist Setup & Exterior
+                    ScheduleItemModel(id = 0, shootDayId = 1, type = ScheduleItemType.NOTE, title = "REMINDER: All crew must wear safety vests on the street."),
+                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101, durationMinutes = 45, notes = "Need wet pavement for reflections. Crane shot if possible."),
+                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011, durationMinutes = 15, notes = "Quick insert, keep light moody."),
+                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102, durationMinutes = 30, notes = "Precision driving needed. Van must stop exactly on mark."),
+                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1021, durationMinutes = 10, notes = "Focus on the grime on the plate."),
+                    ScheduleItemModel(id = 5, shootDayId = 1, type = ScheduleItemType.BREAK, title = "COFFEE BREAK", durationMinutes = 15, notes = "Craft services at the corner."),
+                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 103, durationMinutes = 20, notes = "Ensure camera is hidden from the reflection."),
+                    ScheduleItemModel(id = 7, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 104, durationMinutes = 25, notes = "Sound dept needs clean slide audio."),
+                    ScheduleItemModel(id = 8, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 105, durationMinutes = 20, notes = "Low angle, wide lens for impact."),
+                    
+                    ScheduleItemModel(id = 9, shootDayId = 1, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    
+                    // Afternoon: Move to Interior Van
+                    ScheduleItemModel(id = 10, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201, durationMinutes = 90, notes = "Tight space, use wide-angle but watch for distortion. Everyone needs to look stressed."),
+                    ScheduleItemModel(id = 11, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202, durationMinutes = 30, notes = "Catch the light in Jax's eyes. Very shallow DOF."),
+                    ScheduleItemModel(id = 12, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 2021, durationMinutes = 15, notes = "Ensure digital map is bright enough."),
+                    ScheduleItemModel(id = 13, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 203, durationMinutes = 30, notes = "Reflection of code on Leo's glasses."),
+                    ScheduleItemModel(id = 14, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 204, durationMinutes = 20, notes = "Focus rack from Jax to the screen."),
+                    ScheduleItemModel(id = 15, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 205, durationMinutes = 45, notes = "Go gritty. Keep it frantic but readable."),
+                    ScheduleItemModel(id = 16, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 206, durationMinutes = 15, notes = "Sync with VFX timer later."),
+
+                    ScheduleItemModel(id = 161, shootDayId = 1, type = ScheduleItemType.NOTE, title = "Check weather forecast for Day 2 exterior shots."),
+
+                    // End of Day 1: Prep for Day 2 Vault Entrance
+                    ScheduleItemModel(id = 17, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301, notes = "Dusk lighting transition."),
+
+                    // Day 2
+                    ScheduleItemModel(id = 18, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302, notes = "Hand signal needs to be clear for the edit."),
+                    ScheduleItemModel(id = 19, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 303, notes = "Macro lens for the keypad.")
+                )
             )
             projects.create(dummyProject)
         }

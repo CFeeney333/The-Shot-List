@@ -58,6 +58,12 @@ class ProjectDashboardActivity : AppCompatActivity() {
             getClickResult.launch(launcherIntent)
         }
 
+        binding.cardSchedule.setOnClickListener {
+            val launcherIntent = Intent(this, ScheduleListActivity::class.java)
+            launcherIntent.putExtra("project_id", project.id)
+            getClickResult.launch(launcherIntent)
+        }
+
         binding.btnEditProject.setOnClickListener {
             val launcherIntent = Intent(this, ProjectActivity::class.java)
             launcherIntent.putExtra("project_edit", project)
@@ -73,6 +79,7 @@ class ProjectDashboardActivity : AppCompatActivity() {
         binding.locationCount.text = project.locations.size.toString()
         binding.castCount.text = project.cast.size.toString()
         binding.crewCount.text = project.crew.size.toString()
+        binding.scheduleCount.text = getString(R.string.label_day_count, project.schedule.size)
 
         if (project.image != Uri.EMPTY) {
             Picasso.get()

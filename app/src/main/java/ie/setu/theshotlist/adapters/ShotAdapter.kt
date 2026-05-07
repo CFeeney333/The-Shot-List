@@ -1,5 +1,6 @@
 package ie.setu.theshotlist.adapters
 
+import android.graphics.Paint
 import android.net.Uri
 import android.text.Html
 import android.view.LayoutInflater
@@ -15,6 +16,7 @@ import ie.setu.theshotlist.models.ShotModel
 interface ShotListener {
     fun onShotClick(shot: ShotModel)
     fun onShotLongClick(shot: ShotModel)
+    fun onShotToggleFilmed(shot: ShotModel)
 }
 
 class ShotAdapter(
@@ -115,6 +117,23 @@ class ShotAdapter(
             binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckBox.isChecked = isSelected
 
+            // Filmed Toggle Logic
+            if (shot.isFilmed) {
+                binding.shotName.paintFlags = binding.shotName.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                binding.shotDescription.paintFlags = binding.shotDescription.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                binding.root.alpha = 0.5f
+                binding.btnFilmed.setColorFilter(context.getColor(R.color.accent_primary))
+            } else {
+                binding.shotName.paintFlags = binding.shotName.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.shotDescription.paintFlags = binding.shotDescription.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.root.alpha = 1.0f
+                binding.btnFilmed.clearColorFilter()
+            }
+
+            binding.btnFilmed.setOnClickListener {
+                listener.onShotToggleFilmed(shot)
+            }
+
             binding.root.setOnClickListener { if (isSelectionMode) listener.onShotLongClick(shot) else listener.onShotClick(shot) }
             binding.root.setOnLongClickListener { listener.onShotLongClick(shot); true }
             binding.shotCheckBox.setOnClickListener { listener.onShotLongClick(shot) }
@@ -156,6 +175,23 @@ class ShotAdapter(
 
             binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckBox.isChecked = isSelected
+
+            // Filmed Toggle Logic
+            if (shot.isFilmed) {
+                binding.shotName.paintFlags = binding.shotName.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                binding.shotDescription.paintFlags = binding.shotDescription.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                binding.root.alpha = 0.5f
+                binding.btnFilmed.setColorFilter(context.getColor(R.color.accent_primary))
+            } else {
+                binding.shotName.paintFlags = binding.shotName.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.shotDescription.paintFlags = binding.shotDescription.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.root.alpha = 1.0f
+                binding.btnFilmed.clearColorFilter()
+            }
+
+            binding.btnFilmed.setOnClickListener {
+                listener.onShotToggleFilmed(shot)
+            }
 
             binding.root.setOnClickListener { if (isSelectionMode) listener.onShotLongClick(shot) else listener.onShotClick(shot) }
             binding.root.setOnLongClickListener { listener.onShotLongClick(shot); true }
