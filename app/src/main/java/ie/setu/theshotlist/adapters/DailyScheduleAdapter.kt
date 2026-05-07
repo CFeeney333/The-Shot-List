@@ -44,7 +44,7 @@ class DailyScheduleAdapter(
     override fun getItemId(position: Int): Long {
         return when (val item = displayItems[position]) {
             is DisplayItem.SceneHeader -> item.id
-            is DisplayItem.Shot -> item.originalId
+            is DisplayItem.Shot -> item.item.id
             is DisplayItem.Break -> item.item.id
         }
     }
@@ -76,10 +76,9 @@ class DailyScheduleAdapter(
             val isExpanded: Boolean = true
         ) : DisplayItem()
         data class Shot(
+            val item: ScheduleItemModel,
             val shot: ShotModel, 
-            val sceneNumber: Int, 
-            val originalId: Long,
-            val durationMinutes: Int
+            val sceneNumber: Int
         ) : DisplayItem()
         data class Break(val item: ScheduleItemModel) : DisplayItem()
     }
@@ -125,7 +124,7 @@ class DailyScheduleAdapter(
                     val header = (displayItems[headerIndex] as DisplayItem.SceneHeader)
                     // Shot is visible if header is expanded OR if the shot itself is being dragged
                     if (header.isExpanded || draggedItemId == item.id) {
-                        displayItems.add(DisplayItem.Shot(shot, scene.number, item.id, item.durationMinutes))
+                        displayItems.add(DisplayItem.Shot(item, shot, scene.number))
                     }
                     currentSceneShotCount++
                     
@@ -158,7 +157,7 @@ class DailyScheduleAdapter(
             }
         } else {
             val fromRealId = when (fromItem) {
-                is DisplayItem.Shot -> fromItem.originalId
+                is DisplayItem.Shot -> fromItem.item.id
                 is DisplayItem.Break -> fromItem.item.id
                 else -> -1L
             }
@@ -170,7 +169,7 @@ class DailyScheduleAdapter(
 
         // 2. Identify target position in 'items'
         val toRealId = when (toItem) {
-            is DisplayItem.Shot -> toItem.originalId
+            is DisplayItem.Shot -> toItem.item.id
             is DisplayItem.Break -> toItem.item.id
             is DisplayItem.SceneHeader -> toItem.id
         }
@@ -322,7 +321,7 @@ class DailyScheduleAdapter(
             }
             is ShotViewHolder -> {
                 val shot = item as DisplayItem.Shot
-                holder.bind(shot, listener, isSelectionMode, selectedItemIds.contains(shot.originalId))
+                holder.bind(shot, listener, isSelectionMode, selectedItemIds.contains(shot.item.id))
             }
             is BreakViewHolder -> {
                 val brk = item as DisplayItem.Break
@@ -400,26 +399,26 @@ class DailyScheduleAdapter(
         fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
             binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, item.shot.name) + " - ${item.shot.size}"
-            binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement} | ${item.durationMinutes} MINS"
+            binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement} | ${item.item.durationMinutes} MINS"
             
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected
             
             binding.root.setOnClickListener {
                 if (isSelectionMode) {
-                    listener.onItemLongClick(ScheduleItemModel(id = item.originalId))
+                    listener.onItemLongClick(item.item)
                 } else {
-                    listener.onShotClick(ScheduleItemModel(id = item.originalId, shotId = item.shot.id))
+                    listener.onShotClick(item.item)
                 }
             }
             
             binding.root.setOnLongClickListener {
-                listener.onItemLongClick(ScheduleItemModel(id = item.originalId))
+                listener.onItemLongClick(item.item)
                 true
             }
             
             binding.shotCheckbox.setOnClickListener {
-                listener.onItemLongClick(ScheduleItemModel(id = item.originalId))
+                listener.onItemLongClick(item.item)
             }
 
             binding.dragHandle.setOnTouchListener { _, event ->
