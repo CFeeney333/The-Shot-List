@@ -2,6 +2,8 @@ package ie.setu.theshotlist.activities
 
 import android.os.Build
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -182,8 +184,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onSceneClick(item: ScheduleItemModel) {
-        item.isExpanded = !item.isExpanded
-        updateUI()
+        invalidateOptionsMenu()
     }
 
     override fun onShotToggle(shotId: Long, isDone: Boolean) {
@@ -197,5 +198,43 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     override fun onSupportNavigateUp(): Boolean {
         onBackPressedDispatcher.onBackPressed()
         return true
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_shoot_day, menu)
+        return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val item = menu.findItem(R.id.item_toggle_expand)
+        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
+        if (adapter != null) {
+            if (adapter.isAllExpanded()) {
+                item.setIcon(R.drawable.ic_collapse_all)
+                item.title = "Collapse All"
+            } else {
+                item.setIcon(R.drawable.ic_expand_all)
+                item.title = "Expand All"
+            }
+        }
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.item_toggle_expand -> {
+                val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
+                if (adapter != null) {
+                    if (adapter.isAllExpanded()) {
+                        adapter.collapseAll()
+                    } else {
+                        adapter.expandAll()
+                    }
+                    invalidateOptionsMenu()
+                }
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 }

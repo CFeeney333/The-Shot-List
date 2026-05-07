@@ -211,6 +211,22 @@ class DailyScheduleAdapter(
         notifyDataSetChanged()
     }
 
+    fun expandAll() {
+        collapsedHeaderIds.clear()
+        updateDisplayItems()
+        notifyDataSetChanged()
+    }
+
+    fun collapseAll() {
+        val allHeaderIds = items.filter { it.type == ScheduleItemType.SCENE }.map { it.id }
+        collapsedHeaderIds.clear()
+        collapsedHeaderIds.addAll(allHeaderIds)
+        updateDisplayItems()
+        notifyDataSetChanged()
+    }
+
+    fun isAllExpanded(): Boolean = collapsedHeaderIds.isEmpty()
+
     fun refresh() {
         updateDisplayItems()
         notifyDataSetChanged()
@@ -251,7 +267,10 @@ class DailyScheduleAdapter(
             binding.expandIcon.visibility = View.VISIBLE
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
             
-            binding.root.setOnClickListener { adapter.toggleHeader(item.id) }
+            binding.root.setOnClickListener { 
+                adapter.toggleHeader(item.id)
+                listener.onSceneClick(ScheduleItemModel(id = item.id)) // Notify activity to refresh menu
+            }
 
             binding.dragHandle.setOnTouchListener { _, event ->
                 if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
