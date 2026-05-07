@@ -184,22 +184,24 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onItemLongClick(item: ScheduleItemModel, isBlock: Boolean) {
-        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
-        if (adapter != null) {
-            if (!adapter.isSelectionMode) {
-                adapter.isSelectionMode = true
-            }
-            if (isBlock) {
-                adapter.toggleBlockSelection(item.id)
-            } else {
-                adapter.toggleSelection(item.id)
-            }
-
-            if (adapter.selectedItemIds.isEmpty()) {
-                adapter.isSelectionMode = false
-            }
-            invalidateOptionsMenu()
+        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter ?: return
+        
+        if (!adapter.isSelectionMode) {
+            adapter.isSelectionMode = true
         }
+        
+        if (isBlock) {
+            adapter.toggleBlockSelection(item.id)
+        } else {
+            adapter.toggleSelection(item.id)
+        }
+        
+        // Only exit if the user explicitly cleared everything
+        if (adapter.selectedItemIds.isEmpty()) {
+            adapter.isSelectionMode = false
+        }
+        
+        invalidateOptionsMenu()
     }
 
     override fun onShotToggle(shotId: Long, isDone: Boolean) {

@@ -221,6 +221,10 @@ class DailyScheduleAdapter(
         } else {
             selectedItemIds.add(itemId)
         }
+        
+        // Ensure selection mode stays on if we just selected something
+        if (selectedItemIds.isNotEmpty()) isSelectionMode = true
+        
         notifyDataSetChanged()
     }
 
@@ -233,6 +237,10 @@ class DailyScheduleAdapter(
             if (allSelected) selectedItemIds.remove(it.id)
             else selectedItemIds.add(it.id)
         }
+        
+        // Ensure selection mode stays on if we just selected something
+        if (selectedItemIds.isNotEmpty()) isSelectionMode = true
+
         notifyDataSetChanged()
     }
 
@@ -338,9 +346,15 @@ class DailyScheduleAdapter(
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
             
-            binding.expandIcon.visibility = if (isSelectionMode) View.GONE else View.VISIBLE
+            binding.expandIcon.visibility = View.VISIBLE
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
             
+            // Specifically allow expansion via the icon even in selection mode
+            binding.expandIcon.setOnClickListener {
+                adapter.toggleHeader(item.id)
+                listener.onSceneClick(ScheduleItemModel(id = item.id))
+            }
+
             binding.sceneCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             when (selectionState) {
                 0 -> binding.sceneCheckbox.setImageResource(R.drawable.ic_check_box_blank)
