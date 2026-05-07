@@ -247,6 +247,45 @@ class MainApp : Application() {
                 )
             )
             projects.create(dummyProject)
+
+            val locGym = LocationModel(id = 8, name = "FITNESS HUB", address = "Industrial Estate, Sector 4", lat = 53.3498, lng = -6.2603, image = imgRooftop)
+            val castAthlete = CastModel(id = 6, scriptName = "RUNNER", realName = "Alex Rivera", age = 24, gender = "Male", heightCm = 178, phone = "0831112222", email = "alex@volt.com", image = imgLeo)
+
+            val commercialProject = ProjectModel(
+                id = 2,
+                title = "Volt Energy Drink",
+                description = "A 30-second high-energy commercial featuring our new sugar-free range. Fast cuts, heavy bass, and vibrant colors.",
+                scenes = mutableListOf(
+                    SceneModel(
+                        id = 8,
+                        number = 1,
+                        description = "Gym workout sequence. Sweaty, intense, focused.",
+                        environment = "INT",
+                        location = locGym,
+                        timeOfDay = "DAY",
+                        image = imgRooftop,
+                        shots = mutableListOf(
+                            ShotModel(id = 801, name = "", description = "Close up on the runner's eyes.", size = "ECU", movement = "STATIC", image = imgLeo),
+                            ShotModel(id = 802, name = "A", description = "Slow motion: Opening the Volt can. Condensation flies.", size = "CU", movement = "STATIC", image = imgKeypad),
+                            ShotModel(id = 803, name = "B", description = "Mid shot: Alex takes a long drink and looks at camera.", size = "MS", movement = "ZOOM", cast = mutableListOf(castAthlete), image = imgLeo)
+                        )
+                    )
+                ),
+                locations = mutableListOf(locGym),
+                cast = mutableListOf(castAthlete),
+                crew = mutableListOf(crewMembers[0], crewMembers[1], crewMembers[11]),
+                schedule = mutableListOf(
+                    ShootDayModel(id = 3, callTime = "06:00")
+                ),
+                scheduledItems = mutableListOf(
+                    ScheduleItemModel(id = 20, shootDayId = 3, type = ScheduleItemType.NOTE, title = "Ensure gym is pre-cooled to 16 degrees."),
+                    ScheduleItemModel(id = 21, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 8, shotId = 801, durationMinutes = 60),
+                    ScheduleItemModel(id = 22, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 8, shotId = 802, durationMinutes = 90, notes = "Need 50 cans on standby for 'the spray'."),
+                    ScheduleItemModel(id = 23, shootDayId = 3, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    ScheduleItemModel(id = 24, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 8, shotId = 803, durationMinutes = 45)
+                )
+            )
+            projects.create(commercialProject)
         }
     }
 }
