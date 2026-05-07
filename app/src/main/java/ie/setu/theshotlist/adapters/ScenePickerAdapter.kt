@@ -129,14 +129,21 @@ class ScenePickerAdapter(
             binding.shotTitle.text = "${item.shot.name} - ${item.shot.size}"
             
             binding.shotCheckbox.setOnCheckedChangeListener(null)
-            binding.shotCheckbox.isChecked = selectedShotIds.contains(item.shot.id)
             
             if (item.isScheduled) {
+                binding.shotCheckbox.isChecked = true
                 binding.shotCheckbox.isEnabled = false
                 binding.scheduledBadge.visibility = android.view.View.VISIBLE
+                binding.root.alpha = 0.5f
+                binding.root.setOnClickListener(null)
             } else {
+                binding.shotCheckbox.isChecked = selectedShotIds.contains(item.shot.id)
                 binding.shotCheckbox.isEnabled = true
                 binding.scheduledBadge.visibility = android.view.View.GONE
+                binding.root.alpha = 1.0f
+                binding.root.setOnClickListener {
+                    binding.shotCheckbox.isChecked = !binding.shotCheckbox.isChecked
+                }
             }
 
             binding.shotCheckbox.setOnCheckedChangeListener { _, isChecked ->
