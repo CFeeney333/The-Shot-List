@@ -85,7 +85,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     private fun initRecyclerView() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         currentDayItems = project.scheduledItems.filter { it.shootDayId == shootDay.id }.toMutableList()
-        binding.recyclerView.adapter = DailyScheduleAdapter(project, currentDayItems, this)
+        binding.recyclerView.adapter = DailyScheduleAdapter(project, currentDayItems, shootDay.callTime, this)
 
         itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
@@ -346,6 +346,28 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         val sceneCount = dayItems.filter { it.type == ScheduleItemType.SCENE }.map { it.sceneId }.distinct().size
         val shotCount = dayItems.count { it.type == ScheduleItemType.SCENE && it.shotId != null }
         binding.dayStats.text = getString(R.string.label_schedule_stats, sceneCount, shotCount)
+        
+        val totalMinutes = dayItems.sumOf { it.durationMinutes }
+        val wrapTime = addMinutesToTime(shootDay.callTime, totalMinutes)
+        binding.dayWrapTime.text = getString(R.string.label_wrap_time, wrapTime)
+    }
+
+    private fun addMinutesToTime(time: String, minutes: Int): String {
+        try {
+            val parts = time.split(":")
+            if (parts.size != 2) return time
+            var h = parts[0].toInt()
+            var m = parts[1].toInt()
+            
+            m += minutes
+            h += m / 60
+            m %= 60
+            h %= 24
+            
+            return String.format(java.util.Locale.getDefault(), "%02d:%02d", h, m)
+        } catch (e: Exception) {
+            return time
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

@@ -81,6 +81,24 @@
                 android:textSize="12sp"
                 tools:text="4 SCENES | 12 SHOTS" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:text="@string/label_divider"
+                android:textColor="@color/border_primary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/dayWrapTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="@color/accent_primary"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="WRAP: 19:00" />
+
         </LinearLayout>
 
         <View

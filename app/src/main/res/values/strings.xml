@@ -207,6 +207,8 @@
     <string name="content_description_drag_handle">Drag Handle</string>
     <string name="menu_toggle_view">Toggle View</string>
     <string name="label_day_info_strip">%1$s | CALL: %2$s | %3$d SCENES</string>
+    <string name="label_wrap_time">WRAP: %1$s</string>
+    <string name="label_start_time">START: %1$s</string>
     <string name="label_strip_scene">SCENE %1$d - %2$s</string>
     <string name="label_strip_scene_subtitle">%1$d SHOTS | EST. %2$dm</string>
     <string name="label_strip_break_subtitle">DURATION: %1$dm</string>

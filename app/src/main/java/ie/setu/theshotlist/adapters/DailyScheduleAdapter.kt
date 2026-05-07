@@ -25,6 +25,7 @@ interface DailyScheduleListener {
 class DailyScheduleAdapter(
     private val project: ProjectModel,
     private val items: MutableList<ScheduleItemModel>,
+    private val callTime: String,
     private val listener: DailyScheduleListener
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -74,16 +75,18 @@ class DailyScheduleAdapter(
             val locationName: String, 
             val shotCount: Int,
             val totalDuration: Int = 0,
+            val startTime: String = "",
             val isContinuation: Boolean = false,
             val isExpanded: Boolean = true
         ) : DisplayItem()
         data class Shot(
             val item: ScheduleItemModel,
             val shot: ShotModel, 
-            val sceneNumber: Int
+            val sceneNumber: Int,
+            val startTime: String = ""
         ) : DisplayItem()
-        data class Break(val item: ScheduleItemModel) : DisplayItem()
-        data class Note(val item: ScheduleItemModel) : DisplayItem()
+        data class Break(val item: ScheduleItemModel, val startTime: String = "") : DisplayItem()
+        data class Note(val item: ScheduleItemModel, val startTime: String = "") : DisplayItem()
     }
 
     private fun updateDisplayItems() {
@@ -94,6 +97,8 @@ class DailyScheduleAdapter(
         var currentSceneShotCount = 0
         var currentSceneDuration = 0
         var headerIndex = -1
+        
+        var currentTime = callTime
 
         for (i in items.indices) {
             val item = items[i]
@@ -116,6 +121,7 @@ class DailyScheduleAdapter(
                         locationName = scene?.location?.name ?: "Unknown",
                         shotCount = 0,
                         totalDuration = 0,
+                        startTime = currentTime,
                         isContinuation = count > 0,
                         isExpanded = isExpanded
                     ))
@@ -130,7 +136,7 @@ class DailyScheduleAdapter(
                     val header = (displayItems[headerIndex] as DisplayItem.SceneHeader)
                     // Shot is visible if header is expanded OR if the shot itself is being dragged
                     if (header.isExpanded || draggedItemId == item.id) {
-                        displayItems.add(DisplayItem.Shot(item, shot, scene.number))
+                        displayItems.add(DisplayItem.Shot(item, shot, scene.number, currentTime))
                     }
                     currentSceneShotCount++
                     currentSceneDuration += item.durationMinutes
@@ -139,14 +145,34 @@ class DailyScheduleAdapter(
                         shotCount = currentSceneShotCount,
                         totalDuration = currentSceneDuration
                     )
+                    currentTime = addMinutesToTime(currentTime, item.durationMinutes)
                 }
             } else if (item.type == ScheduleItemType.BREAK) {
-                displayItems.add(DisplayItem.Break(item))
+                displayItems.add(DisplayItem.Break(item, currentTime))
+                currentTime = addMinutesToTime(currentTime, item.durationMinutes)
                 currentSceneId = null
             } else if (item.type == ScheduleItemType.NOTE) {
-                displayItems.add(DisplayItem.Note(item))
+                displayItems.add(DisplayItem.Note(item, currentTime))
                 currentSceneId = null
             }
+        }
+    }
+
+    private fun addMinutesToTime(time: String, minutes: Int): String {
+        try {
+            val parts = time.split(":")
+            if (parts.size != 2) return time
+            var h = parts[0].toInt()
+            var m = parts[1].toInt()
+            
+            m += minutes
+            h += m / 60
+            m %= 60
+            h %= 24
+            
+            return String.format(java.util.Locale.getDefault(), "%02d:%02d", h, m)
+        } catch (e: Exception) {
+            return time
         }
     }
 
@@ -342,11 +368,11 @@ class DailyScheduleAdapter(
             }
             is BreakViewHolder -> {
                 val brk = item as DisplayItem.Break
-                holder.bind(brk.item, listener, isSelectionMode, selectedItemIds.contains(brk.item.id))
+                holder.bind(brk.item, brk.startTime, listener, isSelectionMode, selectedItemIds.contains(brk.item.id))
             }
             is NoteViewHolder -> {
                 val note = item as DisplayItem.Note
-                holder.bind(note.item, listener, isSelectionMode, selectedItemIds.contains(note.item.id))
+                holder.bind(note.item, note.startTime, listener, isSelectionMode, selectedItemIds.contains(note.item.id))
             }
         }
     }
@@ -371,7 +397,7 @@ class DailyScheduleAdapter(
         fun bind(item: DisplayItem.SceneHeader, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, selectionState: Int) {
             val title = "SCENE ${item.sceneNumber}${if (item.isContinuation) " (CONT.)" else ""}"
             binding.sceneTitle.text = title
-            binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS | ${item.totalDuration} MINS"
+            binding.sceneSubtitle.text = "${item.startTime} | ${item.locationName.uppercase()} | ${item.shotCount} SHOTS | ${item.totalDuration} MINS"
 
             binding.expandIcon.visibility = View.VISIBLE
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
@@ -420,7 +446,7 @@ class DailyScheduleAdapter(
         fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
             binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, item.shot.name) + " - ${item.shot.size}"
-            binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement} | ${item.item.durationMinutes} MINS"
+            binding.shotSubtitle.text = "${item.startTime} | ${item.shot.size} | ${item.shot.movement} | ${item.item.durationMinutes} MINS"
             
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected
@@ -452,9 +478,9 @@ class DailyScheduleAdapter(
     }
 
     class BreakViewHolder(val binding: ItemShootDayBreakBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ScheduleItemModel, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
+        fun bind(item: ScheduleItemModel, startTime: String, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
-            binding.breakTitle.text = context.getString(R.string.label_break_format, item.title.uppercase(), item.durationMinutes)
+            binding.breakTitle.text = "${startTime} --- ${item.title.uppercase()} (${item.durationMinutes} MINS) ---"
             
             binding.breakCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.breakCheckbox.isChecked = isSelected
@@ -486,8 +512,8 @@ class DailyScheduleAdapter(
     }
 
     class NoteViewHolder(val binding: ie.setu.theshotlist.databinding.ItemShootDayNoteBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ScheduleItemModel, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
-            binding.noteTitle.text = item.title
+        fun bind(item: ScheduleItemModel, startTime: String, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
+            binding.noteTitle.text = "${startTime} | ${item.title}"
             
             binding.noteCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.noteCheckbox.isChecked = isSelected
