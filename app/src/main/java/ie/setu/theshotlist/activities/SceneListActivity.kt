@@ -259,7 +259,10 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 }
             }
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
-            menu.findItem(R.id.item_schedule_selected)?.isEnabled = count > 0
+            menu.findItem(R.id.item_schedule_selected)?.let {
+                it.isVisible = true
+                it.isEnabled = count > 0
+            }
         } else {
             menuInflater.inflate(R.menu.menu_scene_list, menu)
             

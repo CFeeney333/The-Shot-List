@@ -15,5 +15,6 @@
         android:id="@+id/item_schedule_selected"
         android:icon="@drawable/ic_clapperboard"
         android:title="Schedule"
+        android:visible="false"
         app:showAsAction="ifRoom" />
 </menu>
