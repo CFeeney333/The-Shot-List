@@ -188,32 +188,32 @@ class MainApp : Application() {
                 ),
                 scheduledItems = mutableListOf(
                     // Day 1: The Heist Setup & Exterior
-                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101, durationMinutes = 45),  // District Wide
-                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011, durationMinutes = 15), // Street Sign
-                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102, durationMinutes = 30),  // Van Arrival
-                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1021, durationMinutes = 10), // License Plate
-                    ScheduleItemModel(id = 5, shootDayId = 1, type = ScheduleItemType.BREAK, title = "COFFEE BREAK", durationMinutes = 15),
-                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 103, durationMinutes = 20),  // Mirror Reflection
-                    ScheduleItemModel(id = 7, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 104, durationMinutes = 25),  // Side Door
-                    ScheduleItemModel(id = 8, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 105, durationMinutes = 20),  // Boots on Pavement
+                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101, durationMinutes = 45, notes = "Need wet pavement for reflections. Crane shot if possible."),
+                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011, durationMinutes = 15, notes = "Quick insert, keep light moody."),
+                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102, durationMinutes = 30, notes = "Precision driving needed. Van must stop exactly on mark."),
+                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1021, durationMinutes = 10, notes = "Focus on the grime on the plate."),
+                    ScheduleItemModel(id = 5, shootDayId = 1, type = ScheduleItemType.BREAK, title = "COFFEE BREAK", durationMinutes = 15, notes = "Craft services at the corner."),
+                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 103, durationMinutes = 20, notes = "Ensure camera is hidden from the reflection."),
+                    ScheduleItemModel(id = 7, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 104, durationMinutes = 25, notes = "Sound dept needs clean slide audio."),
+                    ScheduleItemModel(id = 8, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 105, durationMinutes = 20, notes = "Low angle, wide lens for impact."),
                     
                     ScheduleItemModel(id = 9, shootDayId = 1, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
                     
                     // Afternoon: Move to Interior Van
-                    ScheduleItemModel(id = 10, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201, durationMinutes = 90), // Master Team
-                    ScheduleItemModel(id = 11, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202, durationMinutes = 30), // Jax CU
-                    ScheduleItemModel(id = 12, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 2021, durationMinutes = 15),// Jax Insert
-                    ScheduleItemModel(id = 13, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 203, durationMinutes = 30), // Leo CU
-                    ScheduleItemModel(id = 14, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 204, durationMinutes = 20), // OTS Tablet
-                    ScheduleItemModel(id = 15, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 205, durationMinutes = 45), // Handheld Tension
-                    ScheduleItemModel(id = 16, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 206, durationMinutes = 15), // Timer CU
+                    ScheduleItemModel(id = 10, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201, durationMinutes = 90, notes = "Tight space, use wide-angle but watch for distortion. Everyone needs to look stressed."),
+                    ScheduleItemModel(id = 11, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202, durationMinutes = 30, notes = "Catch the light in Jax's eyes. Very shallow DOF."),
+                    ScheduleItemModel(id = 12, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 2021, durationMinutes = 15, notes = "Ensure digital map is bright enough."),
+                    ScheduleItemModel(id = 13, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 203, durationMinutes = 30, notes = "Reflection of code on Leo's glasses."),
+                    ScheduleItemModel(id = 14, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 204, durationMinutes = 20, notes = "Focus rack from Jax to the screen."),
+                    ScheduleItemModel(id = 15, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 205, durationMinutes = 45, notes = "Go gritty. Keep it frantic but readable."),
+                    ScheduleItemModel(id = 16, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 206, durationMinutes = 15, notes = "Sync with VFX timer later."),
 
                     // End of Day 1: Prep for Day 2 Vault Entrance
-                    ScheduleItemModel(id = 17, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301), // Alley Approach
+                    ScheduleItemModel(id = 17, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301, notes = "Dusk lighting transition."),
 
                     // Day 2
-                    ScheduleItemModel(id = 18, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302),
-                    ScheduleItemModel(id = 19, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 303)
+                    ScheduleItemModel(id = 18, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302, notes = "Hand signal needs to be clear for the edit."),
+                    ScheduleItemModel(id = 19, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 303, notes = "Macro lens for the keypad.")
                 )
             )
             projects.create(dummyProject)
