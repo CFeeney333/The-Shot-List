@@ -153,6 +153,7 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_location_list, menu)
@@ -189,6 +190,21 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as LocationAdapter
+                val selectedId = adapter.selectedLocationIds.firstOrNull()
+                if (selectedId != null) {
+                    val locToEdit = project.locations.find { it.id == selectedId }
+                    if (locToEdit != null) {
+                        val launcherIntent = Intent(this, LocationActivity::class.java)
+                        launcherIntent.putExtra("project_id", project.id)
+                        launcherIntent.putExtra("location_edit", locToEdit)
+                        refreshLauncher.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             R.id.item_toggle_view -> {

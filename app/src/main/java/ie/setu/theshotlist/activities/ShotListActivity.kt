@@ -230,6 +230,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
             menu.findItem(R.id.item_schedule_selected)?.let {
                 it.isVisible = true
@@ -270,6 +271,22 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as ShotAdapter
+                val selectedId = adapter.selectedShotIds.firstOrNull()
+                if (selectedId != null) {
+                    val shotToEdit = scene.shots.find { it.id == selectedId }
+                    if (shotToEdit != null) {
+                        val launcherIntent = Intent(this, ShotActivity::class.java)
+                        launcherIntent.putExtra("shot_edit", shotToEdit)
+                        launcherIntent.putExtra("scene", scene)
+                        launcherIntent.putExtra("project", project)
+                        getClickResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             R.id.item_schedule_selected -> {

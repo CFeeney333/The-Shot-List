@@ -213,6 +213,7 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_schedule_list, menu)
@@ -259,6 +260,21 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as ScheduleAdapter
+                val selectedId = adapter.selectedDayIds.firstOrNull()
+                if (selectedId != null) {
+                    val dayToEdit = project.schedule.find { it.id == selectedId }
+                    if (dayToEdit != null) {
+                        val launcherIntent = Intent(this, ShootDaySettingsActivity::class.java)
+                        launcherIntent.putExtra("project_id", project.id)
+                        launcherIntent.putExtra("shoot_day_edit", dayToEdit)
+                        getClickResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             android.R.id.home -> {

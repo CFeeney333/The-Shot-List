@@ -171,6 +171,7 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_project_list, menu)
@@ -207,6 +208,18 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as ProjectAdapter
+                val selectedId = adapter.selectedProjectIds.firstOrNull()
+                if (selectedId != null) {
+                    val projectToEdit = app.projects.findAll().find { it.id == selectedId }
+                    if (projectToEdit != null) {
+                        onProjectEditClick(projectToEdit)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             R.id.item_toggle_view -> {

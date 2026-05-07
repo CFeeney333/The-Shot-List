@@ -174,6 +174,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_cast_list, menu)
@@ -229,6 +230,21 @@ class CastListActivity : AppCompatActivity(), CastListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as CastAdapter
+                val selectedId = adapter.selectedCastIds.firstOrNull()
+                if (selectedId != null) {
+                    val castToEdit = project.cast.find { it.id == selectedId }
+                    if (castToEdit != null) {
+                        val launcherIntent = Intent(this, CastActivity::class.java)
+                        launcherIntent.putExtra("cast_edit", castToEdit)
+                        launcherIntent.putExtra("project", project)
+                        getResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             android.R.id.home -> {

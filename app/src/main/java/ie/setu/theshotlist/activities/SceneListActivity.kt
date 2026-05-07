@@ -258,6 +258,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
             menu.findItem(R.id.item_schedule_selected)?.let {
                 it.isVisible = true
@@ -298,6 +299,21 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as SceneAdapter
+                val selectedId = adapter.selectedSceneIds.firstOrNull()
+                if (selectedId != null) {
+                    val sceneToEdit = project.scenes.find { it.id == selectedId }
+                    if (sceneToEdit != null) {
+                        val launcherIntent = Intent(this, SceneActivity::class.java)
+                        launcherIntent.putExtra("scene_edit", sceneToEdit)
+                        launcherIntent.putExtra("project", project)
+                        getResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             R.id.item_schedule_selected -> {
