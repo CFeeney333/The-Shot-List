@@ -15,6 +15,8 @@ import ie.setu.theshotlist.models.ShotModel
 
 interface DailyScheduleListener {
     fun onSceneClick(item: ScheduleItemModel)
+    fun onShotClick(item: ScheduleItemModel)
+    fun onBreakClick(item: ScheduleItemModel)
     fun onShotToggle(shotId: Long, isDone: Boolean)
     fun onItemLongClick(item: ScheduleItemModel, isBlock: Boolean = false)
     fun onStartDrag(viewHolder: RecyclerView.ViewHolder)
@@ -73,7 +75,12 @@ class DailyScheduleAdapter(
             val isContinuation: Boolean = false,
             val isExpanded: Boolean = true
         ) : DisplayItem()
-        data class Shot(val shot: ShotModel, val sceneNumber: Int, val originalId: Long) : DisplayItem()
+        data class Shot(
+            val shot: ShotModel, 
+            val sceneNumber: Int, 
+            val originalId: Long,
+            val durationMinutes: Int
+        ) : DisplayItem()
         data class Break(val item: ScheduleItemModel) : DisplayItem()
     }
 
@@ -118,7 +125,7 @@ class DailyScheduleAdapter(
                     val header = (displayItems[headerIndex] as DisplayItem.SceneHeader)
                     // Shot is visible if header is expanded OR if the shot itself is being dragged
                     if (header.isExpanded || draggedItemId == item.id) {
-                        displayItems.add(DisplayItem.Shot(shot, scene.number, item.id))
+                        displayItems.add(DisplayItem.Shot(shot, scene.number, item.id, item.durationMinutes))
                     }
                     currentSceneShotCount++
                     
@@ -392,6 +399,7 @@ class DailyScheduleAdapter(
     class ShotViewHolder(val binding: ItemShootDayShotBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.shotTitle.text = "${item.sceneNumber}${item.shot.name} - ${item.shot.size}"
+            binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement} | ${item.durationMinutes} MINS"
             
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected
@@ -400,7 +408,7 @@ class DailyScheduleAdapter(
                 if (isSelectionMode) {
                     listener.onItemLongClick(ScheduleItemModel(id = item.originalId))
                 } else {
-                    // Normal click if any
+                    listener.onShotClick(ScheduleItemModel(id = item.originalId, shotId = item.shot.id))
                 }
             }
             
@@ -433,6 +441,8 @@ class DailyScheduleAdapter(
             binding.root.setOnClickListener {
                 if (isSelectionMode) {
                     listener.onItemLongClick(item)
+                } else {
+                    listener.onBreakClick(item)
                 }
             }
             

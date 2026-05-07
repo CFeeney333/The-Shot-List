@@ -4,6 +4,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -181,6 +182,59 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     override fun onSceneClick(item: ScheduleItemModel) {
         invalidateOptionsMenu()
+    }
+
+    override fun onShotClick(item: ScheduleItemModel) {
+        val scheduleItem = currentDayItems.find { it.id == item.id }
+        val shot = project.scenes.flatMap { it.shots }.find { it.id == item.shotId }
+        val scene = project.scenes.find { s -> s.shots.any { it.id == item.shotId } }
+        
+        if (shot != null && scheduleItem != null) {
+            val castNames = if (shot.cast.isNotEmpty()) 
+                "\n\nCast: " + shot.cast.joinToString { it.scriptName }
+            else ""
+
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Scene ${scene?.number ?: ""}${shot.name} Details")
+                .setMessage("Size: ${shot.size}\nMovement: ${shot.movement}\nEst. Time: ${scheduleItem.durationMinutes} mins\n\nDescription: ${shot.description}$castNames")
+                .setPositiveButton("Close", null)
+                .setNeutralButton("Edit Time") { _, _ ->
+                    showEditDurationDialog(scheduleItem)
+                }
+                .show()
+        }
+    }
+
+    override fun onBreakClick(item: ScheduleItemModel) {
+        showEditDurationDialog(item)
+    }
+
+    private fun showEditDurationDialog(item: ScheduleItemModel) {
+        val dialogBinding = DialogAddBreakBinding.inflate(layoutInflater)
+        
+        if (item.type == ScheduleItemType.BREAK) {
+            dialogBinding.titleInputLayout.visibility = View.VISIBLE
+            dialogBinding.editTitle.setText(item.title)
+        } else {
+            // Hide title edit for shots, just show duration
+            dialogBinding.titleInputLayout.visibility = View.GONE
+        }
+        
+        dialogBinding.editDuration.setText(item.durationMinutes.toString())
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(if (item.type == ScheduleItemType.BREAK) "Edit Break" else "Edit Estimated Time")
+            .setView(dialogBinding.root)
+            .setPositiveButton("Save") { _, _ ->
+                if (item.type == ScheduleItemType.BREAK) {
+                    item.title = dialogBinding.editTitle.text.toString()
+                }
+                item.durationMinutes = dialogBinding.editDuration.text.toString().toIntOrNull() ?: 30
+                syncChanges()
+                updateUI()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     override fun onItemLongClick(item: ScheduleItemModel, isBlock: Boolean) {
