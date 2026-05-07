@@ -26,7 +26,7 @@ class DailyScheduleAdapter(
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val displayItems = mutableListOf<DisplayItem>()
-    private val collapsedHeaderIds = mutableSetOf<Long>()
+    private val expandedHeaderIds = mutableSetOf<Long>()
     private var isDragging = false
     private var draggedItemId: Long? = null
 
@@ -92,8 +92,8 @@ class DailyScheduleAdapter(
                     val count = sceneOccurrences.getOrDefault(item.sceneId!!, 0)
                     sceneOccurrences[item.sceneId!!] = count + 1
                     
-                    // A header is expanded if it's not in collapsed list, OR if it's being dragged
-                    val isExpanded = !collapsedHeaderIds.contains(item.id) || draggedItemId == item.id
+                    // A header is expanded if it's in expanded list, OR if it's being dragged
+                    val isExpanded = expandedHeaderIds.contains(item.id) || draggedItemId == item.id
                     
                     displayItems.add(DisplayItem.SceneHeader(
                         id = item.id,
@@ -202,30 +202,33 @@ class DailyScheduleAdapter(
     }
 
     fun toggleHeader(headerId: Long) {
-        if (collapsedHeaderIds.contains(headerId)) {
-            collapsedHeaderIds.remove(headerId)
+        if (expandedHeaderIds.contains(headerId)) {
+            expandedHeaderIds.remove(headerId)
         } else {
-            collapsedHeaderIds.add(headerId)
+            expandedHeaderIds.add(headerId)
         }
         updateDisplayItems()
         notifyDataSetChanged()
     }
 
     fun expandAll() {
-        collapsedHeaderIds.clear()
+        val allHeaderIds = items.filter { it.type == ScheduleItemType.SCENE }.map { it.id }
+        expandedHeaderIds.clear()
+        expandedHeaderIds.addAll(allHeaderIds)
         updateDisplayItems()
         notifyDataSetChanged()
     }
 
     fun collapseAll() {
-        val allHeaderIds = items.filter { it.type == ScheduleItemType.SCENE }.map { it.id }
-        collapsedHeaderIds.clear()
-        collapsedHeaderIds.addAll(allHeaderIds)
+        expandedHeaderIds.clear()
         updateDisplayItems()
         notifyDataSetChanged()
     }
 
-    fun isAllExpanded(): Boolean = collapsedHeaderIds.isEmpty()
+    fun isAllExpanded(): Boolean {
+        val allHeaderIds = items.filter { it.type == ScheduleItemType.SCENE }.map { it.id }
+        return allHeaderIds.isNotEmpty() && expandedHeaderIds.containsAll(allHeaderIds)
+    }
 
     fun refresh() {
         updateDisplayItems()
