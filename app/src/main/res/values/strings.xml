@@ -236,4 +236,6 @@
     <string name="label_shot_specs_format">SIZE: %1$s\nMOVEMENT: %2$s%3$s</string>
     <string name="menu_edit_day">Edit Day Details</string>
     <string name="label_divider">|</string>
+    <string name="menu_move_to_day">Move to Day</string>
+    <string name="title_select_day">Select Day</string>
 </resources>

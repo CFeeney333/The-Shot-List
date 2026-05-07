@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.adapters.DailyScheduleAdapter
 import ie.setu.theshotlist.adapters.DailyScheduleListener
@@ -291,6 +292,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         val toggleExpand = menu.findItem(R.id.item_toggle_expand)
         val selectAll = menu.findItem(R.id.item_select_all)
         val delete = menu.findItem(R.id.item_delete)
+        val move = menu.findItem(R.id.item_move)
         
         val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
         
@@ -300,6 +302,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 toggleExpand.isVisible = false
                 selectAll.isVisible = true
                 delete.isVisible = adapter.selectedItemIds.isNotEmpty()
+                move.isVisible = adapter.selectedItemIds.isNotEmpty()
                 
                 if (adapter.selectedItemIds.size == currentDayItems.size) {
                     selectAll.setIcon(R.drawable.ic_deselect_all)
@@ -410,7 +413,53 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                     .show()
                 true
             }
+            R.id.item_move -> {
+                showDayPickerDialog()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    private fun showDayPickerDialog() {
+        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter ?: return
+        val selectedIds = adapter.selectedItemIds.toList()
+        if (selectedIds.isEmpty()) return
+
+        val otherDays = project.schedule.filter { it.id != shootDay.id }
+        if (otherDays.isEmpty()) {
+            Snackbar.make(binding.root, "No other shoot days available", Snackbar.LENGTH_LONG).show()
+            return
+        }
+
+        val dayStrings = otherDays.map { day ->
+            val dayNumber = project.schedule.indexOf(day) + 1
+            "Day $dayNumber - ${sdf.format(day.date)}"
+        }.toTypedArray()
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.title_select_day)
+            .setItems(dayStrings) { _, which ->
+                val targetDay = otherDays[which]
+                moveItemsToDay(selectedIds, targetDay)
+            }
+            .setNegativeButton(R.string.dialog_negative_cancel, null)
+            .show()
+    }
+
+    private fun moveItemsToDay(itemIds: List<Long>, targetDay: ShootDayModel) {
+        val itemsToMove = project.scheduledItems.filter { itemIds.contains(it.id) }
+        itemsToMove.forEach { it.shootDayId = targetDay.id }
+        
+        app.projects.update(project)
+        
+        // Clear selection and refresh UI
+        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
+        adapter?.clearSelection()
+        updateUI()
+        invalidateOptionsMenu()
+        
+        val targetDayNum = project.schedule.indexOf(targetDay) + 1
+        Snackbar.make(binding.root, "Moved ${itemsToMove.size} items to Day $targetDayNum", Snackbar.LENGTH_LONG).show()
     }
 }

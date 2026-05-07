@@ -22,5 +22,11 @@
         android:icon="@drawable/ic_delete"
         android:title="Delete"
         android:visible="false"
-        app:showAsAction="always" />
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_move"
+        android:icon="@drawable/ic_clapperboard"
+        android:title="@string/menu_move_to_day"
+        android:visible="false"
+        app:showAsAction="ifRoom" />
 </menu>
