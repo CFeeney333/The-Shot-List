@@ -3,7 +3,9 @@ package ie.setu.theshotlist.activities
 import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.adapters.DailyScheduleAdapter
@@ -23,6 +25,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     private lateinit var binding: ActivityShootDayBinding
     private var project = ProjectModel()
     private var shootDay = ShootDayModel()
+    private var currentDayItems = mutableListOf<ScheduleItemModel>()
     lateinit var app: MainApp
     private val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
@@ -73,10 +76,41 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     private fun setupRecyclerView() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
-        binding.recyclerView.adapter = DailyScheduleAdapter(project, getItemsForDay(), this)
+        currentDayItems = project.scheduledItems.filter { it.shootDayId == shootDay.id }.toMutableList()
+        binding.recyclerView.adapter = DailyScheduleAdapter(project, currentDayItems, this)
+
+        val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+            ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
+        ) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                val fromPos = viewHolder.bindingAdapterPosition
+                val toPos = target.bindingAdapterPosition
+                return (recyclerView.adapter as DailyScheduleAdapter).onItemMove(fromPos, toPos)
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
+
+            override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+                super.clearView(recyclerView, viewHolder)
+                syncChanges()
+            }
+        })
+        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
     }
 
-    private fun getItemsForDay() = project.scheduledItems.filter { it.shootDayId == shootDay.id }
+    private fun syncChanges() {
+        // 1. Find the index where this day's items start in the master list
+        // This assumes they are contiguous. If not, we remove and re-add.
+        project.scheduledItems.removeAll { it.shootDayId == shootDay.id }
+        project.scheduledItems.addAll(currentDayItems)
+        app.projects.update(project)
+    }
+
+    private fun getItemsForDay() = currentDayItems
 
     private fun showAddMenu() {
         val options = arrayOf("Add Scenes/Shots", "Add Break")

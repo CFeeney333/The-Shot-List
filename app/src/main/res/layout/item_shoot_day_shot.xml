@@ -34,5 +34,13 @@
             android:textSize="14sp"
             tools:text="Shot 1A - Wide" />
 
+        <ImageView
+            android:id="@+id/dragHandle"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="8dp"
+            android:src="@drawable/ic_drag_handle"
+            android:alpha="0.5" />
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
