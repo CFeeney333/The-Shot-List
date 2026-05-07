@@ -311,6 +311,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 
                 binding.toolbarTitle.text = getString(R.string.label_selected_count, adapter.selectedItemIds.size)
                 binding.toolbarSubtitle.text = ""
+                binding.infoStrip.visibility = View.GONE
                 binding.fab.hide()
             } else {
                 editDay.isVisible = true
@@ -318,6 +319,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 selectAll.isVisible = false
                 delete.isVisible = false
                 
+                binding.infoStrip.visibility = View.VISIBLE
                 if (adapter.isAllExpanded()) {
                     toggleExpand.setIcon(R.drawable.ic_collapse_all)
                     toggleExpand.title = "Collapse All"
@@ -337,6 +339,13 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         val dayNumber = allDays.indexOfFirst { it.id == shootDay.id } + 1
         binding.toolbarTitle.text = getString(R.string.label_day_num, dayNumber)
         binding.toolbarSubtitle.text = sdf.format(shootDay.date).uppercase()
+
+        binding.dayCallTime.text = getString(R.string.label_call_time, shootDay.callTime)
+
+        val dayItems = project.scheduledItems.filter { it.shootDayId == shootDay.id }
+        val sceneCount = dayItems.filter { it.type == ScheduleItemType.SCENE }.map { it.sceneId }.distinct().size
+        val shotCount = dayItems.count { it.type == ScheduleItemType.SCENE && it.shotId != null }
+        binding.dayStats.text = getString(R.string.label_schedule_stats, sceneCount, shotCount)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
