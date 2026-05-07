@@ -1,5 +1,6 @@
 package ie.setu.theshotlist.adapters
 
+import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -456,6 +457,23 @@ class DailyScheduleAdapter(
             
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected
+
+            // Strikethrough logic
+            if (item.shot.isFilmed) {
+                binding.shotTitle.paintFlags = binding.shotTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                binding.root.alpha = 0.5f
+                binding.btnFilmed.setColorFilter(context.getColor(R.color.accent_primary))
+            } else {
+                binding.shotTitle.paintFlags = binding.shotTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                binding.root.alpha = 1.0f
+                binding.btnFilmed.clearColorFilter()
+            }
+
+            binding.btnFilmed.setOnClickListener {
+                listener.onShotToggle(item.shot.id, !item.shot.isFilmed)
+            }
             
             binding.root.setOnClickListener {
                 if (isSelectionMode) {

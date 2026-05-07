@@ -42,10 +42,22 @@
             android:textColor="@color/accent_primary"
             android:textSize="18sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnFilmed"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/imageIcon"
             tools:text="Shot 01" />
+
+        <ImageView
+            android:id="@+id/btnFilmed"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_margin="12dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Mark as filmed"
+            android:padding="4dp"
+            android:src="@drawable/ic_clapperboard"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/imageIcon" />
 
         <TextView
             android:id="@+id/shotDescription"

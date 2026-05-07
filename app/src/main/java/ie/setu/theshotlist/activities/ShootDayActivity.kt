@@ -264,7 +264,15 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onShotToggle(shotId: Long, isDone: Boolean) {
-        // Completion tracking will be added later
+        // Find the shot in the project model and update it
+        project.scenes.forEach { scene ->
+            val shot = scene.shots.find { it.id == shotId }
+            if (shot != null) {
+                shot.isFilmed = isDone
+            }
+        }
+        app.projects.update(project)
+        updateUI()
     }
 
     override fun onStartDrag(viewHolder: RecyclerView.ViewHolder) {

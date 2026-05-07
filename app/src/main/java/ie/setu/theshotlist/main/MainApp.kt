@@ -67,8 +67,8 @@ class MainApp : Application() {
                         location = loc1,
                         timeOfDay = "NIGHT",
                         shots = mutableListOf(
-                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC"),
-                            ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC"),
+                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC", isFilmed = true),
+                            ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC", isFilmed = true),
                             ShotModel(id = 102, name = "A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN"),
                             ShotModel(id = 1021, name = "Ai", description = "INSERT: Van license plate.", size = "CU", movement = "STATIC"),
                             ShotModel(id = 103, name = "B", description = "Close-up of the driver's side mirror, reflecting the vault entrance.", size = "CU", movement = "STATIC"),
