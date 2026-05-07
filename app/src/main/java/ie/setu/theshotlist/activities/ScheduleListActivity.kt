@@ -11,11 +11,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
 import ie.setu.theshotlist.R
+import ie.setu.theshotlist.adapters.BacklogData
 import ie.setu.theshotlist.adapters.ScheduleAdapter
 import ie.setu.theshotlist.adapters.ScheduleListener
 import ie.setu.theshotlist.databinding.ActivityScheduleListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShootDayModel
 import java.text.SimpleDateFormat
 import java.util.*
@@ -105,14 +107,28 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
                 day.callTime.contains(currentSearchText)
             }
         }
+
+        val scheduledShotIds = project.scheduledItems
+            .filter { it.type == ScheduleItemType.SCENE }
+            .mapNotNull { it.shotId }
+            .toSet()
+
+        val unscheduledShots = project.scenes.flatMap { it.shots }.filter { !scheduledShotIds.contains(it.id) }
+        
+        val backlogData = if (unscheduledShots.isNotEmpty()) {
+            // Assume 15 mins per shot if not specified? 
+            // Actually ScheduleItemModel has duration, but these aren't items yet.
+            // Let's just count shots for now.
+            BacklogData(unscheduledShots.size, unscheduledShots.size * 15)
+        } else null
         
         val adapter = binding.recyclerView.adapter as? ScheduleAdapter
         if (adapter == null) {
-            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, this).apply {
+            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, this).apply {
                 this.isSelectionMode = this@ScheduleListActivity.isSelectionMode
             }
         } else {
-            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, this).apply {
+            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, this).apply {
                 this.isSelectionMode = this@ScheduleListActivity.isSelectionMode
                 adapter.selectedDayIds.forEach { this.selectedDayIds.add(it) }
             }
@@ -143,6 +159,14 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
             isSelectionMode = true
         }
         toggleSelection(shootDay)
+    }
+
+    override fun onBacklogClick() {
+        val backlogDay = ShootDayModel(id = -1, callTime = "00:00")
+        val launcherIntent = Intent(this, ShootDayActivity::class.java)
+        launcherIntent.putExtra("project_id", project.id)
+        launcherIntent.putExtra("shoot_day", backlogDay)
+        getClickResult.launch(launcherIntent)
     }
 
     private fun toggleSelection(shootDay: ShootDayModel) {

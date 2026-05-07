@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
+import ie.setu.theshotlist.databinding.ItemBacklogBinding
 import ie.setu.theshotlist.databinding.ItemScheduleDayBinding
 import ie.setu.theshotlist.models.ShootDayModel
 import java.text.SimpleDateFormat
@@ -13,28 +14,54 @@ import java.util.*
 interface ScheduleListener {
     fun onShootDayClick(shootDay: ShootDayModel)
     fun onShootDayLongClick(shootDay: ShootDayModel)
+    fun onBacklogClick()
 }
+
+data class BacklogData(
+    val shotCount: Int,
+    val totalMinutes: Int
+)
 
 class ScheduleAdapter(
     private var shootDays: List<Pair<ShootDayModel, Int>>,
+    private val backlog: BacklogData?,
     private val listener: ScheduleListener
-) : RecyclerView.Adapter<ScheduleAdapter.ViewHolder>() {
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    companion object {
+        private const val VIEW_TYPE_BACKLOG = 0
+        private const val VIEW_TYPE_DAY = 1
+    }
 
     var isSelectionMode = false
     val selectedDayIds = mutableSetOf<Long>()
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val binding = ItemScheduleDayBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return ViewHolder(binding)
+    override fun getItemViewType(position: Int): Int {
+        return if (backlog != null && position == 0) VIEW_TYPE_BACKLOG else VIEW_TYPE_DAY
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val (shootDay, dayNumber) = shootDays[holder.bindingAdapterPosition]
-        val isSelected = selectedDayIds.contains(shootDay.id)
-        holder.bind(shootDay, dayNumber, listener, isSelectionMode, isSelected)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == VIEW_TYPE_BACKLOG) {
+            val binding = ItemBacklogBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            BacklogViewHolder(binding)
+        } else {
+            val binding = ItemScheduleDayBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            ViewHolder(binding)
+        }
     }
 
-    override fun getItemCount(): Int = shootDays.size
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        if (holder is BacklogViewHolder) {
+            holder.bind(backlog!!, listener)
+        } else if (holder is ViewHolder) {
+            val actualPos = if (backlog != null) position - 1 else position
+            val (shootDay, dayNumber) = shootDays[actualPos]
+            val isSelected = selectedDayIds.contains(shootDay.id)
+            holder.bind(shootDay, dayNumber, listener, isSelectionMode, isSelected)
+        }
+    }
+
+    override fun getItemCount(): Int = shootDays.size + (if (backlog != null) 1 else 0)
 
     fun toggleSelection(dayId: Long) {
         if (selectedDayIds.contains(dayId)) {
@@ -84,6 +111,21 @@ class ScheduleAdapter(
                 true 
             }
             binding.dayCheckBox.setOnClickListener { listener.onShootDayLongClick(shootDay) }
+        }
+    }
+
+    class BacklogViewHolder(private val binding: ItemBacklogBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(backlog: BacklogData, listener: ScheduleListener) {
+            val context = binding.root.context
+            binding.backlogShotCount.text = context.getString(R.string.label_backlog_shots_remaining, backlog.shotCount)
+            
+            val hours = backlog.totalMinutes / 60
+            val mins = backlog.totalMinutes % 60
+            binding.backlogTime.text = context.getString(R.string.label_backlog_est_time, hours, mins)
+
+            binding.root.setOnClickListener { listener.onBacklogClick() }
         }
     }
 }

@@ -65,6 +65,7 @@
                 tools:text="CALL: 08:00" />
 
             <TextView
+                android:id="@+id/divider1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"
@@ -82,6 +83,7 @@
                 tools:text="4 SCENES | 12 SHOTS" />
 
             <TextView
+                android:id="@+id/divider2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="8dp"

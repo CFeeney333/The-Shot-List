@@ -27,7 +27,8 @@ class DailyScheduleAdapter(
     private val project: ProjectModel,
     private val items: MutableList<ScheduleItemModel>,
     private val callTime: String,
-    private val listener: DailyScheduleListener
+    private val listener: DailyScheduleListener,
+    private val isBacklog: Boolean = false
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val displayItems = mutableListOf<DisplayItem>()
@@ -365,15 +366,15 @@ class DailyScheduleAdapter(
             }
             is ShotViewHolder -> {
                 val shot = item as DisplayItem.Shot
-                holder.bind(shot, listener, isSelectionMode, selectedItemIds.contains(shot.item.id))
+                holder.bind(shot, this, listener, isSelectionMode, selectedItemIds.contains(shot.item.id))
             }
             is BreakViewHolder -> {
                 val brk = item as DisplayItem.Break
-                holder.bind(brk.item, brk.startTime, listener, isSelectionMode, selectedItemIds.contains(brk.item.id))
+                holder.bind(brk.item, brk.startTime, this, listener, isSelectionMode, selectedItemIds.contains(brk.item.id))
             }
             is NoteViewHolder -> {
                 val note = item as DisplayItem.Note
-                holder.bind(note.item, listener, isSelectionMode, selectedItemIds.contains(note.item.id))
+                holder.bind(note.item, this, listener, isSelectionMode, selectedItemIds.contains(note.item.id))
             }
         }
     }
@@ -400,8 +401,13 @@ class DailyScheduleAdapter(
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
             
-            binding.startTime.text = item.startTime
-            binding.duration.text = "${item.totalDuration}m"
+            if (adapter.isBacklog) {
+                binding.timeColumn.visibility = View.GONE
+            } else {
+                binding.timeColumn.visibility = View.VISIBLE
+                binding.startTime.text = item.startTime
+                binding.duration.text = "${item.totalDuration}m"
+            }
 
             binding.expandIcon.visibility = View.VISIBLE
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
@@ -437,29 +443,41 @@ class DailyScheduleAdapter(
                 listener.onItemLongClick(ScheduleItemModel(id = item.id), isBlock = true)
             }
 
-            binding.dragHandle.setOnTouchListener { _, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                    listener.onStartDrag(this)
+            if (adapter.isBacklog) {
+                binding.dragHandle.visibility = View.GONE
+            } else {
+                binding.dragHandle.visibility = View.VISIBLE
+                binding.dragHandle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                        listener.onStartDrag(this)
+                    }
+                    false
                 }
-                false
             }
         }
     }
 
     class ShotViewHolder(val binding: ItemShootDayShotBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
+        fun bind(item: DisplayItem.Shot, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
             binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, item.shot.name) + " - ${item.shot.size}"
             binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement}"
             
-            binding.startTime.text = item.startTime
-            binding.duration.text = "${item.item.durationMinutes}m"
+            if (adapter.isBacklog) {
+                binding.timeColumn.visibility = View.GONE
+                binding.btnFilmed.visibility = View.GONE
+            } else {
+                binding.timeColumn.visibility = View.VISIBLE
+                binding.btnFilmed.visibility = View.VISIBLE
+                binding.startTime.text = item.startTime
+                binding.duration.text = "${item.item.durationMinutes}m"
+            }
             
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected
 
             // Strikethrough logic
-            if (item.shot.isFilmed) {
+            if (item.shot.isFilmed && !adapter.isBacklog) {
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 binding.root.alpha = 0.5f
@@ -492,20 +510,31 @@ class DailyScheduleAdapter(
                 listener.onItemLongClick(item.item)
             }
 
-            binding.dragHandle.setOnTouchListener { _, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                    listener.onStartDrag(this)
+            if (adapter.isBacklog) {
+                binding.dragHandle.visibility = View.GONE
+            } else {
+                binding.dragHandle.visibility = View.VISIBLE
+                binding.dragHandle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                        listener.onStartDrag(this)
+                    }
+                    false
                 }
-                false
             }
         }
     }
 
     class BreakViewHolder(val binding: ItemShootDayBreakBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ScheduleItemModel, startTime: String, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
+        fun bind(item: ScheduleItemModel, startTime: String, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.breakTitle.text = "--- ${item.title.uppercase()} ---"
-            binding.startTime.text = startTime
-            binding.duration.text = "${item.durationMinutes}m"
+            
+            if (adapter.isBacklog) {
+                binding.timeColumn.visibility = View.GONE
+            } else {
+                binding.timeColumn.visibility = View.VISIBLE
+                binding.startTime.text = startTime
+                binding.duration.text = "${item.durationMinutes}m"
+            }
             
             binding.breakCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.breakCheckbox.isChecked = isSelected
@@ -527,17 +556,22 @@ class DailyScheduleAdapter(
                 listener.onItemLongClick(item)
             }
 
-            binding.dragHandle.setOnTouchListener { _, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                    listener.onStartDrag(this)
+            if (adapter.isBacklog) {
+                binding.dragHandle.visibility = View.GONE
+            } else {
+                binding.dragHandle.visibility = View.VISIBLE
+                binding.dragHandle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                        listener.onStartDrag(this)
+                    }
+                    false
                 }
-                false
             }
         }
     }
 
     class NoteViewHolder(val binding: ie.setu.theshotlist.databinding.ItemShootDayNoteBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ScheduleItemModel, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
+        fun bind(item: ScheduleItemModel, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.noteTitle.text = item.title
             
             binding.noteCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
@@ -560,11 +594,16 @@ class DailyScheduleAdapter(
                 listener.onItemLongClick(item)
             }
 
-            binding.dragHandle.setOnTouchListener { _, event ->
-                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
-                    listener.onStartDrag(this)
+            if (adapter.isBacklog) {
+                binding.dragHandle.visibility = View.GONE
+            } else {
+                binding.dragHandle.visibility = View.VISIBLE
+                binding.dragHandle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                        listener.onStartDrag(this)
+                    }
+                    false
                 }
-                false
             }
         }
     }

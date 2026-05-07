@@ -240,4 +240,8 @@
     <string name="title_select_day">Select Day</string>
     <string name="label_filmed">Filmed</string>
     <string name="label_scheduled">Scheduled</string>
+    <string name="label_backlog">THE BACKLOG</string>
+    <string name="label_backlog_shots_remaining">%1$d SHOTS REMAINING</string>
+    <string name="label_backlog_est_time">EST. TIME: %1$dh %2$dm</string>
+    <string name="content_description_expand">Expand</string>
 </resources>
