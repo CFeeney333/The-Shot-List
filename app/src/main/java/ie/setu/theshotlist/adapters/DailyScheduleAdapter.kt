@@ -398,7 +398,8 @@ class DailyScheduleAdapter(
 
     class ShotViewHolder(val binding: ItemShootDayShotBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
-            binding.shotTitle.text = "${item.sceneNumber}${item.shot.name} - ${item.shot.size}"
+            val context = binding.root.context
+            binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, item.shot.name) + " - ${item.shot.size}"
             binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement} | ${item.durationMinutes} MINS"
             
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
