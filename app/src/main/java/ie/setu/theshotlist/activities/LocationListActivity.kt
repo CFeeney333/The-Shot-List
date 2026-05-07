@@ -59,9 +59,9 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
         if (isSelectionMode) {
             toggleSelection(location)
         } else {
-            val launcherIntent = Intent(this, LocationActivity::class.java)
+            val launcherIntent = Intent(this, LocationViewActivity::class.java)
             launcherIntent.putExtra("project_id", project.id)
-            launcherIntent.putExtra("location_edit", location)
+            launcherIntent.putExtra("location", location)
             refreshLauncher.launch(launcherIntent)
         }
     }

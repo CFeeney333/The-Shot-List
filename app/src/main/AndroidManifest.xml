@@ -60,16 +60,25 @@
             android:name=".activities.LocationActivity"
             android:exported="false" />
         <activity
+            android:name=".activities.LocationViewActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.CastListActivity"
             android:exported="false" />
         <activity
             android:name=".activities.CastActivity"
             android:exported="false" />
         <activity
+            android:name=".activities.CastViewActivity"
+            android:exported="false" />
+        <activity
             android:name=".activities.CrewListActivity"
             android:exported="false" />
         <activity
             android:name=".activities.CrewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CrewViewActivity"
             android:exported="false" />
         <activity
             android:name=".activities.ScheduleListActivity"

@@ -119,8 +119,8 @@ class CastListActivity : AppCompatActivity(), CastListener {
         if (isSelectionMode) {
             toggleSelection(cast)
         } else {
-            val launcherIntent = Intent(this, CastActivity::class.java)
-            launcherIntent.putExtra("cast_edit", cast)
+            val launcherIntent = Intent(this, CastViewActivity::class.java)
+            launcherIntent.putExtra("cast", cast)
             launcherIntent.putExtra("project", project)
             getResult.launch(launcherIntent)
         }

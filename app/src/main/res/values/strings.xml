@@ -248,4 +248,14 @@
     <string name="label_size">SIZE</string>
     <string name="label_movement">MOVEMENT</string>
     <string name="content_description_edit_shot">Edit Shot</string>
+    <string name="label_height_format">%1$dcm</string>
+    <string name="label_age">AGE</string>
+    <string name="label_gender">GENDER</string>
+    <string name="label_height">HEIGHT</string>
+    <string name="label_contact_info">CONTACT INFORMATION</string>
+    <string name="content_description_edit_cast">Edit Cast Member</string>
+    <string name="content_description_edit_crew">Edit Crew Member</string>
+    <string name="label_not_provided">Not provided</string>
+    <string name="label_coordinates">COORDINATES</string>
+    <string name="content_description_edit_location">Edit Location</string>
 </resources>

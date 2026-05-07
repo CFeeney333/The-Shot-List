@@ -118,8 +118,8 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
         if (isSelectionMode) {
             toggleSelection(crew)
         } else {
-            val launcherIntent = Intent(this, CrewActivity::class.java)
-            launcherIntent.putExtra("crew_edit", crew)
+            val launcherIntent = Intent(this, CrewViewActivity::class.java)
+            launcherIntent.putExtra("crew", crew)
             launcherIntent.putExtra("project", project)
             getResult.launch(launcherIntent)
         }
