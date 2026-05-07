@@ -24,16 +24,33 @@
             android:buttonTint="@color/accent_primary"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/shotTitle"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:fontFamily="monospace"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            tools:text="Shot 1A - Wide" />
+            android:orientation="vertical"
+            android:layout_marginStart="8dp">
+
+            <TextView
+                android:id="@+id/shotTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="1A - Medium Shot" />
+
+            <TextView
+                android:id="@+id/shotSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="@color/accent_primary"
+                android:textSize="11sp"
+                tools:text="MS | STATIC | 45 MINS" />
+
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/dragHandle"

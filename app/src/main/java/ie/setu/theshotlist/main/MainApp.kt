@@ -188,25 +188,25 @@ class MainApp : Application() {
                 ),
                 scheduledItems = mutableListOf(
                     // Day 1: The Heist Setup & Exterior
-                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101),  // District Wide
-                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011), // Street Sign
-                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102),  // Van Arrival
-                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1021), // License Plate
+                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101, durationMinutes = 45),  // District Wide
+                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011, durationMinutes = 15), // Street Sign
+                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102, durationMinutes = 30),  // Van Arrival
+                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1021, durationMinutes = 10), // License Plate
                     ScheduleItemModel(id = 5, shootDayId = 1, type = ScheduleItemType.BREAK, title = "COFFEE BREAK", durationMinutes = 15),
-                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 103),  // Mirror Reflection
-                    ScheduleItemModel(id = 7, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 104),  // Side Door
-                    ScheduleItemModel(id = 8, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 105),  // Boots on Pavement
+                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 103, durationMinutes = 20),  // Mirror Reflection
+                    ScheduleItemModel(id = 7, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 104, durationMinutes = 25),  // Side Door
+                    ScheduleItemModel(id = 8, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 105, durationMinutes = 20),  // Boots on Pavement
                     
                     ScheduleItemModel(id = 9, shootDayId = 1, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
                     
                     // Afternoon: Move to Interior Van
-                    ScheduleItemModel(id = 10, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201), // Master Team
-                    ScheduleItemModel(id = 11, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202), // Jax CU
-                    ScheduleItemModel(id = 12, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 2021),// Jax Insert
-                    ScheduleItemModel(id = 13, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 203), // Leo CU
-                    ScheduleItemModel(id = 14, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 204), // OTS Tablet
-                    ScheduleItemModel(id = 15, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 205), // Handheld Tension
-                    ScheduleItemModel(id = 16, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 206), // Timer CU
+                    ScheduleItemModel(id = 10, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201, durationMinutes = 90), // Master Team
+                    ScheduleItemModel(id = 11, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202, durationMinutes = 30), // Jax CU
+                    ScheduleItemModel(id = 12, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 2021, durationMinutes = 15),// Jax Insert
+                    ScheduleItemModel(id = 13, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 203, durationMinutes = 30), // Leo CU
+                    ScheduleItemModel(id = 14, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 204, durationMinutes = 20), // OTS Tablet
+                    ScheduleItemModel(id = 15, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 205, durationMinutes = 45), // Handheld Tension
+                    ScheduleItemModel(id = 16, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 206, durationMinutes = 15), // Timer CU
 
                     // End of Day 1: Prep for Day 2 Vault Entrance
                     ScheduleItemModel(id = 17, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301), // Alley Approach

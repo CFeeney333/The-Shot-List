@@ -72,6 +72,7 @@ class DailyScheduleAdapter(
             val sceneNumber: Int, 
             val locationName: String, 
             val shotCount: Int,
+            val totalDuration: Int = 0,
             val isContinuation: Boolean = false,
             val isExpanded: Boolean = true
         ) : DisplayItem()
@@ -89,6 +90,7 @@ class DailyScheduleAdapter(
         
         var currentSceneId: Long? = null
         var currentSceneShotCount = 0
+        var currentSceneDuration = 0
         var headerIndex = -1
 
         for (i in items.indices) {
@@ -111,11 +113,13 @@ class DailyScheduleAdapter(
                         sceneNumber = scene?.number ?: 0,
                         locationName = scene?.location?.name ?: "Unknown",
                         shotCount = 0,
+                        totalDuration = 0,
                         isContinuation = count > 0,
                         isExpanded = isExpanded
                     ))
                     headerIndex = displayItems.size - 1
                     currentSceneShotCount = 0
+                    currentSceneDuration = 0
                 }
 
                 val scene = project.scenes.find { it.id == item.sceneId }
@@ -127,8 +131,12 @@ class DailyScheduleAdapter(
                         displayItems.add(DisplayItem.Shot(item, shot, scene.number))
                     }
                     currentSceneShotCount++
+                    currentSceneDuration += item.durationMinutes
                     
-                    displayItems[headerIndex] = header.copy(shotCount = currentSceneShotCount)
+                    displayItems[headerIndex] = header.copy(
+                        shotCount = currentSceneShotCount,
+                        totalDuration = currentSceneDuration
+                    )
                 }
             } else {
                 displayItems.add(DisplayItem.Break(item))
@@ -350,7 +358,7 @@ class DailyScheduleAdapter(
         fun bind(item: DisplayItem.SceneHeader, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, selectionState: Int) {
             val title = "SCENE ${item.sceneNumber}${if (item.isContinuation) " (CONT.)" else ""}"
             binding.sceneTitle.text = title
-            binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
+            binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS | ${item.totalDuration} MINS"
             
             binding.expandIcon.visibility = View.VISIBLE
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
