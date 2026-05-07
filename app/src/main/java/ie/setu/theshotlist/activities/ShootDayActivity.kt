@@ -56,7 +56,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowTitleEnabled(false)
 
-        setupRecyclerView()
+        initRecyclerView()
         updateUI()
 
         binding.fab.setOnClickListener {
@@ -71,10 +71,12 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         binding.toolbarTitle.text = getString(R.string.label_day_num, dayNumber)
         binding.toolbarSubtitle.text = sdf.format(shootDay.date).uppercase()
         
+        currentDayItems.clear()
+        currentDayItems.addAll(project.scheduledItems.filter { it.shootDayId == shootDay.id })
         (binding.recyclerView.adapter as? DailyScheduleAdapter)?.refresh()
     }
 
-    private fun setupRecyclerView() {
+    private fun initRecyclerView() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         currentDayItems = project.scheduledItems.filter { it.shootDayId == shootDay.id }.toMutableList()
         binding.recyclerView.adapter = DailyScheduleAdapter(project, currentDayItems, this)
@@ -82,10 +84,6 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
         ) {
-            private var lastHoverPosition = -1
-            private var hoverRunnable: Runnable? = null
-            private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-
             override fun onMove(
                 recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
@@ -93,17 +91,6 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
             ): Boolean {
                 val fromPos = viewHolder.bindingAdapterPosition
                 val toPos = target.bindingAdapterPosition
-                
-                // Hover logic for expansion
-                if (toPos != lastHoverPosition) {
-                    lastHoverPosition = toPos
-                    hoverRunnable?.let { handler.removeCallbacks(it) }
-                    hoverRunnable = Runnable {
-                        (recyclerView.adapter as? DailyScheduleAdapter)?.onHoverHeader(toPos)
-                    }
-                    handler.postDelayed(hoverRunnable!!, 800)
-                }
-                
                 return (recyclerView.adapter as DailyScheduleAdapter).onItemMove(fromPos, toPos)
             }
 
@@ -120,8 +107,6 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
             override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(recyclerView, viewHolder)
-                hoverRunnable?.let { handler.removeCallbacks(it) }
-                lastHoverPosition = -1
                 (binding.recyclerView.adapter as? DailyScheduleAdapter)?.onDragEnd()
                 syncChanges()
             }
@@ -164,7 +149,6 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 }
             }
             app.projects.update(project)
-            setupRecyclerView()
             updateUI()
         }
         dialog.show(supportFragmentManager, ScenePickerDialog.TAG)
@@ -187,7 +171,6 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 )
                 project.scheduledItems.add(newItem)
                 app.projects.update(project)
-                setupRecyclerView()
                 updateUI()
             }
             .setNegativeButton("Cancel", null)
