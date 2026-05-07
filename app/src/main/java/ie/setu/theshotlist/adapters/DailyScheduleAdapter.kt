@@ -26,9 +26,36 @@ class DailyScheduleAdapter(
 
     private val displayItems = mutableListOf<DisplayItem>()
     private val collapsedHeaderIds = mutableSetOf<Long>()
+    private var isDragging = false
+    private var draggedItemId: Long? = null
 
     init {
+        setHasStableIds(true)
         updateDisplayItems()
+    }
+
+    override fun getItemId(position: Int): Long {
+        return when (val item = displayItems[position]) {
+            is DisplayItem.SceneHeader -> item.id
+            is DisplayItem.Shot -> item.originalId
+            is DisplayItem.Break -> item.item.id
+        }
+    }
+    
+    fun onDragStart(id: Long?) {
+        isDragging = true
+        draggedItemId = id
+    }
+
+    fun onDragEnd() {
+        isDragging = false
+        draggedItemId = null
+        updateDisplayItems()
+        notifyDataSetChanged()
+    }
+    
+    fun onHoverHeader(position: Int) {
+        // Removed automatic expansion on hover to prevent crashes during drag
     }
 
     sealed class DisplayItem {
@@ -64,7 +91,8 @@ class DailyScheduleAdapter(
                     val count = sceneOccurrences.getOrDefault(item.sceneId!!, 0)
                     sceneOccurrences[item.sceneId!!] = count + 1
                     
-                    val isExpanded = !collapsedHeaderIds.contains(item.id)
+                    // A header is expanded if it's not in collapsed list, OR if it's being dragged
+                    val isExpanded = !collapsedHeaderIds.contains(item.id) || draggedItemId == item.id
                     
                     displayItems.add(DisplayItem.SceneHeader(
                         id = item.id,
@@ -82,13 +110,13 @@ class DailyScheduleAdapter(
                 val scene = project.scenes.find { it.id == item.sceneId }
                 val shot = scene?.shots?.find { it.id == item.shotId }
                 if (shot != null) {
-                    val isExpanded = (displayItems[headerIndex] as DisplayItem.SceneHeader).isExpanded
-                    if (isExpanded) {
+                    val header = (displayItems[headerIndex] as DisplayItem.SceneHeader)
+                    // Shot is visible if header is expanded OR if the shot itself is being dragged
+                    if (header.isExpanded || draggedItemId == item.id) {
                         displayItems.add(DisplayItem.Shot(shot, scene.number, item.id))
                     }
                     currentSceneShotCount++
                     
-                    val header = displayItems[headerIndex] as DisplayItem.SceneHeader
                     displayItems[headerIndex] = header.copy(shotCount = currentSceneShotCount)
                 }
             } else {
@@ -99,65 +127,76 @@ class DailyScheduleAdapter(
     }
 
     fun onItemMove(fromPosition: Int, toPosition: Int): Boolean {
-        val fromItem = displayItems[fromPosition]
-        val toItem = displayItems[toPosition]
+        val fromItem = displayItems.getOrNull(fromPosition) ?: return false
+        val toItem = displayItems.getOrNull(toPosition) ?: return false
 
-        // 1. Identify the items to move
+        // 1. Identify items to move in 'items' (the source of truth)
         val itemsToMove = mutableListOf<ScheduleItemModel>()
         if (fromItem is DisplayItem.SceneHeader) {
-            // Find all items in the original list that belong to this block
             val startIndex = items.indexOfFirst { it.id == fromItem.id }
-            if (startIndex == -1) return false
-            
-            itemsToMove.add(items[startIndex])
-            for (i in startIndex + 1 until items.size) {
-                if (items[i].type == ScheduleItemType.SCENE && items[i].sceneId == fromItem.sceneId) {
-                    itemsToMove.add(items[i])
-                } else {
-                    break
+            if (startIndex != -1) {
+                val sceneId = fromItem.sceneId
+                itemsToMove.add(items[startIndex])
+                // Add all subsequent shots of the same scene block
+                for (i in startIndex + 1 until items.size) {
+                    if (items[i].type == ScheduleItemType.SCENE && items[i].sceneId == sceneId) {
+                        itemsToMove.add(items[i])
+                    } else break
                 }
             }
         } else {
-            val fromRealId = when(fromItem) {
+            val fromRealId = when (fromItem) {
                 is DisplayItem.Shot -> fromItem.originalId
                 is DisplayItem.Break -> fromItem.item.id
-                else -> return false
+                else -> -1L
             }
-            val originalIndex = items.indexOfFirst { it.id == fromRealId }
-            if (originalIndex != -1) itemsToMove.add(items[originalIndex])
+            val idx = items.indexOfFirst { it.id == fromRealId }
+            if (idx != -1) itemsToMove.add(items[idx])
         }
 
         if (itemsToMove.isEmpty()) return false
 
-        // 2. Identify where they should land
-        val toRealId = when(toItem) {
+        // 2. Identify target position in 'items'
+        val toRealId = when (toItem) {
             is DisplayItem.Shot -> toItem.originalId
             is DisplayItem.Break -> toItem.item.id
             is DisplayItem.SceneHeader -> toItem.id
         }
 
-        var toIndex = items.indexOfFirst { it.id == toRealId }
-        if (toIndex == -1) return false
+        // Check if we're moving outside our own block
+        val isInternalMove = itemsToMove.any { it.id == toRealId }
+        
+        if (!isInternalMove) {
+            var toIndex = items.indexOfFirst { it.id == toRealId }
+            if (toIndex != -1) {
+                items.removeAll(itemsToMove)
+                // Re-find toIndex after removal
+                toIndex = items.indexOfFirst { it.id == toRealId }
+                
+                if (toPosition > fromPosition) {
+                    // If moving down onto a header, move past its whole block
+                    if (toItem is DisplayItem.SceneHeader) {
+                        while (toIndex + 1 < items.size && 
+                               items[toIndex + 1].type == ScheduleItemType.SCENE && 
+                               items[toIndex + 1].sceneId == toItem.sceneId) {
+                            toIndex++
+                        }
+                    }
+                    toIndex++
+                }
+                
+                if (toIndex < 0) toIndex = 0
+                if (toIndex > items.size) toIndex = items.size
+                items.addAll(toIndex, itemsToMove)
+            }
+        }
 
-        // Adjustment: if moving down, the target index shifts
-        // val fromIndex = items.indexOfFirst { it.id == itemsToMove.first().id }
-        
-        // Remove items
-        items.removeAll(itemsToMove)
-        
-        // Find new toIndex after removal
-        toIndex = items.indexOfFirst { it.id == toRealId }
-        
-        // If we dropped onto an item, decide if we go before or after
-        if (toPosition > fromPosition) toIndex++ 
-        
-        if (toIndex < 0) toIndex = 0
-        if (toIndex > items.size) toIndex = items.size
+        // 3. Update displayItems manually to keep size constant and animation smooth
+        val movingDisplayItem = displayItems.removeAt(fromPosition)
+        displayItems.add(toPosition, movingDisplayItem)
 
-        items.addAll(toIndex, itemsToMove)
-        
-        updateDisplayItems()
-        notifyDataSetChanged()
+        // 4. Notify RecyclerView of the move
+        notifyItemMoved(fromPosition, toPosition)
         return true
     }
 

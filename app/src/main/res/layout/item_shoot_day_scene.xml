@@ -51,5 +51,15 @@
             app:tint="@color/border_primary"
             android:contentDescription="Expand Scene" />
 
+        <ImageView
+            android:id="@+id/dragHandle"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="8dp"
+            android:src="@drawable/ic_drag_handle"
+            app:tint="@color/border_primary"
+            android:alpha="0.5"
+            android:contentDescription="Drag Handle" />
+
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

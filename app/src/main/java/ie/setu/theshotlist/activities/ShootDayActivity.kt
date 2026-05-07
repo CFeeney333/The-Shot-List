@@ -82,6 +82,10 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
         ) {
+            private var lastHoverPosition = -1
+            private var hoverRunnable: Runnable? = null
+            private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
             override fun onMove(
                 recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
@@ -89,13 +93,36 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
             ): Boolean {
                 val fromPos = viewHolder.bindingAdapterPosition
                 val toPos = target.bindingAdapterPosition
+                
+                // Hover logic for expansion
+                if (toPos != lastHoverPosition) {
+                    lastHoverPosition = toPos
+                    hoverRunnable?.let { handler.removeCallbacks(it) }
+                    hoverRunnable = Runnable {
+                        (recyclerView.adapter as? DailyScheduleAdapter)?.onHoverHeader(toPos)
+                    }
+                    handler.postDelayed(hoverRunnable!!, 800)
+                }
+                
                 return (recyclerView.adapter as DailyScheduleAdapter).onItemMove(fromPos, toPos)
+            }
+
+            override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+                super.onSelectedChanged(viewHolder, actionState)
+                if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                    val pos = viewHolder?.bindingAdapterPosition ?: -1
+                    val id = if (pos != -1) binding.recyclerView.adapter?.getItemId(pos) else null
+                    (binding.recyclerView.adapter as? DailyScheduleAdapter)?.onDragStart(id)
+                }
             }
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
 
             override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
                 super.clearView(recyclerView, viewHolder)
+                hoverRunnable?.let { handler.removeCallbacks(it) }
+                lastHoverPosition = -1
+                (binding.recyclerView.adapter as? DailyScheduleAdapter)?.onDragEnd()
                 syncChanges()
             }
         })
