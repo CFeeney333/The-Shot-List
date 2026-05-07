@@ -29,6 +29,8 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     lateinit var app: MainApp
     private val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
+    private lateinit var itemTouchHelper: ItemTouchHelper
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityShootDayBinding.inflate(layoutInflater)
@@ -81,9 +83,11 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         currentDayItems = project.scheduledItems.filter { it.shootDayId == shootDay.id }.toMutableList()
         binding.recyclerView.adapter = DailyScheduleAdapter(project, currentDayItems, this)
 
-        val itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+        itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
         ) {
+            override fun isLongPressDragEnabled(): Boolean = false
+
             override fun onMove(
                 recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
@@ -184,6 +188,10 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     override fun onShotToggle(shotId: Long, isDone: Boolean) {
         // Completion tracking will be added later
+    }
+
+    override fun onStartDrag(viewHolder: RecyclerView.ViewHolder) {
+        itemTouchHelper.startDrag(viewHolder)
     }
 
     override fun onSupportNavigateUp(): Boolean {

@@ -16,6 +16,7 @@ import ie.setu.theshotlist.models.ShotModel
 interface DailyScheduleListener {
     fun onSceneClick(item: ScheduleItemModel)
     fun onShotToggle(shotId: Long, isDone: Boolean)
+    fun onStartDrag(viewHolder: RecyclerView.ViewHolder)
 }
 
 class DailyScheduleAdapter(
@@ -233,16 +234,16 @@ class DailyScheduleAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = displayItems[position]
         when (holder) {
-            is SceneViewHolder -> holder.bind((item as DisplayItem.SceneHeader), this)
+            is SceneViewHolder -> holder.bind((item as DisplayItem.SceneHeader), this, listener)
             is ShotViewHolder -> holder.bind((item as DisplayItem.Shot), listener)
-            is BreakViewHolder -> holder.bind((item as DisplayItem.Break).item)
+            is BreakViewHolder -> holder.bind((item as DisplayItem.Break).item, listener)
         }
     }
 
     override fun getItemCount(): Int = displayItems.size
 
     class SceneViewHolder(val binding: ItemShootDaySceneBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: DisplayItem.SceneHeader, adapter: DailyScheduleAdapter) {
+        fun bind(item: DisplayItem.SceneHeader, adapter: DailyScheduleAdapter, listener: DailyScheduleListener) {
             val title = "SCENE ${item.sceneNumber}${if (item.isContinuation) " (CONT.)" else ""}"
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
@@ -251,20 +252,40 @@ class DailyScheduleAdapter(
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
             
             binding.root.setOnClickListener { adapter.toggleHeader(item.id) }
+
+            binding.dragHandle.setOnTouchListener { _, event ->
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                    listener.onStartDrag(this)
+                }
+                false
+            }
         }
     }
 
     class ShotViewHolder(val binding: ItemShootDayShotBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener) {
             binding.shotTitle.text = "${item.sceneNumber}${item.shot.name} - ${item.shot.size}"
-            // Logic for completion will be added later as requested
+            
+            binding.dragHandle.setOnTouchListener { _, event ->
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                    listener.onStartDrag(this)
+                }
+                false
+            }
         }
     }
 
     class BreakViewHolder(val binding: ItemShootDayBreakBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ScheduleItemModel) {
+        fun bind(item: ScheduleItemModel, listener: DailyScheduleListener) {
             val context = binding.root.context
             binding.breakTitle.text = context.getString(R.string.label_break_format, item.title.uppercase(), item.durationMinutes)
+            
+            binding.dragHandle.setOnTouchListener { _, event ->
+                if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+                    listener.onStartDrag(this)
+                }
+                false
+            }
         }
     }
 }

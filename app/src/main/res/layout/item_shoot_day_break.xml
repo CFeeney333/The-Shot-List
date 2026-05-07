@@ -10,16 +10,33 @@
     android:layout_marginVertical="4dp"
     app:cardBackgroundColor="@color/studio_surface">
 
-    <TextView
-        android:id="@+id/breakTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp"
-        android:gravity="center"
-        android:fontFamily="monospace"
-        android:textColor="@color/accent_primary"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        tools:text="--- LUNCH (60 MINS) ---" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/breakTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:fontFamily="monospace"
+            android:textColor="@color/accent_primary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="--- LUNCH (60 MINS) ---" />
+
+        <ImageView
+            android:id="@+id/dragHandle"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_drag_handle"
+            android:alpha="0.5"
+            app:tint="@color/accent_primary" />
+
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>
