@@ -44,7 +44,7 @@ class DailyScheduleAdapter(
                     displayItems.add(DisplayItem.SceneHeader(item))
                     if (item.isExpanded) {
                         val scene = project.scenes.find { it.id == item.sceneId }
-                        scene?.shots?.forEach { 
+                        scene?.shots?.filter { item.selectedShotIds.contains(it.id) }?.forEach {
                             displayItems.add(DisplayItem.Shot(it, scene.number))
                         }
                     }

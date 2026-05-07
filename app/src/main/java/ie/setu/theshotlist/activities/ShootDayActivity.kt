@@ -73,11 +73,13 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     private fun setupRecyclerView() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
-        binding.recyclerView.adapter = DailyScheduleAdapter(project, shootDay.items, this)
+        binding.recyclerView.adapter = DailyScheduleAdapter(project, getItemsForDay(), this)
     }
 
+    private fun getItemsForDay() = project.scheduledItems.filter { it.shootDayId == shootDay.id }
+
     private fun showAddMenu() {
-        val options = arrayOf("Add Scene", "Add Break")
+        val options = arrayOf("Add Scenes/Shots", "Add Break")
         MaterialAlertDialogBuilder(this)
             .setTitle("Add to Schedule")
             .setItems(options) { _, which ->
@@ -87,21 +89,22 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     private fun showScenePicker() {
-        val scenes = project.scenes.map { "Scene ${it.number}: ${it.location.name}" }.toTypedArray()
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Select Scene")
-            .setItems(scenes) { _, which ->
-                val selectedScene = project.scenes[which]
+        val dialog = ScenePickerDialog(project) { selected ->
+            selected.forEach { (sceneId, shotIds) ->
                 val newItem = ScheduleItemModel(
-                    id = System.currentTimeMillis(),
+                    id = System.currentTimeMillis() + shotIds.first(),
+                    shootDayId = shootDay.id,
                     type = ScheduleItemType.SCENE,
-                    sceneId = selectedScene.id
+                    sceneId = sceneId,
+                    selectedShotIds = shotIds.toMutableList()
                 )
-                shootDay.items.add(newItem)
-                app.projects.update(project)
-                updateUI()
+                project.scheduledItems.add(newItem)
             }
-            .show()
+            app.projects.update(project)
+            setupRecyclerView() // Re-setup to update the adapter's list
+            updateUI()
+        }
+        dialog.show(supportFragmentManager, ScenePickerDialog.TAG)
     }
 
     private fun showBreakDialog() {
@@ -114,12 +117,14 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 val duration = dialogBinding.editDuration.text.toString().toIntOrNull() ?: 30
                 val newItem = ScheduleItemModel(
                     id = System.currentTimeMillis(),
+                    shootDayId = shootDay.id,
                     type = ScheduleItemType.BREAK,
                     title = title,
                     durationMinutes = duration
                 )
-                shootDay.items.add(newItem)
+                project.scheduledItems.add(newItem)
                 app.projects.update(project)
+                setupRecyclerView()
                 updateUI()
             }
             .setNegativeButton("Cancel", null)
