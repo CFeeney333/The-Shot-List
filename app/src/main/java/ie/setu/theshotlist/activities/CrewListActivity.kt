@@ -109,6 +109,7 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? CrewAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
         loadCrew()
     }

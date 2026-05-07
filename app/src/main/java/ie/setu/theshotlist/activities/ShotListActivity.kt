@@ -110,6 +110,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? ShotAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
     }
 

@@ -123,6 +123,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? SceneAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
     }
 

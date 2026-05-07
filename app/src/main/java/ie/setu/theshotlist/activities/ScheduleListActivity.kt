@@ -139,6 +139,7 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? ScheduleAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateToolbar()
         loadSchedule()
     }

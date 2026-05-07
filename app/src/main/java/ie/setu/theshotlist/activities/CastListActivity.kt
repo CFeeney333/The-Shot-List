@@ -110,6 +110,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? CastAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
         loadCast()
     }
