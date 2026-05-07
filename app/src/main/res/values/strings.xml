@@ -238,4 +238,6 @@
     <string name="label_divider">|</string>
     <string name="menu_move_to_day">Move to Day</string>
     <string name="title_select_day">Select Day</string>
+    <string name="label_filmed">Filmed</string>
+    <string name="label_scheduled">Scheduled</string>
 </resources>

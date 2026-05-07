@@ -8,6 +8,7 @@
     <color name="studio_accent">#CC8400</color> <!-- Technical Muted Amber -->
     <color name="studio_border">#D1D1D1</color>
     <color name="studio_error">#B00020</color>
+    <color name="studio_success">#2E7D32</color> <!-- Material Success Green -->
 
     <!-- Semantic Mappings -->
     <color name="bg_primary">@color/studio_bg</color>
@@ -15,6 +16,7 @@
     <color name="text_secondary">@color/studio_text_secondary</color>
     <color name="border_primary">@color/studio_border</color>
     <color name="accent_primary">@color/studio_accent</color>
+    <color name="success_primary">@color/studio_success</color>
 
     <!-- Legacy / Fallback -->
     <color name="black">#FF000000</color>

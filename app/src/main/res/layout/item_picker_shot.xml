@@ -34,7 +34,7 @@
         android:background="@drawable/sl_box_stroke"
         android:paddingHorizontal="6dp"
         android:paddingVertical="2dp"
-        android:text="Scheduled"
+        android:text="@string/label_scheduled"
         android:textColor="?attr/colorError"
         android:textSize="10sp"
         android:visibility="gone"

@@ -130,9 +130,19 @@ class ScenePickerAdapter(
             
             binding.shotCheckbox.setOnCheckedChangeListener(null)
             
-            if (item.isScheduled) {
+            if (item.shot.isFilmed) {
                 binding.shotCheckbox.isChecked = true
                 binding.shotCheckbox.isEnabled = false
+                binding.scheduledBadge.text = binding.root.context.getString(R.string.label_filmed)
+                binding.scheduledBadge.setTextColor(binding.root.context.getColor(R.color.success_primary))
+                binding.scheduledBadge.visibility = android.view.View.VISIBLE
+                binding.root.alpha = 0.5f
+                binding.root.setOnClickListener(null)
+            } else if (item.isScheduled) {
+                binding.shotCheckbox.isChecked = true
+                binding.shotCheckbox.isEnabled = false
+                binding.scheduledBadge.text = binding.root.context.getString(R.string.label_scheduled)
+                binding.scheduledBadge.setTextColor(binding.root.context.getColor(R.color.studio_error))
                 binding.scheduledBadge.visibility = android.view.View.VISIBLE
                 binding.root.alpha = 0.5f
                 binding.root.setOnClickListener(null)
