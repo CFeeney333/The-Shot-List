@@ -24,6 +24,34 @@
             android:buttonTint="@color/accent_primary"
             android:visibility="gone" />
 
+        <LinearLayout
+            android:id="@+id/timeColumn"
+            android:layout_width="65dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginEnd="12dp">
+
+            <TextView
+                android:id="@+id/startTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="@color/accent_primary"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="13:00" />
+
+            <TextView
+                android:id="@+id/duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="@color/accent_primary"
+                android:textSize="11sp"
+                tools:text="60m" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/breakTitle"
             android:layout_width="0dp"
@@ -34,7 +62,7 @@
             android:textColor="@color/accent_primary"
             android:textSize="12sp"
             android:textStyle="bold"
-            tools:text="--- LUNCH (60 MINS) ---" />
+            tools:text="--- LUNCH ---" />
 
         <ImageView
             android:id="@+id/dragHandle"
