@@ -187,17 +187,33 @@ class MainApp : Application() {
                     ShootDayModel(id = 2, callTime = "08:00")
                 ),
                 scheduledItems = mutableListOf(
-                    // Day 1
-                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101),
-                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011),
-                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
-                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201),
-                    ScheduleItemModel(id = 5, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202),
-                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102), // Split scene!
+                    // Day 1: The Heist Setup & Exterior
+                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101),  // District Wide
+                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011), // Street Sign
+                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102),  // Van Arrival
+                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1021), // License Plate
+                    ScheduleItemModel(id = 5, shootDayId = 1, type = ScheduleItemType.BREAK, title = "COFFEE BREAK", durationMinutes = 15),
+                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 103),  // Mirror Reflection
+                    ScheduleItemModel(id = 7, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 104),  // Side Door
+                    ScheduleItemModel(id = 8, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 105),  // Boots on Pavement
+                    
+                    ScheduleItemModel(id = 9, shootDayId = 1, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    
+                    // Afternoon: Move to Interior Van
+                    ScheduleItemModel(id = 10, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201), // Master Team
+                    ScheduleItemModel(id = 11, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202), // Jax CU
+                    ScheduleItemModel(id = 12, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 2021),// Jax Insert
+                    ScheduleItemModel(id = 13, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 203), // Leo CU
+                    ScheduleItemModel(id = 14, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 204), // OTS Tablet
+                    ScheduleItemModel(id = 15, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 205), // Handheld Tension
+                    ScheduleItemModel(id = 16, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 206), // Timer CU
+
+                    // End of Day 1: Prep for Day 2 Vault Entrance
+                    ScheduleItemModel(id = 17, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301), // Alley Approach
 
                     // Day 2
-                    ScheduleItemModel(id = 7, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301),
-                    ScheduleItemModel(id = 8, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302)
+                    ScheduleItemModel(id = 18, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302),
+                    ScheduleItemModel(id = 19, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 303)
                 )
             )
             projects.create(dummyProject)
