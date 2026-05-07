@@ -226,4 +226,10 @@
     <string name="hint_break_title_simple">Break Title (e.g. LUNCH)</string>
     <string name="hint_duration_simple">Duration (minutes)</string>
     <string name="label_break_format">--- %1$s (%2$d MINS) ---</string>
+    <string name="label_shot_specs">SHOT SPECIFICATIONS</string>
+    <string name="label_schedule_details">SCHEDULE DETAILS</string>
+    <string name="hint_duration_minutes">Estimated Duration (Minutes)</string>
+    <string name="hint_production_notes">Production Notes</string>
+    <string name="button_save_changes">SAVE CHANGES</string>
+    <string name="label_shot_specs_format">SIZE: %1$s\nMOVEMENT: %2$s%3$s</string>
 </resources>
