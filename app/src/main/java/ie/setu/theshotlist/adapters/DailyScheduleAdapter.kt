@@ -114,7 +114,20 @@ class DailyScheduleAdapter(
                     sceneOccurrences[item.sceneId!!] = count + 1
                     
                     // A header is expanded if it's in expanded list, OR if it's being dragged
-                    val isExpanded = expandedHeaderIds.contains(item.id) || draggedItemId == item.id
+                    var isExpanded = expandedHeaderIds.contains(item.id) || draggedItemId == item.id
+                    
+                    // NEW: Support expansion inheritance when moving shots to the head of a block
+                    if (!isExpanded) {
+                        var j = i + 1
+                        while (j < items.size && items[j].type == ScheduleItemType.SCENE && items[j].sceneId == currentSceneId) {
+                            if (expandedHeaderIds.contains(items[j].id)) {
+                                isExpanded = true
+                                expandedHeaderIds.add(item.id)
+                                break
+                            }
+                            j++
+                        }
+                    }
                     
                     displayItems.add(DisplayItem.SceneHeader(
                         id = item.id,
