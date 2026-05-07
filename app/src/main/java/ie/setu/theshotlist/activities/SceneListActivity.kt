@@ -16,10 +16,6 @@ import ie.setu.theshotlist.databinding.ActivitySceneListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
-import com.google.android.material.snackbar.Snackbar
-import ie.setu.theshotlist.models.ScheduleItemModel
-import ie.setu.theshotlist.models.ScheduleItemType
-import ie.setu.theshotlist.models.ShootDayModel
 import java.util.Locale
 
 class SceneListActivity : AppCompatActivity(), SceneListener {
@@ -200,51 +196,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         binding.recyclerView.adapter = SceneAdapter(scenes, this, isListView)
     }
 
-    private fun showDayPickerDialog() {
-        val adapter = binding.recyclerView.adapter as? SceneAdapter ?: return
-        val selectedIds = adapter.selectedSceneIds.toList()
-        if (selectedIds.isEmpty()) return
-
-        if (project.schedule.isEmpty()) {
-            Snackbar.make(binding.root, "No shoot days created yet. Go to Schedule to add one.", Snackbar.LENGTH_LONG).show()
-            return
-        }
-
-        val dayStrings = project.schedule.mapIndexed { index, day ->
-            val sdf = java.text.SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-            "Day ${index + 1} - ${sdf.format(day.date)}"
-        }.toTypedArray()
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.title_select_day)
-            .setItems(dayStrings) { _, which ->
-                val targetDay = project.schedule[which]
-                scheduleScenes(selectedIds, targetDay)
-            }
-            .setNegativeButton(R.string.dialog_negative_cancel, null)
-            .show()
-    }
-
-    private fun scheduleScenes(sceneIds: List<Long>, targetDay: ShootDayModel) {
-        var timestamp = System.currentTimeMillis()
-        sceneIds.forEach { sceneId ->
-            val scene = project.scenes.find { it.id == sceneId }
-            scene?.shots?.forEach { shot ->
-                val newItem = ScheduleItemModel(
-                    id = timestamp++,
-                    shootDayId = targetDay.id,
-                    type = ScheduleItemType.SCENE,
-                    sceneId = sceneId,
-                    shotId = shot.id
-                )
-                project.scheduledItems.add(newItem)
-            }
-        }
-        app.projects.update(project)
-        exitSelectionMode()
-        Snackbar.make(binding.root, "Scheduled ${sceneIds.size} scenes for Day ${project.schedule.indexOf(targetDay) + 1}", Snackbar.LENGTH_LONG).show()
-    }
-
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         if (isSelectionMode) {
             menuInflater.inflate(R.menu.menu_project_selection, menu)
@@ -260,10 +211,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             }
             menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
-            menu.findItem(R.id.item_schedule_selected)?.let {
-                it.isVisible = true
-                it.isEnabled = count > 0
-            }
         } else {
             menuInflater.inflate(R.menu.menu_scene_list, menu)
             
@@ -314,10 +261,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                         exitSelectionMode()
                     }
                 }
-                true
-            }
-            R.id.item_schedule_selected -> {
-                showDayPickerDialog()
                 true
             }
             R.id.item_toggle_view -> {
