@@ -18,10 +18,11 @@
         android:gravity="center_vertical">
 
         <CheckBox
-            android:id="@+id/shotDone"
+            android:id="@+id/shotCheckbox"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:buttonTint="@color/accent_primary" />
+            android:buttonTint="@color/accent_primary"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/shotTitle"

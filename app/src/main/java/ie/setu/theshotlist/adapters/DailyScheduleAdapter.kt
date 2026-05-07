@@ -16,6 +16,7 @@ import ie.setu.theshotlist.models.ShotModel
 interface DailyScheduleListener {
     fun onSceneClick(item: ScheduleItemModel)
     fun onShotToggle(shotId: Long, isDone: Boolean)
+    fun onItemLongClick(item: ScheduleItemModel, isBlock: Boolean = false)
     fun onStartDrag(viewHolder: RecyclerView.ViewHolder)
 }
 
@@ -29,6 +30,9 @@ class DailyScheduleAdapter(
     private val expandedHeaderIds = mutableSetOf<Long>()
     private var isDragging = false
     private var draggedItemId: Long? = null
+    
+    var isSelectionMode = false
+    val selectedItemIds = mutableSetOf<Long>()
 
     init {
         setHasStableIds(true)
@@ -211,6 +215,43 @@ class DailyScheduleAdapter(
         notifyDataSetChanged()
     }
 
+    fun toggleSelection(itemId: Long) {
+        if (selectedItemIds.contains(itemId)) {
+            selectedItemIds.remove(itemId)
+        } else {
+            selectedItemIds.add(itemId)
+        }
+        notifyDataSetChanged()
+    }
+
+    fun toggleBlockSelection(headerId: Long) {
+        val header = displayItems.find { it is DisplayItem.SceneHeader && it.id == headerId } as? DisplayItem.SceneHeader ?: return
+        val block = getBlockItems(header)
+        val allSelected = block.all { selectedItemIds.contains(it.id) }
+        
+        block.forEach {
+            if (allSelected) selectedItemIds.remove(it.id)
+            else selectedItemIds.add(it.id)
+        }
+        notifyDataSetChanged()
+    }
+
+    fun selectAll() {
+        if (selectedItemIds.size == items.size) {
+            selectedItemIds.clear()
+        } else {
+            selectedItemIds.clear()
+            items.forEach { selectedItemIds.add(it.id) }
+        }
+        notifyDataSetChanged()
+    }
+
+    fun clearSelection() {
+        isSelectionMode = false
+        selectedItemIds.clear()
+        notifyDataSetChanged()
+    }
+
     fun expandAll() {
         val allHeaderIds = items.filter { it.type == ScheduleItemType.SCENE }.map { it.id }
         expandedHeaderIds.clear()
@@ -253,26 +294,76 @@ class DailyScheduleAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = displayItems[position]
         when (holder) {
-            is SceneViewHolder -> holder.bind((item as DisplayItem.SceneHeader), this, listener)
-            is ShotViewHolder -> holder.bind((item as DisplayItem.Shot), listener)
-            is BreakViewHolder -> holder.bind((item as DisplayItem.Break).item, listener)
+            is SceneViewHolder -> {
+                val header = item as DisplayItem.SceneHeader
+                val blockItems = getBlockItems(header)
+                val selectedCount = blockItems.count { selectedItemIds.contains(it.id) }
+                val selectionState = when {
+                    selectedCount == 0 -> 0 // None
+                    selectedCount == blockItems.size -> 1 // All
+                    else -> 2 // Indeterminate
+                }
+                holder.bind(header, this, listener, isSelectionMode, selectionState)
+            }
+            is ShotViewHolder -> {
+                val shot = item as DisplayItem.Shot
+                holder.bind(shot, listener, isSelectionMode, selectedItemIds.contains(shot.originalId))
+            }
+            is BreakViewHolder -> {
+                val brk = item as DisplayItem.Break
+                holder.bind(brk.item, listener, isSelectionMode, selectedItemIds.contains(brk.item.id))
+            }
         }
+    }
+
+    private fun getBlockItems(header: DisplayItem.SceneHeader): List<ScheduleItemModel> {
+        val block = mutableListOf<ScheduleItemModel>()
+        val startIndex = items.indexOfFirst { it.id == header.id }
+        if (startIndex != -1) {
+            block.add(items[startIndex])
+            for (i in startIndex + 1 until items.size) {
+                if (items[i].type == ScheduleItemType.SCENE && items[i].sceneId == header.sceneId) {
+                    block.add(items[i])
+                } else break
+            }
+        }
+        return block
     }
 
     override fun getItemCount(): Int = displayItems.size
 
     class SceneViewHolder(val binding: ItemShootDaySceneBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: DisplayItem.SceneHeader, adapter: DailyScheduleAdapter, listener: DailyScheduleListener) {
+        fun bind(item: DisplayItem.SceneHeader, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, selectionState: Int) {
             val title = "SCENE ${item.sceneNumber}${if (item.isContinuation) " (CONT.)" else ""}"
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
             
-            binding.expandIcon.visibility = View.VISIBLE
+            binding.expandIcon.visibility = if (isSelectionMode) View.GONE else View.VISIBLE
             binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
             
+            binding.sceneCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            when (selectionState) {
+                0 -> binding.sceneCheckbox.setImageResource(R.drawable.ic_check_box_blank)
+                1 -> binding.sceneCheckbox.setImageResource(R.drawable.ic_check_box)
+                2 -> binding.sceneCheckbox.setImageResource(R.drawable.ic_indeterminate)
+            }
+
             binding.root.setOnClickListener { 
-                adapter.toggleHeader(item.id)
-                listener.onSceneClick(ScheduleItemModel(id = item.id)) // Notify activity to refresh menu
+                if (isSelectionMode) {
+                    listener.onItemLongClick(ScheduleItemModel(id = item.id), isBlock = true)
+                } else {
+                    adapter.toggleHeader(item.id)
+                    listener.onSceneClick(ScheduleItemModel(id = item.id))
+                }
+            }
+            
+            binding.root.setOnLongClickListener {
+                listener.onItemLongClick(ScheduleItemModel(id = item.id), isBlock = true)
+                true
+            }
+
+            binding.sceneCheckbox.setOnClickListener {
+                listener.onItemLongClick(ScheduleItemModel(id = item.id), isBlock = true)
             }
 
             binding.dragHandle.setOnTouchListener { _, event ->
@@ -285,9 +376,29 @@ class DailyScheduleAdapter(
     }
 
     class ShotViewHolder(val binding: ItemShootDayShotBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener) {
+        fun bind(item: DisplayItem.Shot, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.shotTitle.text = "${item.sceneNumber}${item.shot.name} - ${item.shot.size}"
             
+            binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.shotCheckbox.isChecked = isSelected
+            
+            binding.root.setOnClickListener {
+                if (isSelectionMode) {
+                    listener.onItemLongClick(ScheduleItemModel(id = item.originalId))
+                } else {
+                    // Normal click if any
+                }
+            }
+            
+            binding.root.setOnLongClickListener {
+                listener.onItemLongClick(ScheduleItemModel(id = item.originalId))
+                true
+            }
+            
+            binding.shotCheckbox.setOnClickListener {
+                listener.onItemLongClick(ScheduleItemModel(id = item.originalId))
+            }
+
             binding.dragHandle.setOnTouchListener { _, event ->
                 if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
                     listener.onStartDrag(this)
@@ -298,10 +409,28 @@ class DailyScheduleAdapter(
     }
 
     class BreakViewHolder(val binding: ItemShootDayBreakBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ScheduleItemModel, listener: DailyScheduleListener) {
+        fun bind(item: ScheduleItemModel, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
             binding.breakTitle.text = context.getString(R.string.label_break_format, item.title.uppercase(), item.durationMinutes)
             
+            binding.breakCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.breakCheckbox.isChecked = isSelected
+
+            binding.root.setOnClickListener {
+                if (isSelectionMode) {
+                    listener.onItemLongClick(item)
+                }
+            }
+            
+            binding.root.setOnLongClickListener {
+                listener.onItemLongClick(item)
+                true
+            }
+            
+            binding.breakCheckbox.setOnClickListener {
+                listener.onItemLongClick(item)
+            }
+
             binding.dragHandle.setOnTouchListener { _, event ->
                 if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
                     listener.onStartDrag(this)

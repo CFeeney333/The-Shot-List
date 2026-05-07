@@ -17,6 +17,13 @@
         android:gravity="center_vertical"
         android:padding="12dp">
 
+        <CheckBox
+            android:id="@+id/breakCheckbox"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:buttonTint="@color/accent_primary"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/breakTitle"
             android:layout_width="0dp"

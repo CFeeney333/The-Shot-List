@@ -69,11 +69,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     private fun updateUI() {
-        val allDays = project.schedule
-        val dayNumber = allDays.indexOfFirst { it.id == shootDay.id } + 1
-        
-        binding.toolbarTitle.text = getString(R.string.label_day_num, dayNumber)
-        binding.toolbarSubtitle.text = sdf.format(shootDay.date).uppercase()
+        updateToolbarText()
         
         currentDayItems.clear()
         currentDayItems.addAll(project.scheduledItems.filter { it.shootDayId == shootDay.id })
@@ -187,6 +183,25 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         invalidateOptionsMenu()
     }
 
+    override fun onItemLongClick(item: ScheduleItemModel, isBlock: Boolean) {
+        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
+        if (adapter != null) {
+            if (!adapter.isSelectionMode) {
+                adapter.isSelectionMode = true
+            }
+            if (isBlock) {
+                adapter.toggleBlockSelection(item.id)
+            } else {
+                adapter.toggleSelection(item.id)
+            }
+
+            if (adapter.selectedItemIds.isEmpty()) {
+                adapter.isSelectionMode = false
+            }
+            invalidateOptionsMenu()
+        }
+    }
+
     override fun onShotToggle(shotId: Long, isDone: Boolean) {
         // Completion tracking will be added later
     }
@@ -196,6 +211,12 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onSupportNavigateUp(): Boolean {
+        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
+        if (adapter != null && adapter.isSelectionMode) {
+            adapter.clearSelection()
+            invalidateOptionsMenu()
+            return true
+        }
         onBackPressedDispatcher.onBackPressed()
         return true
     }
@@ -206,32 +227,86 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        val item = menu.findItem(R.id.item_toggle_expand)
+        val toggleExpand = menu.findItem(R.id.item_toggle_expand)
+        val selectAll = menu.findItem(R.id.item_select_all)
+        val delete = menu.findItem(R.id.item_delete)
+        
         val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
+        
         if (adapter != null) {
-            if (adapter.isAllExpanded()) {
-                item.setIcon(R.drawable.ic_collapse_all)
-                item.title = "Collapse All"
+            if (adapter.isSelectionMode) {
+                toggleExpand.isVisible = false
+                selectAll.isVisible = true
+                delete.isVisible = adapter.selectedItemIds.isNotEmpty()
+                
+                if (adapter.selectedItemIds.size == currentDayItems.size) {
+                    selectAll.setIcon(R.drawable.ic_deselect_all)
+                    selectAll.title = "Deselect All"
+                } else {
+                    selectAll.setIcon(R.drawable.ic_select_all)
+                    selectAll.title = "Select All"
+                }
+                
+                binding.toolbarTitle.text = getString(R.string.label_selected_count, adapter.selectedItemIds.size)
+                binding.toolbarSubtitle.text = ""
+                binding.fab.hide()
             } else {
-                item.setIcon(R.drawable.ic_expand_all)
-                item.title = "Expand All"
+                toggleExpand.isVisible = true
+                selectAll.isVisible = false
+                delete.isVisible = false
+                
+                if (adapter.isAllExpanded()) {
+                    toggleExpand.setIcon(R.drawable.ic_collapse_all)
+                    toggleExpand.title = "Collapse All"
+                } else {
+                    toggleExpand.setIcon(R.drawable.ic_expand_all)
+                    toggleExpand.title = "Expand All"
+                }
+                updateToolbarText()
+                binding.fab.show()
             }
         }
         return super.onPrepareOptionsMenu(menu)
     }
 
+    private fun updateToolbarText() {
+        val allDays = project.schedule
+        val dayNumber = allDays.indexOfFirst { it.id == shootDay.id } + 1
+        binding.toolbarTitle.text = getString(R.string.label_day_num, dayNumber)
+        binding.toolbarSubtitle.text = sdf.format(shootDay.date).uppercase()
+    }
+
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter ?: return super.onOptionsItemSelected(item)
         return when (item.itemId) {
             R.id.item_toggle_expand -> {
-                val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
-                if (adapter != null) {
-                    if (adapter.isAllExpanded()) {
-                        adapter.collapseAll()
-                    } else {
-                        adapter.expandAll()
-                    }
-                    invalidateOptionsMenu()
+                if (adapter.isAllExpanded()) {
+                    adapter.collapseAll()
+                } else {
+                    adapter.expandAll()
                 }
+                invalidateOptionsMenu()
+                true
+            }
+            R.id.item_select_all -> {
+                adapter.selectAll()
+                invalidateOptionsMenu()
+                true
+            }
+            R.id.item_delete -> {
+                val count = adapter.selectedItemIds.size
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("Delete Items")
+                    .setMessage("Are you sure you want to delete $count selected items from the schedule?")
+                    .setPositiveButton("Delete") { _, _ ->
+                        currentDayItems.removeAll { adapter.selectedItemIds.contains(it.id) }
+                        adapter.clearSelection()
+                        syncChanges()
+                        updateUI()
+                        invalidateOptionsMenu()
+                    }
+                    .setNegativeButton("Cancel", null)
+                    .show()
                 true
             }
             else -> super.onOptionsItemSelected(item)

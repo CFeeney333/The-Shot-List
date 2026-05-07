@@ -6,4 +6,16 @@
         android:icon="@drawable/ic_expand_all"
         android:title="Expand/Collapse All"
         app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/item_select_all"
+        android:icon="@drawable/ic_select_all"
+        android:title="Select All"
+        android:visible="false"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/item_delete"
+        android:icon="@drawable/ic_delete"
+        android:title="Delete"
+        android:visible="false"
+        app:showAsAction="always" />
 </menu>
