@@ -185,6 +185,19 @@ class MainApp : Application() {
                 schedule = mutableListOf(
                     ShootDayModel(id = 1, callTime = "07:00"),
                     ShootDayModel(id = 2, callTime = "08:00")
+                ),
+                scheduledItems = mutableListOf(
+                    // Day 1
+                    ScheduleItemModel(id = 1, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 101),
+                    ScheduleItemModel(id = 2, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 1011),
+                    ScheduleItemModel(id = 3, shootDayId = 1, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    ScheduleItemModel(id = 4, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 201),
+                    ScheduleItemModel(id = 5, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 2, shotId = 202),
+                    ScheduleItemModel(id = 6, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 1, shotId = 102), // Split scene!
+
+                    // Day 2
+                    ScheduleItemModel(id = 7, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301),
+                    ScheduleItemModel(id = 8, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302)
                 )
             )
             projects.create(dummyProject)

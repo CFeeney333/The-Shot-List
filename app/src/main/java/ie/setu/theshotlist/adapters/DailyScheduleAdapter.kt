@@ -31,25 +31,63 @@ class DailyScheduleAdapter(
     }
 
     sealed class DisplayItem {
-        data class SceneHeader(val item: ScheduleItemModel) : DisplayItem()
+        data class SceneHeader(
+            val sceneId: Long, 
+            val sceneNumber: Int, 
+            val locationName: String, 
+            val shotCount: Int,
+            val isContinuation: Boolean = false
+        ) : DisplayItem()
         data class Shot(val shot: ShotModel, val sceneNumber: Int) : DisplayItem()
         data class Break(val item: ScheduleItemModel) : DisplayItem()
     }
 
     private fun updateDisplayItems() {
         displayItems.clear()
-        for (item in items) {
-            when (item.type) {
-                ScheduleItemType.SCENE -> {
-                    displayItems.add(DisplayItem.SceneHeader(item))
-                    if (item.isExpanded) {
-                        val scene = project.scenes.find { it.id == item.sceneId }
-                        scene?.shots?.filter { item.selectedShotIds.contains(it.id) }?.forEach {
-                            displayItems.add(DisplayItem.Shot(it, scene.number))
-                        }
-                    }
+        val sceneOccurrences = mutableMapOf<Long, Int>() // To track (CONT.)
+        
+        var currentSceneId: Long? = null
+        var currentSceneShotCount = 0
+        var headerIndex = -1
+
+        for (i in items.indices) {
+            val item = items[i]
+            
+            if (item.type == ScheduleItemType.SCENE) {
+                // If the scene changed or we hit a break/different type previously
+                if (item.sceneId != currentSceneId) {
+                    currentSceneId = item.sceneId
+                    val scene = project.scenes.find { it.id == item.sceneId }
+                    
+                    val count = sceneOccurrences.getOrDefault(item.sceneId!!, 0)
+                    sceneOccurrences[item.sceneId!!] = count + 1
+                    
+                    displayItems.add(DisplayItem.SceneHeader(
+                        sceneId = item.sceneId!!,
+                        sceneNumber = scene?.number ?: 0,
+                        locationName = scene?.location?.name ?: "Unknown",
+                        shotCount = 0, // Will update this
+                        isContinuation = count > 0
+                    ))
+                    headerIndex = displayItems.size - 1
+                    currentSceneShotCount = 0
                 }
-                ScheduleItemType.BREAK -> displayItems.add(DisplayItem.Break(item))
+
+                // Add the shot
+                val scene = project.scenes.find { it.id == item.sceneId }
+                val shot = scene?.shots?.find { it.id == item.shotId }
+                if (shot != null) {
+                    displayItems.add(DisplayItem.Shot(shot, scene.number))
+                    currentSceneShotCount++
+                    
+                    // Update the header's shot count
+                    val header = displayItems[headerIndex] as DisplayItem.SceneHeader
+                    displayItems[headerIndex] = header.copy(shotCount = currentSceneShotCount)
+                }
+            } else {
+                // It's a break
+                displayItems.add(DisplayItem.Break(item))
+                currentSceneId = null // Reset grouping on breaks
             }
         }
     }
@@ -77,7 +115,7 @@ class DailyScheduleAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = displayItems[position]
         when (holder) {
-            is SceneViewHolder -> holder.bind((item as DisplayItem.SceneHeader).item, project, listener)
+            is SceneViewHolder -> holder.bind((item as DisplayItem.SceneHeader), listener)
             is ShotViewHolder -> holder.bind((item as DisplayItem.Shot), listener)
             is BreakViewHolder -> holder.bind((item as DisplayItem.Break).item)
         }
@@ -86,14 +124,13 @@ class DailyScheduleAdapter(
     override fun getItemCount(): Int = displayItems.size
 
     class SceneViewHolder(val binding: ItemShootDaySceneBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: ScheduleItemModel, project: ProjectModel, listener: DailyScheduleListener) {
-            val scene = project.scenes.find { it.id == item.sceneId }
-            binding.sceneTitle.text = "SCENE ${scene?.number ?: "?"}"
-            binding.sceneSubtitle.text = "${scene?.location?.name?.uppercase() ?: "???"} | ${scene?.shots?.size ?: 0} SHOTS"
+        fun bind(item: DisplayItem.SceneHeader, listener: DailyScheduleListener) {
+            val title = "SCENE ${item.sceneNumber}${if (item.isContinuation) " (CONT.)" else ""}"
+            binding.sceneTitle.text = title
+            binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
             
-            binding.expandIcon.rotation = if (item.isExpanded) 180f else 0f
-            
-            binding.root.setOnClickListener { listener.onSceneClick(item) }
+            // Expansion logic removed for now as requested or until re-implemented for flat list
+            binding.expandIcon.visibility = android.view.View.GONE
         }
     }
 

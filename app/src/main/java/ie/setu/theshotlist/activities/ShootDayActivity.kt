@@ -91,17 +91,19 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     private fun showScenePicker() {
         val dialog = ScenePickerDialog(project) { selected ->
             selected.forEach { (sceneId, shotIds) ->
-                val newItem = ScheduleItemModel(
-                    id = System.currentTimeMillis() + shotIds.first(),
-                    shootDayId = shootDay.id,
-                    type = ScheduleItemType.SCENE,
-                    sceneId = sceneId,
-                    selectedShotIds = shotIds.toMutableList()
-                )
-                project.scheduledItems.add(newItem)
+                shotIds.forEach { shotId ->
+                    val newItem = ScheduleItemModel(
+                        id = System.currentTimeMillis() + shotId,
+                        shootDayId = shootDay.id,
+                        type = ScheduleItemType.SCENE,
+                        sceneId = sceneId,
+                        shotId = shotId
+                    )
+                    project.scheduledItems.add(newItem)
+                }
             }
             app.projects.update(project)
-            setupRecyclerView() // Re-setup to update the adapter's list
+            setupRecyclerView()
             updateUI()
         }
         dialog.show(supportFragmentManager, ScenePickerDialog.TAG)

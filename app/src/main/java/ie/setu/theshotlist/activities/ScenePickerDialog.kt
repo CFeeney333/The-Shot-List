@@ -32,7 +32,7 @@ class ScenePickerDialog(
         super.onViewCreated(view, savedInstanceState)
 
         val alreadyScheduledShotIds = project.scheduledItems
-            .flatMap { it.selectedShotIds }
+            .mapNotNull { it.shotId }
             .toSet()
 
         val adapter = ScenePickerAdapter(project.scenes, alreadyScheduledShotIds) {
