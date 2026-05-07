@@ -310,13 +310,6 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 loadScenes()
                 true
             }
-            R.id.item_edit_project -> {
-                val launcherIntent = Intent(this, ProjectActivity::class.java)
-                launcherIntent.putExtra("project_edit", project)
-                launcherIntent.putExtra("edit_mode", true)
-                getResult.launch(launcherIntent)
-                true
-            }
             android.R.id.home -> {
                 finish()
                 true
