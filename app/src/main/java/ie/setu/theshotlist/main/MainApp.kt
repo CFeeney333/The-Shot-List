@@ -1,6 +1,7 @@
 package ie.setu.theshotlist.main
 
 import android.app.Application
+import android.net.Uri
 import ie.setu.theshotlist.models.*
 
 class MainApp : Application() {
@@ -12,19 +13,37 @@ class MainApp : Application() {
         projects = ProjectJSONStore(applicationContext)
 
         if (projects.findAll().isEmpty()) {
-            val loc1 = LocationModel(id = 1, name = "DIAMOND DISTRICT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
-            val loc2 = LocationModel(id = 2, name = "ROOFTOP", address = "The Shard, London", lat = 51.5045, lng = -0.0865)
-            val locVan = LocationModel(id = 3, name = "VAN", address = "Mobile", lat = 51.5185, lng = -0.1077)
-            val locVaultEnt = LocationModel(id = 4, name = "VAULT ENTRANCE", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
-            val locSecCor = LocationModel(id = 5, name = "SECURITY CORRIDOR", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
-            val locVaultAnt = LocationModel(id = 6, name = "VAULT ANTECHAMBER", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
-            val locMainVault = LocationModel(id = 7, name = "MAIN VAULT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077)
+            // Cinematic Placeholders from Unsplash
+            val imgDistrict = Uri.parse("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=800") // City at night
+            val imgVan = Uri.parse("https://images.unsplash.com/photo-1518606137553-979920199047?q=80&w=800") // Dark van
+            val imgVault = Uri.parse("https://images.unsplash.com/photo-1511204217316-aa9f89617304?q=80&w=800") // Steel door/vault
+            val imgHallway = Uri.parse("https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?q=80&w=800") // Industrial hallway
+            val imgDiamond = Uri.parse("https://images.unsplash.com/photo-1551028150-64b9f398f678?q=80&w=800") // Diamond/Jewel
+            val imgRooftop = Uri.parse("https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?q=80&w=800") // City lights from above
+            val imgHeli = Uri.parse("https://images.unsplash.com/photo-1534067783941-51c9c23ecefd?q=80&w=800") // Helicopter
+            val imgKeypad = Uri.parse("https://images.unsplash.com/photo-1558002038-103792e01084?q=80&w=800") // Digital Keypad
+            val imgLasers = Uri.parse("https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800") // Tech/Lasers
+            val imgGoggles = Uri.parse("https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=800") // Night Vision
 
-            val castJax = CastModel(id = 1, scriptName = "JAX", realName = "Sarah Jenkins", age = 28, gender = "Female", heightCm = 170, phone = "0871234567", email = "sarah@jax.com")
-            val castLeo = CastModel(id = 2, scriptName = "LEO", realName = "Mark Thompson", age = 24, gender = "Male", heightCm = 182, phone = "0877654321", email = "mark@leo.com")
-            val castMiller = CastModel(id = 3, scriptName = "MILLER", realName = "Robert Miller", age = 45, gender = "Male", heightCm = 175, phone = "0861122334", email = "miller@heist.com")
-            val castBoss = CastModel(id = 4, scriptName = "BOSS", realName = "Reginald Sterling", age = 60, gender = "Male", heightCm = 180, phone = "0851112222", email = "sterling@heist.com")
-            val castPilot = CastModel(id = 5, scriptName = "PILOT", realName = "Sofia Chen", age = 32, gender = "Female", heightCm = 168, phone = "0893334444", email = "sofia@pilot.com")
+            val imgJax = Uri.parse("https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400")
+            val imgLeo = Uri.parse("https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400")
+            val imgMiller = Uri.parse("https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400")
+            val imgBoss = Uri.parse("https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400")
+            val imgPilot = Uri.parse("https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400")
+
+            val loc1 = LocationModel(id = 1, name = "DIAMOND DISTRICT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077, image = imgDistrict)
+            val loc2 = LocationModel(id = 2, name = "ROOFTOP", address = "The Shard, London", lat = 51.5045, lng = -0.0865, image = imgRooftop)
+            val locVan = LocationModel(id = 3, name = "VAN", address = "Mobile", lat = 51.5185, lng = -0.1077, image = imgVan)
+            val locVaultEnt = LocationModel(id = 4, name = "VAULT ENTRANCE", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077, image = imgVault)
+            val locSecCor = LocationModel(id = 5, name = "SECURITY CORRIDOR", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077, image = imgHallway)
+            val locVaultAnt = LocationModel(id = 6, name = "VAULT ANTECHAMBER", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077, image = imgVault)
+            val locMainVault = LocationModel(id = 7, name = "MAIN VAULT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077, image = imgVault)
+
+            val castJax = CastModel(id = 1, scriptName = "JAX", realName = "Sarah Jenkins", age = 28, gender = "Female", heightCm = 170, phone = "0871234567", email = "sarah@jax.com", image = imgJax)
+            val castLeo = CastModel(id = 2, scriptName = "LEO", realName = "Mark Thompson", age = 24, gender = "Male", heightCm = 182, phone = "0877654321", email = "mark@leo.com", image = imgLeo)
+            val castMiller = CastModel(id = 3, scriptName = "MILLER", realName = "Robert Miller", age = 45, gender = "Male", heightCm = 175, phone = "0861122334", email = "miller@heist.com", image = imgMiller)
+            val castBoss = CastModel(id = 4, scriptName = "BOSS", realName = "Reginald Sterling", age = 60, gender = "Male", heightCm = 180, phone = "0851112222", email = "sterling@heist.com", image = imgBoss)
+            val castPilot = CastModel(id = 5, scriptName = "PILOT", realName = "Sofia Chen", age = 32, gender = "Female", heightCm = 168, phone = "0893334444", email = "sofia@pilot.com", image = imgPilot)
 
             val crewMembers = mutableListOf(
                 CrewModel(id = 1, name = "Christopher Nolan", role = "Director", phone = "0871111111", email = "chris@theshotlist.com"),
@@ -58,6 +77,7 @@ class MainApp : Application() {
                 id = 1,
                 title = "The Midnight Heist",
                 description = "A high-stakes thriller set in the heart of the city's diamond district. The team has 60 minutes to bypass the vault's security before the morning guard shift arrives.",
+                image = imgDistrict,
                 scenes = mutableListOf(
                     SceneModel(
                         id = 1,
@@ -66,14 +86,15 @@ class MainApp : Application() {
                         environment = "EXT",
                         location = loc1,
                         timeOfDay = "NIGHT",
+                        image = imgDistrict,
                         shots = mutableListOf(
-                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC", isFilmed = true),
-                            ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC", isFilmed = true),
-                            ShotModel(id = 102, name = "A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN"),
-                            ShotModel(id = 1021, name = "Ai", description = "INSERT: Van license plate.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 103, name = "B", description = "Close-up of the driver's side mirror, reflecting the vault entrance.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 104, name = "C", description = "Medium shot of the side door sliding open.", size = "MS", movement = "STATIC"),
-                            ShotModel(id = 105, name = "D", description = "Low angle shot of boots stepping onto the pavement.", size = "LA", movement = "STATIC")
+                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC", isFilmed = true, image = imgDistrict),
+                            ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC", isFilmed = true, image = imgDistrict),
+                            ShotModel(id = 102, name = "A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN", image = imgVan),
+                            ShotModel(id = 1021, name = "Ai", description = "INSERT: Van license plate.", size = "CU", movement = "STATIC", image = imgVan),
+                            ShotModel(id = 103, name = "B", description = "Close-up of the driver's side mirror, reflecting the vault entrance.", size = "CU", movement = "STATIC", image = imgVan),
+                            ShotModel(id = 104, name = "C", description = "Medium shot of the side door sliding open.", size = "MS", movement = "STATIC", image = imgVan),
+                            ShotModel(id = 105, name = "D", description = "Low angle shot of boots stepping onto the pavement.", size = "LA", movement = "STATIC", image = imgVan)
                         )
                     ),
                     SceneModel(
@@ -83,14 +104,15 @@ class MainApp : Application() {
                         environment = "INT",
                         location = locVan,
                         timeOfDay = "NIGHT",
+                        image = imgVan,
                         shots = mutableListOf(
-                            ShotModel(id = 201, name = "", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC", cast = mutableListOf(castJax, castLeo, castMiller)),
-                            ShotModel(id = 202, name = "A", description = "Close-up of the Leader (JAX).", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
-                            ShotModel(id = 2021, name = "Ai", description = "INSERT: Jax's hand hovering over the map.", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
-                            ShotModel(id = 203, name = "B", description = "Close-up of the Hacker (LEO) typing frantically.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo)),
-                            ShotModel(id = 204, name = "C", description = "Over-the-shoulder shot of the blueprint on the tablet.", size = "OTS", movement = "STATIC", cast = mutableListOf(castJax, castLeo)),
-                            ShotModel(id = 205, name = "D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo, castMiller)),
-                            ShotModel(id = 206, name = "E", description = "Close-up of a countdown timer on Leo's screen.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo))
+                            ShotModel(id = 201, name = "", description = "Master shot of the team huddled over a digital map.", size = "MS", movement = "STATIC", cast = mutableListOf(castJax, castLeo, castMiller), image = imgVan),
+                            ShotModel(id = 202, name = "A", description = "Close-up of the Leader (JAX).", size = "CU", movement = "STATIC", cast = mutableListOf(castJax), image = imgJax),
+                            ShotModel(id = 2021, name = "Ai", description = "INSERT: Jax's hand hovering over the map.", size = "CU", movement = "STATIC", cast = mutableListOf(castJax), image = imgJax),
+                            ShotModel(id = 203, name = "B", description = "Close-up of the Hacker (LEO) typing frantically.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo), image = imgLeo),
+                            ShotModel(id = 204, name = "C", description = "Over-the-shoulder shot of the blueprint on the tablet.", size = "OTS", movement = "STATIC", cast = mutableListOf(castJax, castLeo), image = imgVan),
+                            ShotModel(id = 205, name = "D", description = "Handheld shot moving between the team members to build tension.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo, castMiller), image = imgVan),
+                            ShotModel(id = 206, name = "E", description = "Close-up of a countdown timer on Leo's screen.", size = "CU", movement = "STATIC", cast = mutableListOf(castLeo), image = imgLeo)
                         )
                     ),
                     SceneModel(
@@ -100,14 +122,15 @@ class MainApp : Application() {
                         environment = "EXT",
                         location = locVaultEnt,
                         timeOfDay = "NIGHT",
+                        image = imgVault,
                         shots = mutableListOf(
-                            ShotModel(id = 301, name = "", description = "Wide shot of the team moving in shadows.", size = "WS", movement = "TRACKING"),
-                            ShotModel(id = 302, name = "A", description = "Medium shot of Jax signaling the team to stop.", size = "MS", movement = "STATIC"),
-                            ShotModel(id = 303, name = "B", description = "Close-up of the keypad being opened.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 304, name = "C", description = "Point-of-view shot of the security camera above.", size = "POV", movement = "PAN"),
-                            ShotModel(id = 305, name = "D", description = "Extreme close-up of wires being cut.", size = "ECU", movement = "STATIC"),
-                            ShotModel(id = 306, name = "E", description = "High angle shot of the alleyway.", size = "HA", movement = "STATIC"),
-                            ShotModel(id = 307, name = "F", description = "Close-up of the door latch clicking open.", size = "CU", movement = "STATIC")
+                            ShotModel(id = 301, name = "", description = "Wide shot of the team moving in shadows.", size = "WS", movement = "TRACKING", image = imgVault),
+                            ShotModel(id = 302, name = "A", description = "Medium shot of Jax signaling the team to stop.", size = "MS", movement = "STATIC", image = imgVault),
+                            ShotModel(id = 303, name = "B", description = "Close-up of the keypad being opened.", size = "CU", movement = "STATIC", image = imgKeypad),
+                            ShotModel(id = 304, name = "C", description = "Point-of-view shot of the security camera above.", size = "POV", movement = "PAN", image = imgVault),
+                            ShotModel(id = 305, name = "D", description = "Extreme close-up of wires being cut.", size = "ECU", movement = "STATIC", image = imgVault),
+                            ShotModel(id = 306, name = "E", description = "High angle shot of the alleyway.", size = "HA", movement = "STATIC", image = imgVault),
+                            ShotModel(id = 307, name = "F", description = "Close-up of the door latch clicking open.", size = "CU", movement = "STATIC", image = imgVault)
                         )
                     ),
                     SceneModel(
@@ -117,13 +140,14 @@ class MainApp : Application() {
                         environment = "INT",
                         location = locSecCor,
                         timeOfDay = "NIGHT",
+                        image = imgHallway,
                         shots = mutableListOf(
-                            ShotModel(id = 401, name = "", description = "Long shot down the corridor.", size = "LS", movement = "STATIC"),
-                            ShotModel(id = 402, name = "A", description = "Tracking shot follow Jax as she crawls under lasers.", size = "MS", movement = "TRACKING"),
-                            ShotModel(id = 403, name = "B", description = "Low angle shot of the laser grid pattern.", size = "LA", movement = "STATIC"),
-                            ShotModel(id = 404, name = "C", description = "Medium shot of Leo at a junction box.", size = "MS", movement = "STATIC"),
-                            ShotModel(id = 405, name = "D", description = "Close-up of sweat on Jax's forehead.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 406, name = "E", description = "Zoom in on the alarm light at the end of the hall.", size = "CU", movement = "ZOOM")
+                            ShotModel(id = 401, name = "", description = "Long shot down the corridor.", size = "LS", movement = "STATIC", image = imgHallway),
+                            ShotModel(id = 402, name = "A", description = "Tracking shot follow Jax as she crawls under lasers.", size = "MS", movement = "TRACKING", image = imgLasers),
+                            ShotModel(id = 403, name = "B", description = "Low angle shot of the laser grid pattern.", size = "LA", movement = "STATIC", image = imgLasers),
+                            ShotModel(id = 404, name = "C", description = "Medium shot of Leo at a junction box.", size = "MS", movement = "STATIC", image = imgHallway),
+                            ShotModel(id = 405, name = "D", description = "Close-up of sweat on Jax's forehead.", size = "CU", movement = "STATIC", image = imgJax),
+                            ShotModel(id = 406, name = "E", description = "Zoom in on the alarm light at the end of the hall.", size = "CU", movement = "ZOOM", image = imgHallway)
                         )
                     ),
                     SceneModel(
@@ -133,15 +157,16 @@ class MainApp : Application() {
                         environment = "INT",
                         location = locVaultAnt,
                         timeOfDay = "NIGHT",
+                        image = imgVault,
                         shots = mutableListOf(
-                            ShotModel(id = 501, name = "", description = "Wide shot of the empty chamber.", size = "WS", movement = "STATIC"),
-                            ShotModel(id = 502, name = "A", description = "The team enters the room from a vent.", size = "MS", movement = "STATIC"),
-                            ShotModel(id = 503, name = "B", description = "Close-up of Jax checking her thermal goggles.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 504, name = "C", description = "POV shot through thermal goggles.", size = "POV", movement = "STATIC"),
-                            ShotModel(id = 505, name = "D", description = "Pan across the room showing hidden sensors.", size = "MS", movement = "PAN"),
-                            ShotModel(id = 506, name = "E", description = "Medium shot of Leo attaching a bypass device.", size = "MS", movement = "STATIC"),
-                            ShotModel(id = 507, name = "F", description = "Close-up of the bypass device lights turning green.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 508, name = "G", description = "Wide shot as the main vault door begins to turn.", size = "WS", movement = "STATIC")
+                            ShotModel(id = 501, name = "", description = "Wide shot of the empty chamber.", size = "WS", movement = "STATIC", image = imgVault),
+                            ShotModel(id = 502, name = "A", description = "The team enters the room from a vent.", size = "MS", movement = "STATIC", image = imgVault),
+                            ShotModel(id = 503, name = "B", description = "Close-up of Jax checking her thermal goggles.", size = "CU", movement = "STATIC", image = imgJax),
+                            ShotModel(id = 504, name = "C", description = "POV shot through thermal goggles.", size = "POV", movement = "STATIC", image = imgGoggles),
+                            ShotModel(id = 505, name = "D", description = "Pan across the room showing hidden sensors.", size = "MS", movement = "PAN", image = imgVault),
+                            ShotModel(id = 506, name = "E", description = "Medium shot of Leo attaching a bypass device.", size = "MS", movement = "STATIC", image = imgVault),
+                            ShotModel(id = 507, name = "F", description = "Close-up of the bypass device lights turning green.", size = "CU", movement = "STATIC", image = imgVault),
+                            ShotModel(id = 508, name = "G", description = "Wide shot as the main vault door begins to turn.", size = "WS", movement = "STATIC", image = imgVault)
                         )
                     ),
                     SceneModel(
@@ -151,14 +176,15 @@ class MainApp : Application() {
                         environment = "INT",
                         location = locMainVault,
                         timeOfDay = "NIGHT",
+                        image = imgDiamond,
                         shots = mutableListOf(
-                            ShotModel(id = 601, name = "", description = "Slow dolly shot towards the diamond pedestal.", size = "FS", movement = "DOLLY"),
-                            ShotModel(id = 602, name = "A", description = "Jax approaches the pedestal cautiously.", size = "MS", movement = "TRACKING"),
-                            ShotModel(id = 603, name = "B", description = "Extreme close-up of the diamond's facets.", size = "ECU", movement = "STATIC"),
-                            ShotModel(id = 604, name = "C", description = "Jax's hands hover over the glass case.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 605, name = "D", description = "Reverse shot of Jax's face reflected in the glass.", size = "CU", movement = "STATIC"),
-                            ShotModel(id = 606, name = "E", description = "Medium shot of Leo checking the door behind them.", size = "MS", movement = "STATIC"),
-                            ShotModel(id = 607, name = "F", description = "High angle shot from a security camera perspective.", size = "HA", movement = "STATIC")
+                            ShotModel(id = 601, name = "", description = "Slow dolly shot towards the diamond pedestal.", size = "FS", movement = "DOLLY", image = imgDiamond),
+                            ShotModel(id = 602, name = "A", description = "Jax approaches the pedestal cautiously.", size = "MS", movement = "TRACKING", image = imgDiamond),
+                            ShotModel(id = 603, name = "B", description = "Extreme close-up of the diamond's facets.", size = "ECU", movement = "STATIC", image = imgDiamond),
+                            ShotModel(id = 604, name = "C", description = "Jax's hands hover over the glass case.", size = "CU", movement = "STATIC", image = imgDiamond),
+                            ShotModel(id = 605, name = "D", description = "Reverse shot of Jax's face reflected in the glass.", size = "CU", movement = "STATIC", image = imgJax),
+                            ShotModel(id = 606, name = "E", description = "Medium shot of Leo checking the door behind them.", size = "MS", movement = "STATIC", image = imgLeo),
+                            ShotModel(id = 607, name = "F", description = "High angle shot from a security camera perspective.", size = "HA", movement = "STATIC", image = imgDiamond)
                         )
                     ),
                     SceneModel(
@@ -168,14 +194,15 @@ class MainApp : Application() {
                         environment = "EXT",
                         location = loc2,
                         timeOfDay = "NIGHT",
+                        image = imgRooftop,
                         shots = mutableListOf(
-                            ShotModel(id = 701, name = "", description = "Wide shot of the rooftop with the city lights.", size = "WS", movement = "STATIC"),
-                            ShotModel(id = 702, name = "A", description = "The team bursts through the roof access door.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo)),
-                            ShotModel(id = 703, name = "B", description = "Tracking shot as they run toward the helicopter.", size = "MS", movement = "TRACKING", cast = mutableListOf(castJax, castLeo)),
-                            ShotModel(id = 704, name = "C", description = "Close-up of the pilot's face as the rotors spin up.", size = "CU", movement = "STATIC", cast = mutableListOf(castPilot)),
-                            ShotModel(id = 705, name = "D", description = "Jax looks back at the building one last time.", size = "CU", movement = "STATIC", cast = mutableListOf(castJax)),
-                            ShotModel(id = 706, name = "E", description = "Low angle shot of the helicopter lifting off.", size = "LA", movement = "STATIC"),
-                            ShotModel(id = 707, name = "F", description = "Aerial shot of the city as they fly away.", size = "WS", movement = "AERIAL")
+                            ShotModel(id = 701, name = "", description = "Wide shot of the rooftop with the city lights.", size = "WS", movement = "STATIC", image = imgRooftop),
+                            ShotModel(id = 702, name = "A", description = "The team bursts through the roof access door.", size = "MS", movement = "HANDHELD", cast = mutableListOf(castJax, castLeo), image = imgRooftop),
+                            ShotModel(id = 703, name = "B", description = "Tracking shot as they run toward the helicopter.", size = "MS", movement = "TRACKING", cast = mutableListOf(castJax, castLeo), image = imgHeli),
+                            ShotModel(id = 704, name = "C", description = "Close-up of the pilot's face as the rotors spin up.", size = "CU", movement = "STATIC", cast = mutableListOf(castPilot), image = imgPilot),
+                            ShotModel(id = 705, name = "D", description = "Jax looks back at the building one last time.", size = "CU", movement = "STATIC", cast = mutableListOf(castJax), image = imgJax),
+                            ShotModel(id = 706, name = "E", description = "Low angle shot of the helicopter lifting off.", size = "LA", movement = "STATIC", image = imgHeli),
+                            ShotModel(id = 707, name = "F", description = "Aerial shot of the city as they fly away.", size = "WS", movement = "AERIAL", image = imgRooftop)
                         )
                     )
                 ),
