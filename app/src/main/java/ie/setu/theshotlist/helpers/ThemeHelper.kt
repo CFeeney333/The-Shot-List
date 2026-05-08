@@ -1,11 +1,17 @@
 package ie.setu.theshotlist.helpers
 
 import android.app.Activity
+import android.util.TypedValue
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.models.ProjectModel
 
 fun applyProjectTheme(activity: Activity, project: ProjectModel?) {
-    val theme = when (project?.accentColor) {
+    val theme = getThemeForProject(project)
+    activity.setTheme(theme)
+}
+
+fun getThemeForProject(project: ProjectModel?): Int {
+    return when (project?.accentColor) {
         "Blue" -> R.style.Theme_ShotList_Blue
         "Mint" -> R.style.Theme_ShotList_Mint
         "Purple" -> R.style.Theme_ShotList_Purple
@@ -18,7 +24,18 @@ fun applyProjectTheme(activity: Activity, project: ProjectModel?) {
         "Cyan" -> R.style.Theme_ShotList_Cyan
         else -> R.style.Theme_ShotList_Yellow
     }
-    activity.setTheme(theme)
+}
+
+fun isThemeChanged(activity: Activity, project: ProjectModel?): Boolean {
+    val typedValue = TypedValue()
+    // Resolve the current projectAccentColor from the activity's theme
+    val resolved = activity.theme.resolveAttribute(R.attr.projectAccentColor, typedValue, true)
+    if (!resolved) return false
+    
+    val currentAccentColorInt = typedValue.data
+    val expectedAccentColorInt = activity.getColor(getProjectAccentColor(project?.accentColor ?: "Yellow"))
+    
+    return currentAccentColorInt != expectedAccentColorInt
 }
 
 fun getProjectAccentColor(accentColorName: String): Int {

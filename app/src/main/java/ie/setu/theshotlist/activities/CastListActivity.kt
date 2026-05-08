@@ -257,13 +257,23 @@ class CastListActivity : AppCompatActivity(), CastListener {
         }
     }
 
-    private val getResult =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (it.resultCode == RESULT_OK) {
-                project = app.projects.findById(project.id)!!
+    override fun onResume() {
+        super.onResume()
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+            if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+                recreate()
+            } else {
                 loadCast()
                 updateUI()
             }
+        }
+    }
+
+    private val getResult =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            // onResume handles refresh
         }
 
     override fun onSupportNavigateUp(): Boolean {

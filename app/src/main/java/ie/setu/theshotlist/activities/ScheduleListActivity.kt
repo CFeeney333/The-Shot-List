@@ -299,10 +299,19 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
 
     private val getClickResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            project = app.projects.findById(project.id)!!
+            // onResume handles refresh
+        }
+
+    override fun onResume() {
+        super.onResume()
+        project = app.projects.findById(project.id)!!
+        if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+            recreate()
+        } else {
             updateToolbar()
             loadSchedule()
         }
+    }
 
     override fun onSupportNavigateUp(): Boolean {
         onBackPressedDispatcher.onBackPressed()

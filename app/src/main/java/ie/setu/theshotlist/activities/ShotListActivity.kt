@@ -183,8 +183,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     override fun onResume() {
         super.onResume()
         refreshData()
-        setupFilters()
-        applyFilters()
+        if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+            recreate()
+        } else {
+            setupFilters()
+            applyFilters()
+        }
     }
 
     private fun refreshData() {

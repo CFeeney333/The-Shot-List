@@ -110,18 +110,22 @@ class ProjectDashboardActivity : AppCompatActivity() {
 
     private val getClickResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            // Refresh data if needed when coming back from edit
-            val updatedProject = app.projects.findById(project.id)
-            if (updatedProject != null) {
-                if (updatedProject.accentColor != project.accentColor) {
-                    project = updatedProject
-                    recreate() // Apply new theme
-                } else {
-                    project = updatedProject
-                    updateUI()
-                }
+            // updateUI will be called in onResume
+        }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh project data and check if theme needs update
+        val updatedProject = app.projects.findById(project.id)
+        if (updatedProject != null) {
+            project = updatedProject
+            if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+                recreate()
+            } else {
+                updateUI()
             }
         }
+    }
 
     override fun onSupportNavigateUp(): Boolean {
         onBackPressed()

@@ -180,7 +180,11 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     override fun onResume() {
         super.onResume()
         refreshProject()
-        loadScenes()
+        if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+            recreate()
+        } else {
+            loadScenes()
+        }
     }
 
     private fun refreshProject() {
