@@ -21,22 +21,22 @@ class MainApp : Application() {
             }
 
             // Cinematic Placeholders from Unsplash
-            val imgDistrict = Uri.parse("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=800") // City at night
-            val imgVan = Uri.parse("https://images.unsplash.com/photo-1518606137553-979920199047?q=80&w=800") // Dark van
-            val imgVault = Uri.parse("https://images.unsplash.com/photo-1511204217316-aa9f89617304?q=80&w=800") // Steel door/vault
-            val imgHallway = Uri.parse("https://images.unsplash.com/photo-1549488344-1f9b8d2bd1f3?q=80&w=800") // Industrial hallway
-            val imgDiamond = Uri.parse("https://images.unsplash.com/photo-1551028150-64b9f398f678?q=80&w=800") // Diamond/Jewel
-            val imgRooftop = Uri.parse("https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?q=80&w=800") // City lights from above
+            val imgDistrict = Uri.parse("https://images.unsplash.com/photo-1533107862482-0e6974b06ec4?q=80&w=800") // Neon city night
+            val imgVan = Uri.parse("https://images.unsplash.com/photo-1551033406-611cf9a28f67?q=80&w=800") // Tech/surveillance interior
+            val imgVault = Uri.parse("https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=800") // Industrial steel security
+            val imgHallway = Uri.parse("https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800") // Minimalist tech corridor
+            val imgDiamond = Uri.parse("https://images.unsplash.com/photo-1617114919297-3c8ddb01f599?q=80&w=800") // Very high quality diamond
+            val imgRooftop = Uri.parse("https://images.unsplash.com/photo-1470219556762-1771e7f9427d?q=80&w=800") // Night rooftop cityscape
             val imgHeli = Uri.parse("https://images.unsplash.com/photo-1534067783941-51c9c23ecefd?q=80&w=800") // Helicopter
             val imgKeypad = Uri.parse("https://images.unsplash.com/photo-1558002038-103792e01084?q=80&w=800") // Digital Keypad
             val imgLasers = Uri.parse("https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800") // Tech/Lasers
             val imgGoggles = Uri.parse("https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=800") // Night Vision
 
-            val imgJax = Uri.parse("https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400")
-            val imgLeo = Uri.parse("https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=400")
-            val imgMiller = Uri.parse("https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400")
-            val imgBoss = Uri.parse("https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?q=80&w=400")
-            val imgPilot = Uri.parse("https://images.unsplash.com/photo-1580489944761-15a19d654956?q=80&w=400")
+            val imgJax = Uri.parse("https://images.unsplash.com/photo-1509460913899-515f1df34fea?q=80&w=400") // Determined female lead
+            val imgLeo = Uri.parse("https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400") // Sharp tech specialist
+            val imgMiller = Uri.parse("https://images.unsplash.com/photo-1463453091185-61582044d556?q=80&w=400") // Seasoned veteran
+            val imgBoss = Uri.parse("https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400") // Powerful mastermind
+            val imgPilot = Uri.parse("https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400") // Focused professional
 
             val loc1 = LocationModel(id = 1, name = "DIAMOND DISTRICT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077, image = imgDistrict)
             val loc2 = LocationModel(id = 2, name = "ROOFTOP", address = "The Shard, London", lat = 51.5045, lng = -0.0865, image = imgRooftop)
