@@ -8,6 +8,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -33,6 +34,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     private var shootDay = ShootDayModel()
     private var currentDayItems = mutableListOf<ScheduleItemModel>()
     lateinit var app: MainApp
+    private var currentSearchText: String = ""
     private val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
     private lateinit var itemTouchHelper: ItemTouchHelper
@@ -114,34 +116,8 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     private fun initRecyclerView() {
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
-        currentDayItems = if (shootDay.id == -1L) {
-            // Get initial backlog items
-            val scheduledShotIds = project.scheduledItems
-                .filter { it.type == ScheduleItemType.SCENE }
-                .mapNotNull { it.shotId }
-                .toSet()
-
-            val backlogItems = mutableListOf<ScheduleItemModel>()
-            project.scenes.forEach { scene ->
-                scene.shots.forEach { shot ->
-                    if (!scheduledShotIds.contains(shot.id)) {
-                        backlogItems.add(ScheduleItemModel(
-                            id = shot.id,
-                            shootDayId = -1,
-                            type = ScheduleItemType.SCENE,
-                            sceneId = scene.id,
-                            shotId = shot.id,
-                            durationMinutes = 15
-                        ))
-                    }
-                }
-            }
-            backlogItems.addAll(project.scheduledItems.filter { it.shootDayId == -1L })
-            backlogItems.sortedWith(compareBy({ it.sceneId }, { it.shotId })).toMutableList()
-        } else {
-            project.scheduledItems.filter { it.shootDayId == shootDay.id }.toMutableList()
-        }
-        binding.recyclerView.adapter = DailyScheduleAdapter(project, currentDayItems, shootDay.callTime, this, shootDay.id == -1L)
+        
+        loadRecyclerView()
 
         itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             if (shootDay.id == -1L) 0 else ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
@@ -153,7 +129,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 viewHolder: RecyclerView.ViewHolder,
                 target: RecyclerView.ViewHolder
             ): Boolean {
-                if (shootDay.id == -1L) return false
+                if (shootDay.id == -1L || currentSearchText.isNotEmpty()) return false
                 val fromPos = viewHolder.bindingAdapterPosition
                 val toPos = target.bindingAdapterPosition
                 return (recyclerView.adapter as DailyScheduleAdapter).onItemMove(fromPos, toPos)
@@ -177,6 +153,82 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
             }
         })
         itemTouchHelper.attachToRecyclerView(binding.recyclerView)
+    }
+
+    private fun loadRecyclerView() {
+        val allItems = if (shootDay.id == -1L) {
+            // Get initial backlog items
+            val scheduledShotIds = project.scheduledItems
+                .filter { it.type == ScheduleItemType.SCENE }
+                .mapNotNull { it.shotId }
+                .toSet()
+
+            val backlogItems = mutableListOf<ScheduleItemModel>()
+            project.scenes.forEach { scene ->
+                scene.shots.forEach { shot ->
+                    if (!scheduledShotIds.contains(shot.id)) {
+                        backlogItems.add(ScheduleItemModel(
+                            id = shot.id,
+                            shootDayId = -1,
+                            type = ScheduleItemType.SCENE,
+                            sceneId = scene.id,
+                            shotId = shot.id,
+                            durationMinutes = 15
+                        ))
+                    }
+                }
+            }
+            backlogItems.addAll(project.scheduledItems.filter { it.shootDayId == -1L })
+            backlogItems.sortedWith(compareBy({ it.sceneId }, { it.shotId }))
+        } else {
+            project.scheduledItems.filter { it.shootDayId == shootDay.id }
+        }
+
+        val filteredItems = if (currentSearchText.isEmpty()) {
+            allItems
+        } else {
+            allItems.filter { item ->
+                when (item.type) {
+                    ScheduleItemType.SCENE -> {
+                        val scene = project.scenes.find { it.id == item.sceneId }
+                        val shot = scene?.shots?.find { it.id == item.shotId }
+                        val sceneMatch = scene?.number?.toString()?.contains(currentSearchText) == true ||
+                                        scene?.description?.lowercase()?.contains(currentSearchText.lowercase()) == true ||
+                                        scene?.location?.name?.lowercase()?.contains(currentSearchText.lowercase()) == true
+                        val shotMatch = shot?.name?.lowercase()?.contains(currentSearchText.lowercase()) == true ||
+                                       shot?.description?.lowercase()?.contains(currentSearchText.lowercase()) == true ||
+                                       shot?.movement?.lowercase()?.contains(currentSearchText.lowercase()) == true ||
+                                       shot?.size?.lowercase()?.contains(currentSearchText.lowercase()) == true
+                        
+                        sceneMatch || shotMatch
+                    }
+                    ScheduleItemType.BREAK, ScheduleItemType.NOTE -> {
+                        item.title.lowercase().contains(currentSearchText.lowercase())
+                    }
+                    else -> false
+                }
+            }
+        }
+
+        if (binding.recyclerView.adapter == null) {
+            currentDayItems.clear()
+            currentDayItems.addAll(filteredItems)
+            binding.recyclerView.adapter = DailyScheduleAdapter(project, currentDayItems, shootDay.callTime, this, shootDay.id == -1L).apply {
+                if (currentSearchText.isNotEmpty()) {
+                    this.expandAll()
+                } else {
+                    this.collapseAll()
+                }
+            }
+        } else {
+            val adapter = binding.recyclerView.adapter as DailyScheduleAdapter
+            adapter.setItems(filteredItems)
+            if (currentSearchText.isNotEmpty()) {
+                adapter.expandAll()
+            } else {
+                adapter.collapseAll()
+            }
+        }
     }
 
     private fun syncChanges() {
@@ -359,6 +411,35 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_shoot_day, menu)
+
+        val searchItem = menu.findItem(R.id.item_search)
+        val searchView = searchItem.actionView as SearchView
+
+        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean = false
+            override fun onQueryTextChange(newText: String?): Boolean {
+                currentSearchText = newText ?: ""
+                loadRecyclerView()
+                return true
+            }
+        })
+
+        searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                binding.toolbarTitle.visibility = View.GONE
+                binding.toolbarSubtitle.visibility = View.GONE
+                return true
+            }
+
+            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                binding.toolbarTitle.visibility = View.VISIBLE
+                binding.toolbarSubtitle.visibility = View.VISIBLE
+                currentSearchText = ""
+                loadRecyclerView()
+                return true
+            }
+        })
+
         return true
     }
 

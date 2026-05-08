@@ -346,6 +346,13 @@ class DailyScheduleAdapter(
         notifyDataSetChanged()
     }
 
+    fun setItems(newItems: List<ScheduleItemModel>) {
+        items.clear()
+        items.addAll(newItems)
+        updateDisplayItems()
+        notifyDataSetChanged()
+    }
+
     override fun getItemViewType(position: Int): Int = when (displayItems[position]) {
         is DisplayItem.SceneHeader -> 0
         is DisplayItem.Shot -> 1
