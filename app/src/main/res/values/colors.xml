@@ -18,6 +18,19 @@
     <color name="accent_primary">@color/studio_accent</color>
     <color name="success_primary">@color/studio_success</color>
 
+    <!-- Project Accent Palette (Light/Studio) -->
+    <color name="project_yellow">#CC8400</color> <!-- Default -->
+    <color name="project_blue">#4FC3F7</color>
+    <color name="project_mint">#81C784</color>
+    <color name="project_purple">#BA68C8</color>
+    <color name="project_peach">#FFB74D</color>
+    <color name="project_teal">#4DB6AC</color>
+    <color name="project_rose">#F06292</color>
+    <color name="project_periwinkle">#7986CB</color>
+    <color name="project_sage">#AED581</color>
+    <color name="project_coral">#FF8A65</color>
+    <color name="project_cyan">#4DD0E1</color>
+
     <!-- Legacy / Fallback -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
