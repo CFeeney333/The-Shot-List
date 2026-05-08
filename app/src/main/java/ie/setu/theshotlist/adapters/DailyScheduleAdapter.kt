@@ -13,6 +13,7 @@ import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShotModel
+import ie.setu.theshotlist.helpers.getShotDisplayName
 
 interface DailyScheduleListener {
     fun onSceneClick(item: ScheduleItemModel)
@@ -486,7 +487,8 @@ class DailyScheduleAdapter(
     class ShotViewHolder(val binding: ItemShootDayShotBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: DisplayItem.Shot, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
-            binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, item.shot.name) + " - ${item.shot.size}"
+            val displayName = getShotDisplayName(item.shot.name)
+            binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, displayName) + " - ${item.shot.size}"
             binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement}"
             
             if (adapter.isBacklog) {

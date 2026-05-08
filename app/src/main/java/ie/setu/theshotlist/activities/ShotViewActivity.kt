@@ -10,6 +10,7 @@ import com.google.android.material.chip.Chip
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityShotViewBinding
+import ie.setu.theshotlist.helpers.getShotDisplayName
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
@@ -74,7 +75,8 @@ class ShotViewActivity : AppCompatActivity() {
     }
 
     private fun renderShot() {
-        binding.shotIdLabel.text = getString(R.string.label_shot_id, scene.number, shot.name.uppercase(Locale.getDefault()))
+        val displayName = getShotDisplayName(shot.name)
+        binding.shotIdLabel.text = getString(R.string.label_shot_id, scene.number, displayName)
         binding.shotDescription.text = if (shot.description.isEmpty()) getString(R.string.label_noDescription) else shot.description
         
         // Map code to full label for Size

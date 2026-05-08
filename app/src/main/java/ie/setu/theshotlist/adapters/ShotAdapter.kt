@@ -10,6 +10,7 @@ import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ItemShotCardBinding
 import ie.setu.theshotlist.databinding.ItemShotListBinding
+import ie.setu.theshotlist.helpers.getShotDisplayName
 import ie.setu.theshotlist.models.ShotModel
 
 interface ShotListener {
@@ -92,7 +93,7 @@ class ShotAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
             val context = binding.root.context
-            val displayName = if (shot.name.endsWith("i", ignoreCase = true)) shot.name.dropLast(1) + "i" else shot.name
+            val displayName = getShotDisplayName(shot.name)
             binding.shotName.text = context.getString(R.string.label_shot_id, sceneNumber, displayName)
             
             if (shot.description.isEmpty()) {
@@ -127,7 +128,7 @@ class ShotAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
             val context = binding.root.context
-            val displayName = if (shot.name.endsWith("i", ignoreCase = true)) shot.name.dropLast(1) + "i" else shot.name
+            val displayName = getShotDisplayName(shot.name)
             binding.shotName.text = context.getString(R.string.label_shot_id, sceneNumber, displayName)
             
             if (shot.description.isEmpty()) {

@@ -61,3 +61,14 @@ val shotSlateComparator = Comparator<ShotModel> { s1, s2 ->
     // 3. Compare lexicographically
     name1.compareTo(name2)
 }
+
+fun getShotDisplayName(shotName: String): String {
+    val isInsert = shotName.endsWith("i", ignoreCase = true)
+    val baseName = if (isInsert) shotName.dropLast(1) else shotName
+    
+    return if (baseName.isEmpty() || baseName.equals("Master", ignoreCase = true)) {
+        if (isInsert) "i Master" else " Master"
+    } else {
+        if (isInsert) baseName.uppercase() + "i" else baseName.uppercase()
+    }
+}
