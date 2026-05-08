@@ -38,28 +38,30 @@ fun getNextSlateSuffix(current: String): String {
 }
 
 val shotSlateComparator = Comparator<ShotModel> { s1, s2 ->
-    // 1. Master shot first (empty name after stripping 'i'?) 
-    // Usually a Master shot doesn't have an 'i' suffix, but if it does (1i), 
-    // it should probably come after the pure Master (1).
-    
     val name1 = s1.name
     val name2 = s2.name
     
     if (name1 == name2) return@Comparator 0
-    if (name1.isEmpty()) return@Comparator -1
-    if (name2.isEmpty()) return@Comparator 1
     
     // Strip 'i' for tier comparison
     val clean1 = if (name1.endsWith("i", ignoreCase = true)) name1.dropLast(1) else name1
     val clean2 = if (name2.endsWith("i", ignoreCase = true)) name2.dropLast(1) else name2
+
+    // 1. Prioritize Master shots (clean is empty, meaning it was "" or "i")
+    if (clean1.isEmpty() && clean2.isNotEmpty()) return@Comparator -1
+    if (clean1.isNotEmpty() && clean2.isEmpty()) return@Comparator 1
     
-    // 2. Compare by clean length (A < AA)
+    // 2. If both are Masters or both are Suffixes, compare clean length (A < AA)
     if (clean1.length != clean2.length) {
         return@Comparator clean1.length - clean2.length
     }
     
-    // 3. Compare lexicographically
-    name1.compareTo(name2)
+    // 3. Compare clean name lexicographically
+    val cleanCompare = clean1.compareTo(clean2)
+    if (cleanCompare != 0) return@Comparator cleanCompare
+    
+    // 4. If clean names are equal (e.g. "" vs "i" or "A" vs "Ai"), the one without 'i' comes first
+    return@Comparator if (name1.length < name2.length) -1 else 1
 }
 
 fun getShotDisplayName(shotName: String): String {

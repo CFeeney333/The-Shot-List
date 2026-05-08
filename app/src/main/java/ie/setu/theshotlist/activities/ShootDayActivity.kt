@@ -108,8 +108,23 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
             // Add any persistent backlog items (notes/breaks) if we decide to support them
             currentDayItems.addAll(project.scheduledItems.filter { it.shootDayId == -1L })
             
-            // Sort by scene/shot order
-            currentDayItems.sortWith(compareBy({ it.sceneId }, { it.shotId }))
+            // Sort by scene/shot order (Slate Order)
+            currentDayItems.sortWith(Comparator { item1, item2 ->
+                if (item1.type == ScheduleItemType.SCENE && item2.type == ScheduleItemType.SCENE) {
+                    if (item1.sceneId != item2.sceneId) {
+                        return@Comparator (item1.sceneId ?: 0L).compareTo(item2.sceneId ?: 0L)
+                    }
+                    val scene1 = project.scenes.find { it.id == item1.sceneId }
+                    val scene2 = project.scenes.find { it.id == item2.sceneId }
+                    val shot1 = scene1?.shots?.find { it.id == item1.shotId }
+                    val shot2 = scene2?.shots?.find { it.id == item2.shotId }
+                    
+                    if (shot1 != null && shot2 != null) {
+                        return@Comparator shotSlateComparator.compare(shot1, shot2)
+                    }
+                }
+                item1.id.compareTo(item2.id)
+            })
         } else {
             currentDayItems.addAll(project.scheduledItems.filter { it.shootDayId == shootDay.id })
         }
@@ -181,7 +196,23 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 }
             }
             backlogItems.addAll(project.scheduledItems.filter { it.shootDayId == -1L })
-            backlogItems.sortedWith(compareBy({ it.sceneId }, { it.shotId }))
+            backlogItems.sortWith(Comparator { item1, item2 ->
+                if (item1.type == ScheduleItemType.SCENE && item2.type == ScheduleItemType.SCENE) {
+                    if (item1.sceneId != item2.sceneId) {
+                        return@Comparator (item1.sceneId ?: 0L).compareTo(item2.sceneId ?: 0L)
+                    }
+                    val scene1 = project.scenes.find { it.id == item1.sceneId }
+                    val scene2 = project.scenes.find { it.id == item2.sceneId }
+                    val shot1 = scene1?.shots?.find { it.id == item1.shotId }
+                    val shot2 = scene2?.shots?.find { it.id == item2.shotId }
+                    
+                    if (shot1 != null && shot2 != null) {
+                        return@Comparator shotSlateComparator.compare(shot1, shot2)
+                    }
+                }
+                item1.id.compareTo(item2.id)
+            })
+            backlogItems
         } else {
             project.scheduledItems.filter { it.shootDayId == shootDay.id }
         }

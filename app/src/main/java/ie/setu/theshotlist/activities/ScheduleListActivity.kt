@@ -19,7 +19,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShootDayModel
-import ie.setu.theshotlist.helpers.applyProjectTheme
+import ie.setu.theshotlist.helpers.*
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -116,7 +116,9 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
             .mapNotNull { it.shotId }
             .toSet()
 
-        val backlogShots = project.scenes.flatMap { it.shots }.filter { !dayShotIds.contains(it.id) }
+        val backlogShots = project.scenes.flatMap { it.shots }
+            .filter { !dayShotIds.contains(it.id) }
+            .sortedWith(shotSlateComparator)
         
         var totalBacklogDuration = 0
         backlogShots.forEach { shot ->

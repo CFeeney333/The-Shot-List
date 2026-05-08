@@ -196,6 +196,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         project = app.projects.findById(projectId)!!
         val sceneId = intent.getLongExtra("scene_id", 0L)
         scene = project.scenes.find { it.id == sceneId }!!
+        scene.shots.sortWith(shotSlateComparator)
         updateHeader()
     }
 
