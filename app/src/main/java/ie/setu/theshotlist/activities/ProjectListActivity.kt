@@ -48,6 +48,8 @@ class ProjectListActivity : AppCompatActivity(), ProjectListener {
         if (isSelectionMode) {
             toggleSelection(project)
         } else {
+            project.lastOpened = System.currentTimeMillis()
+            app.projects.update(project)
             val launcherIntent = Intent(this, ProjectDashboardActivity::class.java)
             launcherIntent.putExtra("project_id", project.id)
             getClickResult.launch(launcherIntent)

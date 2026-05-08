@@ -106,6 +106,7 @@ class ProjectActivity : AppCompatActivity() {
     private fun saveProject() {
         project.title = binding.projectTitle.text.toString()
         project.description = binding.projectDescription.text.toString()
+        project.lastOpened = System.currentTimeMillis()
 
         if (project.title.isNotEmpty()) {
             if (intent.hasExtra("project_edit")) {

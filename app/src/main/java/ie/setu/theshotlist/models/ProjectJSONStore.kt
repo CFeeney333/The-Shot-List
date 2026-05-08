@@ -24,11 +24,12 @@ class ProjectJSONStore(private val context: Context) : ProjectStore {
     }
 
     override fun findAll(): List<ProjectModel> {
-        return projects
+        return projects.sortedByDescending { it.lastOpened }
     }
 
     override fun create(project: ProjectModel) {
         project.id = generateRandomId()
+        project.lastOpened = System.currentTimeMillis()
         projects.add(project)
         serialize()
     }
@@ -45,6 +46,7 @@ class ProjectJSONStore(private val context: Context) : ProjectStore {
             foundProject.schedule = project.schedule
             foundProject.scheduledItems = project.scheduledItems
             foundProject.image = project.image
+            foundProject.lastOpened = project.lastOpened
             serialize()
         }
     }
