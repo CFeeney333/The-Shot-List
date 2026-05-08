@@ -313,7 +313,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
 
     private fun showNoteDialog() {
         val dialogBinding = DialogAddBreakBinding.inflate(layoutInflater)
-        dialogBinding.editTitle.hint = "Note Content"
+        dialogBinding.titleInputLayout.hint = "Note Content"
         dialogBinding.durationLayout.visibility = View.GONE
         
         MaterialAlertDialogBuilder(this)
