@@ -76,8 +76,15 @@ class ShotViewActivity : AppCompatActivity() {
     private fun renderShot() {
         binding.shotIdLabel.text = getString(R.string.label_shot_id, scene.number, shot.name.uppercase(Locale.getDefault()))
         binding.shotDescription.text = if (shot.description.isEmpty()) getString(R.string.label_noDescription) else shot.description
-        binding.shotSize.text = shot.size
-        binding.shotMovement.text = shot.movement
+        
+        // Map code to full label for Size
+        val sizeCodes = resources.getStringArray(R.array.shot_size_codes)
+        val sizeLabels = resources.getStringArray(R.array.shot_sizes)
+        val sizeIndex = sizeCodes.indexOf(shot.size)
+        binding.shotSize.text = if (sizeIndex != -1) sizeLabels[sizeIndex] else shot.size
+
+        // Format movement to Title Case
+        binding.shotMovement.text = shot.movement.lowercase().replaceFirstChar { it.titlecase() }
 
         binding.castChips.removeAllViews()
         shot.cast.forEach { castMember ->
