@@ -92,6 +92,9 @@
         <activity
             android:name=".activities.ScheduleItemActivity"
             android:exported="false" />
+        <activity
+            android:name=".activities.ScheduleItemViewActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

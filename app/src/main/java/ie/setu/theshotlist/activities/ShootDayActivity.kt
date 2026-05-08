@@ -339,14 +339,14 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onShotClick(item: ScheduleItemModel) {
-        val launcherIntent = Intent(this, ScheduleItemActivity::class.java)
+        val launcherIntent = Intent(this, ScheduleItemViewActivity::class.java)
         launcherIntent.putExtra("project_id", project.id)
         launcherIntent.putExtra("schedule_item", item)
         getDetailsResult.launch(launcherIntent)
     }
 
     override fun onBreakClick(item: ScheduleItemModel) {
-        val launcherIntent = Intent(this, ScheduleItemActivity::class.java)
+        val launcherIntent = Intent(this, ScheduleItemViewActivity::class.java)
         launcherIntent.putExtra("project_id", project.id)
         launcherIntent.putExtra("schedule_item", item)
         getDetailsResult.launch(launcherIntent)

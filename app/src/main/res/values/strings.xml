@@ -260,4 +260,10 @@
     <string name="label_coordinates">COORDINATES</string>
     <string name="content_description_edit_location">Edit Location</string>
     <string name="label_next_shoot_day">NEXT: DAY %1$02d - %2$s</string>
+    <string name="label_shot_details">SHOT DETAILS</string>
+    <string name="label_production_notes">PRODUCTION NOTES:</string>
+    <string name="label_duration_format">DURATION: %1$d MINUTES</string>
+    <string name="label_no_notes_provided">No production notes provided.</string>
+    <string name="label_break_details">BREAK DETAILS</string>
+    <string name="label_production_note">PRODUCTION NOTE</string>
 </resources>
