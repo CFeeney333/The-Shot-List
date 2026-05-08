@@ -444,8 +444,10 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        val searchItem = menu.findItem(R.id.item_search)
         val toggleExpand = menu.findItem(R.id.item_toggle_expand)
         val selectAll = menu.findItem(R.id.item_select_all)
+        val edit = menu.findItem(R.id.item_edit_selected)
         val delete = menu.findItem(R.id.item_delete)
         val move = menu.findItem(R.id.item_move)
         
@@ -453,8 +455,10 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         
         if (adapter != null) {
             if (adapter.isSelectionMode) {
+                searchItem.isVisible = false
                 toggleExpand.isVisible = false
                 selectAll.isVisible = true
+                edit.isVisible = adapter.selectedItemIds.size == 1
                 delete.isVisible = adapter.selectedItemIds.isNotEmpty() && shootDay.id != -1L
                 move.isVisible = adapter.selectedItemIds.isNotEmpty()
                 
@@ -471,9 +475,12 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 binding.infoStrip.visibility = View.GONE
                 binding.fab.hide()
             } else {
+                searchItem.isVisible = true
                 toggleExpand.isVisible = true
                 selectAll.isVisible = false
+                edit.isVisible = false
                 delete.isVisible = false
+                move.isVisible = false
                 
                 binding.infoStrip.visibility = View.VISIBLE
                 if (adapter.isAllExpanded()) {
@@ -560,6 +567,21 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
             R.id.item_select_all -> {
                 adapter.selectAll()
                 invalidateOptionsMenu()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val selectedId = adapter.selectedItemIds.firstOrNull()
+                if (selectedId != null) {
+                    val itemToEdit = currentDayItems.find { it.id == selectedId }
+                    if (itemToEdit != null) {
+                        val launcherIntent = Intent(this, ScheduleItemActivity::class.java)
+                        launcherIntent.putExtra("project_id", project.id)
+                        launcherIntent.putExtra("schedule_item", itemToEdit)
+                        getDetailsResult.launch(launcherIntent)
+                        adapter.clearSelection()
+                        invalidateOptionsMenu()
+                    }
+                }
                 true
             }
             R.id.item_delete -> {
