@@ -54,7 +54,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Mark as filmed"
             android:padding="4dp"
-            android:src="@drawable/ic_check"
+            android:src="@drawable/ic_circle_outline"
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/imageIcon" />

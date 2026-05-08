@@ -513,12 +513,14 @@ class DailyScheduleAdapter(
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 binding.root.alpha = 0.5f
                 
+                binding.btnFilmed.setImageResource(R.drawable.ic_check_circle)
                 binding.btnFilmed.setColorFilter(androidx.core.content.ContextCompat.getColor(context, R.color.success_primary))
             } else {
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 binding.root.alpha = 1.0f
                 
+                binding.btnFilmed.setImageResource(R.drawable.ic_circle_outline)
                 val typedValue = TypedValue()
                 context.theme.resolveAttribute(R.attr.projectAccentColor, typedValue, true)
                 binding.btnFilmed.setColorFilter(typedValue.data)
