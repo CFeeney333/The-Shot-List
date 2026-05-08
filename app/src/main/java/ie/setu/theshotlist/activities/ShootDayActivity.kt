@@ -624,7 +624,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         }.toMutableList()
         
         if (showBacklogOption) {
-            dayStrings.add(0, "THE BACKLOG")
+            dayStrings.add(0, "BACKLOG")
         }
 
         MaterialAlertDialogBuilder(this)

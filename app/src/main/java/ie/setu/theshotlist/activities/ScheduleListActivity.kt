@@ -124,7 +124,7 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
         // Add duration of breaks in backlog
         totalBacklogDuration += backlogItems.filter { it.type == ScheduleItemType.BREAK }.sumOf { it.durationMinutes }
         
-        val backlogData = if (backlogShots.isNotEmpty() || backlogItems.isNotEmpty()) {
+        val backlogData = if (backlogShots.isNotEmpty()) {
             BacklogData(backlogShots.size, totalBacklogDuration)
         } else null
         
