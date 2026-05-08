@@ -5,7 +5,7 @@
     <color name="studio_surface">#1A1A1A</color>
     <color name="studio_text_primary">#E0E0E0</color>
     <color name="studio_text_secondary">#AAAAAA</color>
-    <color name="studio_accent">#FFB300</color> <!-- Brighter Amber for Dark Mode -->
+    <color name="studio_accent">#B0B0B0</color> <!-- Technical Studio Grey -->
     <color name="studio_border">#666666</color> <!-- Lighter gray for better visibility in dark mode -->
 
     <!-- Semantic Mappings -->
@@ -14,6 +14,8 @@
     <color name="text_secondary">@color/studio_text_secondary</color>
     <color name="border_primary">@color/studio_border</color>
     <color name="accent_primary">@color/studio_accent</color>
+
+    <color name="project_grey">#B0B0B0</color>
 
     <!-- Legacy / Fallback Colors -->
     <color name="colorPrimary">@color/studio_bg</color>

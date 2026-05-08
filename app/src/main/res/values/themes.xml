@@ -114,6 +114,11 @@
     </style>
 
     <!-- Project Accent Overlays -->
+    <style name="Theme.ShotList.Grey" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_grey</item>
+        <item name="colorPrimary">@color/project_grey</item>
+        <item name="colorAccent">@color/project_grey</item>
+    </style>
     <style name="Theme.ShotList.Yellow" parent="Theme.TheShotList">
         <item name="projectAccentColor">@color/project_yellow</item>
         <item name="colorPrimary">@color/project_yellow</item>

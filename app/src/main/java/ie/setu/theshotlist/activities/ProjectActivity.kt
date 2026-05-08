@@ -29,7 +29,7 @@ class ProjectActivity : AppCompatActivity() {
     var project = ProjectModel()
     lateinit var app: MainApp
     private var isEditing = false
-    private val projectColors = listOf("Yellow", "Blue", "Mint", "Purple", "Peach", "Teal", "Rose", "Periwinkle", "Sage", "Coral", "Cyan")
+    private val projectColors = listOf("Grey", "Yellow", "Blue", "Mint", "Purple", "Peach", "Teal", "Rose", "Periwinkle", "Sage", "Coral", "Cyan")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         app = application as MainApp

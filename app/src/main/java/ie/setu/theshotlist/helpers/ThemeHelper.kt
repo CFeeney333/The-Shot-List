@@ -12,6 +12,7 @@ fun applyProjectTheme(activity: Activity, project: ProjectModel?) {
 
 fun getThemeForProject(project: ProjectModel?): Int {
     return when (project?.accentColor) {
+        "Grey" -> R.style.Theme_ShotList_Grey
         "Blue" -> R.style.Theme_ShotList_Blue
         "Mint" -> R.style.Theme_ShotList_Mint
         "Purple" -> R.style.Theme_ShotList_Purple
@@ -22,7 +23,8 @@ fun getThemeForProject(project: ProjectModel?): Int {
         "Sage" -> R.style.Theme_ShotList_Sage
         "Coral" -> R.style.Theme_ShotList_Coral
         "Cyan" -> R.style.Theme_ShotList_Cyan
-        else -> R.style.Theme_ShotList_Yellow
+        "Yellow" -> R.style.Theme_ShotList_Yellow
+        else -> R.style.Theme_ShotList_Grey
     }
 }
 
@@ -33,13 +35,14 @@ fun isThemeChanged(activity: Activity, project: ProjectModel?): Boolean {
     if (!resolved) return false
     
     val currentAccentColorInt = typedValue.data
-    val expectedAccentColorInt = activity.getColor(getProjectAccentColor(project?.accentColor ?: "Yellow"))
+    val expectedAccentColorInt = activity.getColor(getProjectAccentColor(project?.accentColor ?: "Grey"))
     
     return currentAccentColorInt != expectedAccentColorInt
 }
 
 fun getProjectAccentColor(accentColorName: String): Int {
     return when (accentColorName) {
+        "Grey" -> R.color.project_grey
         "Blue" -> R.color.project_blue
         "Mint" -> R.color.project_mint
         "Purple" -> R.color.project_purple
@@ -50,6 +53,7 @@ fun getProjectAccentColor(accentColorName: String): Int {
         "Sage" -> R.color.project_sage
         "Coral" -> R.color.project_coral
         "Cyan" -> R.color.project_cyan
-        else -> R.color.project_yellow
+        "Yellow" -> R.color.project_yellow
+        else -> R.color.project_grey
     }
 }
