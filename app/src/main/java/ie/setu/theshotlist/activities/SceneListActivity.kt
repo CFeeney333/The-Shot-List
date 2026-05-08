@@ -108,7 +108,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
-                finish()
+                onBackPressedDispatcher.onBackPressed()
             }
         }
 
@@ -150,6 +150,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
+                refreshProject()
                 loadScenes()
             }
         }
@@ -158,6 +159,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
         ) {
+            refreshProject()
             loadScenes()
         }
 
@@ -177,23 +179,30 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     private fun loadScenes() {
-        refreshProject()
         val allScenes = project.scenes.sortedBy { it.number }
-        if (currentSearchText.isEmpty()) {
-            showScenes(allScenes)
+        val filteredScenes = if (currentSearchText.isEmpty()) {
+            allScenes
         } else {
-            val filteredScenes = allScenes.filter {
+            allScenes.filter {
+                "Scene ${it.number}".lowercase().contains(currentSearchText.lowercase()) ||
                 it.description.lowercase().contains(currentSearchText.lowercase()) ||
                 it.location.name.lowercase().contains(currentSearchText.lowercase()) ||
                 it.environment.lowercase().contains(currentSearchText.lowercase()) ||
                 it.timeOfDay.lowercase().contains(currentSearchText.lowercase())
             }
-            showScenes(filteredScenes)
         }
-    }
 
-    fun showScenes(scenes: List<SceneModel>) {
-        binding.recyclerView.adapter = SceneAdapter(scenes, this, isListView)
+        val adapter = binding.recyclerView.adapter as? SceneAdapter
+        if (adapter == null) {
+            binding.recyclerView.adapter = SceneAdapter(filteredScenes, this, isListView).apply {
+                this.isSelectionMode = this@SceneListActivity.isSelectionMode
+            }
+        } else {
+            binding.recyclerView.adapter = SceneAdapter(filteredScenes, this, isListView).apply {
+                this.isSelectionMode = this@SceneListActivity.isSelectionMode
+                adapter.selectedSceneIds.forEach { this.selectedSceneIds.add(it) }
+            }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -220,6 +229,20 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
             val searchItem = menu.findItem(R.id.item_search_scenes)
             val searchView = searchItem.actionView as SearchView
+
+            searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = android.view.View.GONE
+                    binding.toolbarSubtitle.visibility = android.view.View.GONE
+                    return true
+                }
+
+                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = android.view.View.VISIBLE
+                    binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+                    return true
+                }
+            })
 
             searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String?): Boolean {
@@ -270,10 +293,19 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 true
             }
             android.R.id.home -> {
-                finish()
+                if (isSelectionMode) {
+                    exitSelectionMode()
+                } else {
+                    onBackPressedDispatcher.onBackPressed()
+                }
                 true
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
     }
 }
