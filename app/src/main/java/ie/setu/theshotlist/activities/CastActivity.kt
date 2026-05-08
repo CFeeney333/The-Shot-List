@@ -129,6 +129,7 @@ class CastActivity : AppCompatActivity() {
             if (index != -1) {
                 project.cast[index] = cast.copy()
             }
+            ie.setu.theshotlist.helpers.syncCastUpdates(project, cast)
         } else {
             cast.id = System.currentTimeMillis()
             project.cast.add(cast.copy())

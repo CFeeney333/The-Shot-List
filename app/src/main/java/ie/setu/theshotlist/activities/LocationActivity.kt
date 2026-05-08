@@ -313,6 +313,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
                 if (index != -1) {
                     project.locations[index] = location.copy()
                 }
+                ie.setu.theshotlist.helpers.syncLocationUpdates(project, location)
             } else {
                 location.id = System.currentTimeMillis()
                 project.locations.add(location.copy())
