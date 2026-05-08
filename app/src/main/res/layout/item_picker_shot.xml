@@ -4,8 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="32dp"
-    android:layout_marginEnd="8dp"
-    android:padding="8dp">
+    android:layout_marginEnd="@dimen/card_margin_horizontal"
+    android:layout_marginVertical="@dimen/card_margin_vertical"
+    android:padding="@dimen/card_padding">
 
     <CheckBox
         android:id="@+id/shotCheckbox"
