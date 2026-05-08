@@ -79,6 +79,17 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/warningIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="8dp"
+            android:src="@drawable/ic_warning"
+            app:tint="@color/accent_primary"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:contentDescription="@string/content_description_warning" />
+
+        <ImageView
             android:id="@+id/btnFilmed"
             android:layout_width="28dp"
             android:layout_height="28dp"

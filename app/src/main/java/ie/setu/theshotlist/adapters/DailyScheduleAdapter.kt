@@ -79,7 +79,8 @@ class DailyScheduleAdapter(
             val totalDuration: Int = 0,
             val startTime: String = "",
             val isContinuation: Boolean = false,
-            val isExpanded: Boolean = true
+            val isExpanded: Boolean = true,
+            val hasWarning: Boolean = false
         ) : DisplayItem()
         data class Shot(
             val item: ScheduleItemModel,
@@ -156,9 +157,12 @@ class DailyScheduleAdapter(
                     currentSceneShotCount++
                     currentSceneDuration += item.durationMinutes
                     
+                    val hasWarning = header.hasWarning || item.durationMinutes <= 0
+                    
                     displayItems[headerIndex] = header.copy(
                         shotCount = currentSceneShotCount,
-                        totalDuration = currentSceneDuration
+                        totalDuration = currentSceneDuration,
+                        hasWarning = hasWarning
                     )
                     currentTime = addMinutesToTime(currentTime, item.durationMinutes)
                 }
@@ -421,6 +425,8 @@ class DailyScheduleAdapter(
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
             
+            binding.warningIcon.visibility = if (item.hasWarning && !adapter.isBacklog) View.VISIBLE else View.GONE
+            
             if (adapter.isBacklog) {
                 binding.timeColumn.visibility = View.GONE
             } else {
@@ -492,6 +498,8 @@ class DailyScheduleAdapter(
                 binding.startTime.text = item.startTime
                 binding.duration.text = "${item.item.durationMinutes}m"
             }
+            
+            binding.warningIcon.visibility = if (item.item.durationMinutes <= 0 && !adapter.isBacklog) View.VISIBLE else View.GONE
             
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected

@@ -80,6 +80,17 @@
         </LinearLayout>
 
         <ImageView
+            android:id="@+id/warningIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ic_warning"
+            app:tint="@color/accent_primary"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:contentDescription="@string/content_description_warning" />
+
+        <ImageView
             android:id="@+id/expandIcon"
             android:layout_width="24dp"
             android:layout_height="24dp"

@@ -101,7 +101,7 @@ class ScheduleItemActivity : AppCompatActivity() {
         if (item.type == ScheduleItemType.BREAK || item.type == ScheduleItemType.NOTE) {
             item.title = binding.editTitle.text.toString()
         }
-        item.durationMinutes = binding.editDuration.text.toString().toIntOrNull() ?: 30
+        item.durationMinutes = binding.editDuration.text.toString().toIntOrNull() ?: 0
         item.notes = binding.editNotes.text.toString()
 
         // Update in project

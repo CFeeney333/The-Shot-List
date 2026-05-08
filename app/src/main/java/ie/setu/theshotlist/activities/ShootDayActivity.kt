@@ -98,7 +98,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                             type = ScheduleItemType.SCENE,
                             sceneId = scene.id,
                             shotId = shot.id,
-                            durationMinutes = 15 // Default
+                            durationMinutes = 0
                         ))
                     }
                 }
@@ -173,7 +173,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                             type = ScheduleItemType.SCENE,
                             sceneId = scene.id,
                             shotId = shot.id,
-                            durationMinutes = 15
+                            durationMinutes = 0
                         ))
                     }
                 }
