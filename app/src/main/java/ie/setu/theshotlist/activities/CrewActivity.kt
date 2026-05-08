@@ -2,6 +2,7 @@ package ie.setu.theshotlist.activities
 
 import android.os.Build
 import android.os.Bundle
+import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
@@ -55,6 +56,11 @@ class CrewActivity : AppCompatActivity() {
         }
     }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_shot, menu)
+        return super.onCreateOptionsMenu(menu)
+    }
+
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_crew)
@@ -99,6 +105,9 @@ class CrewActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.item_cancel -> {
+                finish()
+            }
             android.R.id.home -> {
                 finish()
             }

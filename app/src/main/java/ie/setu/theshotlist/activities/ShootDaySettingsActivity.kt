@@ -4,6 +4,8 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Build
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -63,6 +65,11 @@ class ShootDaySettingsActivity : AppCompatActivity() {
         }
     }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_shot, menu)
+        return super.onCreateOptionsMenu(menu)
+    }
+
     private fun updateUI() {
         binding.shootDate.setText(sdf.format(shootDay.date))
         binding.callTime.setText(shootDay.callTime)
@@ -115,6 +122,18 @@ class ShootDaySettingsActivity : AppCompatActivity() {
         app.projects.update(project)
         setResult(RESULT_OK)
         finish()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.item_cancel -> {
+                finish()
+            }
+            android.R.id.home -> {
+                finish()
+            }
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onSupportNavigateUp(): Boolean {

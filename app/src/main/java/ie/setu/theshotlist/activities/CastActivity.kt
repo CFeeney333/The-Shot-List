@@ -77,6 +77,11 @@ class CastActivity : AppCompatActivity() {
         registerImagePickerCallback()
     }
 
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_shot, menu)
+        return super.onCreateOptionsMenu(menu)
+    }
+
     private fun showEditMode(isUpdate: Boolean) {
         if (isUpdate) {
             binding.toolbarTitle.setText(R.string.title_edit_cast)
@@ -148,6 +153,9 @@ class CastActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.item_cancel -> {
+                finish()
+            }
             android.R.id.home -> {
                 finish()
             }
