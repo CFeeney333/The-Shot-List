@@ -25,6 +25,7 @@ data class BacklogData(
 class ScheduleAdapter(
     private var shootDays: List<Pair<ShootDayModel, Int>>,
     private val backlog: BacklogData?,
+    private val totalDaysInProject: Int,
     private val listener: ScheduleListener
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -57,7 +58,7 @@ class ScheduleAdapter(
             val actualPos = if (backlog != null) position - 1 else position
             val (shootDay, dayNumber) = shootDays[actualPos]
             val isSelected = selectedDayIds.contains(shootDay.id)
-            holder.bind(shootDay, dayNumber, shootDays.size, listener, isSelectionMode, isSelected)
+            holder.bind(shootDay, dayNumber, totalDaysInProject, listener, isSelectionMode, isSelected)
         }
     }
 

@@ -124,11 +124,11 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
         
         val adapter = binding.recyclerView.adapter as? ScheduleAdapter
         if (adapter == null) {
-            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, this).apply {
+            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, project.schedule.size, this).apply {
                 this.isSelectionMode = this@ScheduleListActivity.isSelectionMode
             }
         } else {
-            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, this).apply {
+            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, project.schedule.size, this).apply {
                 this.isSelectionMode = this@ScheduleListActivity.isSelectionMode
                 adapter.selectedDayIds.forEach { this.selectedDayIds.add(it) }
             }
