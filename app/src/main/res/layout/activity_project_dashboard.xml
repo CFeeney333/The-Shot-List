@@ -197,7 +197,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@android:drawable/ic_dialog_map"
+                            android:src="@drawable/ic_location"
                             app:tint="@color/accent_primary" />
 
                         <TextView
@@ -247,7 +247,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@android:drawable/ic_menu_myplaces"
+                            android:src="@drawable/ic_cast"
                             app:tint="@color/accent_primary" />
 
                         <TextView
@@ -297,7 +297,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@android:drawable/ic_menu_set_as"
+                            android:src="@drawable/ic_crew"
                             app:tint="@color/accent_primary" />
 
                         <TextView
@@ -347,7 +347,7 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@android:drawable/ic_menu_today"
+                            android:src="@drawable/ic_schedule"
                             app:tint="@color/accent_primary" />
 
                         <TextView
