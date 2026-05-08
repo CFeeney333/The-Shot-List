@@ -363,21 +363,15 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        val editDay = menu.findItem(R.id.item_edit_day)
         val toggleExpand = menu.findItem(R.id.item_toggle_expand)
         val selectAll = menu.findItem(R.id.item_select_all)
         val delete = menu.findItem(R.id.item_delete)
         val move = menu.findItem(R.id.item_move)
         
-        if (shootDay.id == -1L) {
-            editDay.isVisible = false
-        }
-
         val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter
         
         if (adapter != null) {
             if (adapter.isSelectionMode) {
-                editDay.isVisible = false
                 toggleExpand.isVisible = false
                 selectAll.isVisible = true
                 delete.isVisible = adapter.selectedItemIds.isNotEmpty() && shootDay.id != -1L
@@ -396,7 +390,6 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
                 binding.infoStrip.visibility = View.GONE
                 binding.fab.hide()
             } else {
-                editDay.isVisible = true
                 toggleExpand.isVisible = true
                 selectAll.isVisible = false
                 delete.isVisible = false
@@ -474,13 +467,6 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         val adapter = binding.recyclerView.adapter as? DailyScheduleAdapter ?: return super.onOptionsItemSelected(item)
         return when (item.itemId) {
-            R.id.item_edit_day -> {
-                val launcherIntent = Intent(this, ShootDaySettingsActivity::class.java)
-                launcherIntent.putExtra("project_id", project.id)
-                launcherIntent.putExtra("shoot_day_edit", shootDay)
-                getDetailsResult.launch(launcherIntent)
-                true
-            }
             R.id.item_toggle_expand -> {
                 if (adapter.isAllExpanded()) {
                     adapter.collapseAll()

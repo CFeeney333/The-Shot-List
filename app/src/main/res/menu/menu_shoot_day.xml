@@ -2,11 +2,6 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
-        android:id="@+id/item_edit_day"
-        android:icon="@drawable/ic_edit"
-        android:title="@string/menu_edit_day"
-        app:showAsAction="ifRoom" />
-    <item
         android:id="@+id/item_toggle_expand"
         android:icon="@drawable/ic_expand_all"
         android:title="Expand/Collapse All"
