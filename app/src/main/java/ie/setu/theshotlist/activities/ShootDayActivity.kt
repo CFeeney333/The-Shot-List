@@ -76,6 +76,14 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (project.id != 0L) {
+            project = app.projects.findById(project.id)!!
+            updateUI()
+        }
+    }
+
     private fun updateUI() {
         // Refresh shootDay reference from project in case it was edited
         if (shootDay.id != -1L) {
@@ -130,7 +138,7 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
         } else {
             currentDayItems.addAll(project.scheduledItems.filter { it.shootDayId == shootDay.id })
         }
-        (binding.recyclerView.adapter as? DailyScheduleAdapter)?.refresh()
+        (binding.recyclerView.adapter as? DailyScheduleAdapter)?.refresh(project)
     }
 
     private fun initRecyclerView() {

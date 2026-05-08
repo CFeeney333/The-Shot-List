@@ -26,7 +26,7 @@ interface DailyScheduleListener {
 }
 
 class DailyScheduleAdapter(
-    private val project: ProjectModel,
+    private var project: ProjectModel,
     private val items: MutableList<ScheduleItemModel>,
     private val callTime: String,
     private val listener: DailyScheduleListener,
@@ -279,6 +279,7 @@ class DailyScheduleAdapter(
         } else {
             expandedHeaderIds.add(headerId)
         }
+        // Force a fresh lookup of shots in case project state changed
         updateDisplayItems()
         notifyDataSetChanged()
     }
@@ -347,7 +348,10 @@ class DailyScheduleAdapter(
         return allHeaderIds.isNotEmpty() && expandedHeaderIds.containsAll(allHeaderIds)
     }
 
-    fun refresh() {
+    fun refresh(newProject: ProjectModel? = null) {
+        if (newProject != null) {
+            this.project = newProject
+        }
         updateDisplayItems()
         notifyDataSetChanged()
     }
@@ -507,17 +511,32 @@ class DailyScheduleAdapter(
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected
 
-            // Strikethrough logic
-            if (item.shot.isFilmed && !adapter.isBacklog) {
+            // Strikethrough and Transparency logic
+            if (item.shot.isFilmed) {
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                binding.root.alpha = 0.5f
+                
+                // Dimming the content specifically as requested
+                binding.shotTitle.alpha = 0.5f
+                binding.shotSubtitle.alpha = 0.5f
+                binding.startTime.alpha = 0.5f
+                binding.duration.alpha = 0.5f
+                binding.btnFilmed.alpha = 0.5f
+                
+                // Keep the card root at full alpha to maintain visual consistency of the grid/list structure
+                binding.root.alpha = 1.0f
                 
                 binding.btnFilmed.setImageResource(R.drawable.ic_check_circle)
                 binding.btnFilmed.setColorFilter(androidx.core.content.ContextCompat.getColor(context, R.color.success_primary))
             } else {
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                
+                binding.shotTitle.alpha = 1.0f
+                binding.shotSubtitle.alpha = 1.0f
+                binding.startTime.alpha = 1.0f
+                binding.duration.alpha = 1.0f
+                binding.btnFilmed.alpha = 1.0f
                 binding.root.alpha = 1.0f
                 
                 binding.btnFilmed.setImageResource(R.drawable.ic_circle_outline)
