@@ -48,23 +48,10 @@
             android:textColor="@color/text_primary"
             android:textSize="@dimen/text_size_body"
             android:fontFamily="monospace"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/crewName"
             app:layout_constraintTop_toBottomOf="@id/crewName"
             tools:text="Director" />
-
-        <TextView
-            android:id="@+id/crewContact"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="@dimen/text_size_caption"
-            android:fontFamily="monospace"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="@id/crewName"
-            app:layout_constraintTop_toBottomOf="@id/crewRole"
-            tools:text="john@doe.com | 0871234567" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>
