@@ -115,8 +115,11 @@ class ScheduleItemActivity : AppCompatActivity() {
         val index = project.scheduledItems.indexOfFirst { it.id == item.id }
         if (index != -1) {
             project.scheduledItems[index] = item
-            app.projects.update(project)
+        } else {
+            // Item not in scheduledItems yet (e.g., virtual backlog item)
+            project.scheduledItems.add(item)
         }
+        app.projects.update(project)
 
         setResult(RESULT_OK)
         finish()

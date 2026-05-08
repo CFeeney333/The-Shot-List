@@ -108,18 +108,24 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
             }
         }
 
-        val scheduledShotIds = project.scheduledItems
-            .filter { it.type == ScheduleItemType.SCENE }
+        val backlogItems = project.scheduledItems.filter { it.shootDayId == -1L }
+        val dayShotIds = project.scheduledItems
+            .filter { it.shootDayId != -1L && it.type == ScheduleItemType.SCENE }
             .mapNotNull { it.shotId }
             .toSet()
 
-        val unscheduledShots = project.scenes.flatMap { it.shots }.filter { !scheduledShotIds.contains(it.id) }
+        val backlogShots = project.scenes.flatMap { it.shots }.filter { !dayShotIds.contains(it.id) }
         
-        val backlogData = if (unscheduledShots.isNotEmpty()) {
-            // Assume 15 mins per shot if not specified? 
-            // Actually ScheduleItemModel has duration, but these aren't items yet.
-            // Let's just count shots for now.
-            BacklogData(unscheduledShots.size, unscheduledShots.size * 15)
+        var totalBacklogDuration = 0
+        backlogShots.forEach { shot ->
+            val pItem = backlogItems.find { it.shotId == shot.id }
+            totalBacklogDuration += pItem?.durationMinutes ?: 15
+        }
+        // Add duration of breaks in backlog
+        totalBacklogDuration += backlogItems.filter { it.type == ScheduleItemType.BREAK }.sumOf { it.durationMinutes }
+        
+        val backlogData = if (backlogShots.isNotEmpty() || backlogItems.isNotEmpty()) {
+            BacklogData(backlogShots.size, totalBacklogDuration)
         } else null
         
         val adapter = binding.recyclerView.adapter as? ScheduleAdapter

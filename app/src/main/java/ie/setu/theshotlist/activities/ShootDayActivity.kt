@@ -643,10 +643,9 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     private fun moveItemsToBacklog(itemIds: List<Long>) {
-        // For scenes, we just remove them from scheduledItems (they will reappear in backlog automatically)
-        // For notes/breaks, we change their shootDayId to -1
-        project.scheduledItems.removeAll { it.type == ScheduleItemType.SCENE && itemIds.contains(it.id) }
-        project.scheduledItems.filter { it.type != ScheduleItemType.SCENE && itemIds.contains(it.id) }.forEach { it.shootDayId = -1L }
+        // Keep the items but move them to the backlog (shootDayId = -1)
+        // This preserves their duration and notes.
+        project.scheduledItems.filter { itemIds.contains(it.id) }.forEach { it.shootDayId = -1L }
         
         app.projects.update(project)
         
@@ -659,30 +658,38 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     }
 
     private fun moveItemsToDay(itemIds: List<Long>, targetDay: ShootDayModel) {
-        val itemsToMove = if (shootDay.id == -1L) {
-            // If in backlog, these items are virtual for scenes, but real for notes/breaks
-            currentDayItems.filter { itemIds.contains(it.id) }.map { item ->
-                if (item.type == ScheduleItemType.SCENE) {
-                    // Create a new real item for the target day
-                    ScheduleItemModel(
-                        id = System.currentTimeMillis() + item.shotId!!,
+        val itemsToMove = mutableListOf<ScheduleItemModel>()
+        
+        if (shootDay.id == -1L) {
+            // Moving from Backlog to a Day
+            currentDayItems.filter { itemIds.contains(it.id) }.forEach { item ->
+                val persistentItem = project.scheduledItems.find { it.id == item.id }
+                if (persistentItem != null) {
+                    // It was already persistent in the backlog
+                    persistentItem.shootDayId = targetDay.id
+                    itemsToMove.add(persistentItem)
+                } else {
+                    // It was a virtual item, create a real one now
+                    val newItem = ScheduleItemModel(
+                        id = System.currentTimeMillis() + (item.shotId ?: 0L),
                         shootDayId = targetDay.id,
-                        type = ScheduleItemType.SCENE,
+                        type = item.type,
                         sceneId = item.sceneId,
                         shotId = item.shotId,
-                        durationMinutes = item.durationMinutes
+                        durationMinutes = item.durationMinutes,
+                        notes = item.notes,
+                        title = item.title
                     )
-                } else {
-                    item.shootDayId = targetDay.id
-                    item
+                    project.scheduledItems.add(newItem)
+                    itemsToMove.add(newItem)
                 }
             }
         } else {
-            project.scheduledItems.filter { itemIds.contains(it.id) }.onEach { it.shootDayId = targetDay.id }
-        }
-        
-        if (shootDay.id == -1L) {
-            project.scheduledItems.addAll(itemsToMove.filter { it.shootDayId == targetDay.id })
+            // Moving from one Day to another Day
+            project.scheduledItems.filter { itemIds.contains(it.id) }.forEach { item ->
+                item.shootDayId = targetDay.id
+                itemsToMove.add(item)
+            }
         }
         
         app.projects.update(project)
