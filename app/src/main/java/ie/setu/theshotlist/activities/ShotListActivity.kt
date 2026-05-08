@@ -18,6 +18,7 @@ import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.helpers.*
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
@@ -114,14 +115,25 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val adapter = binding.recyclerView.adapter as ShotAdapter
         val selectedIds = adapter.selectedShotIds.toList()
         
+        val isScheduled = project.scheduledItems.any { item -> 
+            item.type == ScheduleItemType.SCENE && selectedIds.contains(item.shotId)
+        }
+
         val builder = AlertDialog.Builder(this)
         builder.setTitle(R.string.dialog_delete_shots_title)
-        builder.setMessage(getString(R.string.dialog_delete_shots_message, selectedIds.size))
+        
+        var message = getString(R.string.dialog_delete_shots_message, selectedIds.size)
+        if (isScheduled) {
+            message += "\n\n" + getString(R.string.dialog_delete_shots_scheduled_warning)
+        }
+        builder.setMessage(message)
+
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             selectedIds.forEach { id ->
                 val shotToDelete = scene.shots.find { it.id == id }
                 if (shotToDelete != null) {
                     scene.shots.remove(shotToDelete)
+                    project.scheduledItems.removeAll { it.shotId == id }
                 }
             }
             app.projects.update(project)

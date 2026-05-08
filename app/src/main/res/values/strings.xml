@@ -114,8 +114,10 @@
     <string name="dialog_delete_projects_message">Are you sure you want to delete %1$d projects?</string>
     <string name="dialog_delete_scenes_title">Delete Scenes</string>
     <string name="dialog_delete_scenes_message">Are you sure you want to delete %1$d scenes?</string>
+    <string name="dialog_delete_scenes_scheduled_warning">Some shots in these scenes are already scheduled. Deleting them will also remove them from the production schedule.</string>
     <string name="dialog_delete_shots_title">Delete Shots</string>
     <string name="dialog_delete_shots_message">Are you sure you want to delete %1$d shots?</string>
+    <string name="dialog_delete_shots_scheduled_warning">Some of these shots are already scheduled. Deleting them will also remove them from the production schedule.</string>
     <string name="dialog_delete_shoot_days_title">Delete Shoot Days</string>
     <string name="dialog_delete_shoot_days_message">Are you sure you want to delete %1$d shoot days?</string>
     <string name="title_activity_project_dashboard">Project Dashboard</string>
