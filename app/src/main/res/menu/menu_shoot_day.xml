@@ -32,7 +32,7 @@
         app:showAsAction="ifRoom" />
     <item
         android:id="@+id/item_move"
-        android:icon="@drawable/ic_clapperboard"
+        android:icon="@drawable/ic_arrow_forward"
         android:title="@string/menu_move_to_day"
         android:visible="false"
         app:showAsAction="ifRoom" />
