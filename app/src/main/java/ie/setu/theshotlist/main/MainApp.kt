@@ -78,6 +78,7 @@ class MainApp : Application() {
                 title = "The Midnight Heist",
                 description = "A high-stakes thriller set in the heart of the city's diamond district. The team has 60 minutes to bypass the vault's security before the morning guard shift arrives.",
                 image = imgDistrict,
+                accentColor = "Blue",
                 scenes = mutableListOf(
                     SceneModel(
                         id = 1,
