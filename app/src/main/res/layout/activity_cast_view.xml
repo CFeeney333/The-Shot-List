@@ -212,8 +212,7 @@
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
         android:contentDescription="@string/content_description_edit_cast"
-        app:layout_anchor="@id/appBarLayout"
-        app:layout_anchorGravity="bottom|end"
+        android:layout_gravity="bottom|end"
         app:srcCompat="@drawable/ic_edit"
         app:tint="@color/white"
         app:backgroundTint="?attr/projectAccentColor" />
