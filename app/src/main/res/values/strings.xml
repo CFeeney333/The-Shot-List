@@ -130,7 +130,7 @@
     <string name="title_activity_shoot_day">Shoot Day</string>
     <string name="menu_addShootDay">Add Shoot Day</string>
     <string name="label_day_num">DAY %1$02d</string>
-    <string name="label_day_total">/%1$d</string>
+    <string name="label_day_total">/%1$02d</string>
     <string name="label_call_time">CALL: %1$s</string>
     <string name="label_no_location">NO LOCATION SET</string>
     <string name="label_schedule_stats">%1$d SCENES | %2$d SHOTS</string>
