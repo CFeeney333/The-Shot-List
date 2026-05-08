@@ -24,7 +24,7 @@ import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShootDayModel
-import ie.setu.theshotlist.helpers.applyProjectTheme
+import ie.setu.theshotlist.helpers.*
 import java.text.SimpleDateFormat
 import java.util.*
 
