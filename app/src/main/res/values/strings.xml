@@ -124,7 +124,7 @@
     <string name="label_locations">LOCATIONS</string>
     <string name="label_cast">CAST</string>
     <string name="label_crew">CREW</string>
-    <string name="label_schedule">SCHEDULE</string>
+    <string name="label_schedule">PRODUCTION SCHEDULE</string>
     <string name="label_day_count">%1$d SHOOT DAYS</string>
     <string name="title_activity_schedule">Production Schedule</string>
     <string name="title_activity_shoot_day">Shoot Day</string>
@@ -259,4 +259,5 @@
     <string name="label_not_provided">Not provided</string>
     <string name="label_coordinates">COORDINATES</string>
     <string name="content_description_edit_location">Edit Location</string>
+    <string name="label_next_shoot_day">NEXT: DAY %1$02d - %2$s</string>
 </resources>

@@ -11,6 +11,9 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.R
 
+import java.text.SimpleDateFormat
+import java.util.Locale
+
 class ProjectDashboardActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityProjectDashboardBinding
@@ -80,6 +83,16 @@ class ProjectDashboardActivity : AppCompatActivity() {
         binding.castCount.text = project.cast.size.toString()
         binding.crewCount.text = project.crew.size.toString()
         binding.scheduleCount.text = getString(R.string.label_day_count, project.schedule.size)
+
+        if (project.schedule.isNotEmpty()) {
+            val nextDay = project.schedule.find { it.date.after(java.util.Date()) } ?: project.schedule.first()
+            val dayNum = project.schedule.indexOf(nextDay) + 1
+            val sdf = SimpleDateFormat("dd MMM", Locale.getDefault())
+            binding.nextShootDay.text = getString(R.string.label_next_shoot_day, dayNum, sdf.format(nextDay.date).uppercase())
+            binding.nextShootDay.visibility = android.view.View.VISIBLE
+        } else {
+            binding.nextShootDay.visibility = android.view.View.GONE
+        }
 
         if (project.image != Uri.EMPTY) {
             Picasso.get()
