@@ -143,6 +143,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
+                refreshData()
                 applyFilters()
             }
         }
@@ -397,6 +398,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
+                refreshData()
                 applyFilters()
             }
         }

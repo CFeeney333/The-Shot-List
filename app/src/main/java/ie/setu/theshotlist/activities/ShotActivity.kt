@@ -254,7 +254,7 @@ class ShotActivity : AppCompatActivity() {
 
     private fun saveShot() {
         val baseSuffix = binding.shotName.text.toString().trim()
-        val suffix = if (baseSuffix == "- (Master)" || baseSuffix.isEmpty()) "" else baseSuffix.uppercase()
+        val suffix = if (baseSuffix.equals("Master", ignoreCase = true) || baseSuffix.isEmpty()) "" else baseSuffix.uppercase()
         val insert = if (binding.switchInsert.isChecked) "i" else ""
         
         shot.name = "${suffix}${insert}"

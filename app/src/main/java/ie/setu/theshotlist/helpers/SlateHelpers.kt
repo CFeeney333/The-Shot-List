@@ -44,10 +44,14 @@ val shotSlateComparator = Comparator<ShotModel> { s1, s2 ->
     if (name1 == name2) return@Comparator 0
     
     // Strip 'i' for tier comparison
-    val clean1 = if (name1.endsWith("i", ignoreCase = true)) name1.dropLast(1) else name1
-    val clean2 = if (name2.endsWith("i", ignoreCase = true)) name2.dropLast(1) else name2
+    var clean1 = if (name1.endsWith("i", ignoreCase = true)) name1.dropLast(1) else name1
+    var clean2 = if (name2.endsWith("i", ignoreCase = true)) name2.dropLast(1) else name2
 
-    // 1. Prioritize Master shots (clean is empty, meaning it was "" or "i")
+    // Treat literal "Master" text as empty base name (Master shot)
+    if (clean1.equals("Master", ignoreCase = true)) clean1 = ""
+    if (clean2.equals("Master", ignoreCase = true)) clean2 = ""
+
+    // 1. Prioritize Master shots (clean is empty, meaning it was "" or "i" or "Master")
     if (clean1.isEmpty() && clean2.isNotEmpty()) return@Comparator -1
     if (clean1.isNotEmpty() && clean2.isEmpty()) return@Comparator 1
     

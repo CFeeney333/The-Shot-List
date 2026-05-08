@@ -111,11 +111,13 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
             // Sort by scene/shot order (Slate Order)
             currentDayItems.sortWith(Comparator { item1, item2 ->
                 if (item1.type == ScheduleItemType.SCENE && item2.type == ScheduleItemType.SCENE) {
-                    if (item1.sceneId != item2.sceneId) {
-                        return@Comparator (item1.sceneId ?: 0L).compareTo(item2.sceneId ?: 0L)
-                    }
                     val scene1 = project.scenes.find { it.id == item1.sceneId }
                     val scene2 = project.scenes.find { it.id == item2.sceneId }
+                    
+                    if (scene1 != null && scene2 != null && scene1.id != scene2.id) {
+                        return@Comparator scene1.number.compareTo(scene2.number)
+                    }
+                    
                     val shot1 = scene1?.shots?.find { it.id == item1.shotId }
                     val shot2 = scene2?.shots?.find { it.id == item2.shotId }
                     
@@ -198,11 +200,13 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
             backlogItems.addAll(project.scheduledItems.filter { it.shootDayId == -1L })
             backlogItems.sortWith(Comparator { item1, item2 ->
                 if (item1.type == ScheduleItemType.SCENE && item2.type == ScheduleItemType.SCENE) {
-                    if (item1.sceneId != item2.sceneId) {
-                        return@Comparator (item1.sceneId ?: 0L).compareTo(item2.sceneId ?: 0L)
-                    }
                     val scene1 = project.scenes.find { it.id == item1.sceneId }
                     val scene2 = project.scenes.find { it.id == item2.sceneId }
+                    
+                    if (scene1 != null && scene2 != null && scene1.id != scene2.id) {
+                        return@Comparator scene1.number.compareTo(scene2.number)
+                    }
+
                     val shot1 = scene1?.shots?.find { it.id == item1.shotId }
                     val shot2 = scene2?.shots?.find { it.id == item2.shotId }
                     

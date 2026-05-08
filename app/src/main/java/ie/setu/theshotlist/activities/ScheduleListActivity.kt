@@ -116,9 +116,13 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
             .mapNotNull { it.shotId }
             .toSet()
 
-        val backlogShots = project.scenes.flatMap { it.shots }
-            .filter { !dayShotIds.contains(it.id) }
-            .sortedWith(shotSlateComparator)
+        val backlogShots = project.scenes
+            .sortedBy { it.number }
+            .flatMap { scene ->
+                scene.shots
+                    .filter { !dayShotIds.contains(it.id) }
+                    .sortedWith(shotSlateComparator)
+            }
         
         var totalBacklogDuration = 0
         backlogShots.forEach { shot ->
