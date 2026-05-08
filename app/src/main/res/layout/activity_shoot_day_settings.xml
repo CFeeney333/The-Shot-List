@@ -11,7 +11,7 @@
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_primary"
+        android:background="@color/studio_surface"
         app:elevation="0dp">
 
         <androidx.appcompat.widget.Toolbar

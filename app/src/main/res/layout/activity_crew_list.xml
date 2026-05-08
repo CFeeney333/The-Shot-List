@@ -10,7 +10,7 @@
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_primary"
+        android:background="@color/studio_surface"
         android:fitsSystemWindows="true"
         app:elevation="0dip">
 

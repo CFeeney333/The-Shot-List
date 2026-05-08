@@ -11,7 +11,7 @@
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_primary"
+        android:background="@color/studio_surface"
         android:fitsSystemWindows="true"
         app:elevation="0dip">
 
@@ -48,6 +48,11 @@
             </LinearLayout>
 
         </androidx.appcompat.widget.Toolbar>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_primary" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
