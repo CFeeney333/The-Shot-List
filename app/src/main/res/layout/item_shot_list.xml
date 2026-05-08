@@ -5,13 +5,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.TheShotList.Card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_margin="8dp">
+    android:layout_height="wrap_content">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="@dimen/card_padding">
 
         <CheckBox
             android:id="@+id/shotCheckBox"
@@ -31,7 +30,7 @@
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:textColor="@color/accent_primary"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_size_subtitle"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/btnFilmed"
             app:layout_constraintStart_toEndOf="@id/shotCheckBox"
@@ -56,7 +55,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_size_body"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/shotName"
             app:layout_constraintTop_toBottomOf="@id/shotName"
@@ -68,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_size_caption"
             app:layout_constraintStart_toStartOf="@id/shotName"
             app:layout_constraintTop_toBottomOf="@id/shotDescription"
             tools:text="Size: WS" />
@@ -79,7 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_size_caption"
             app:layout_constraintBottom_toBottomOf="@id/shotSize"
             app:layout_constraintStart_toEndOf="@id/shotSize"
             app:layout_constraintTop_toTopOf="@id/shotSize"
@@ -91,7 +90,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_size_caption"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/shotName"
             app:layout_constraintTop_toBottomOf="@id/shotSize"

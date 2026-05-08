@@ -5,13 +5,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.TheShotList.Card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_margin="8dp">
+    android:layout_height="wrap_content">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="@dimen/card_padding">
 
         <CheckBox
             android:id="@+id/castCheckBox"
@@ -41,7 +40,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:textColor="@color/accent_primary"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_size_subtitle"
             android:textStyle="bold"
             android:fontFamily="monospace"
             app:layout_constraintEnd_toEndOf="parent"
@@ -55,7 +54,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textColor="@color/text_primary"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_size_body"
             android:fontFamily="monospace"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/scriptName"
@@ -68,7 +67,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textColor="@color/text_secondary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_size_caption"
             android:fontFamily="monospace"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/scriptName"
