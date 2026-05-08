@@ -66,7 +66,7 @@ class ScenePickerDialog(
         val adapter = binding.recyclerView.adapter as? ScenePickerAdapter
         val count = adapter?.selectedShotIds?.size ?: 0
         binding.btnAdd.isEnabled = count > 0
-        binding.btnAdd.text = if (count > 0) "Add $count Shot${if (count > 1) "s" else ""}" else "Add to Schedule"
+        binding.btnAdd.text = if (count > 0) "Add $count Shot${if (count > 1) "s" else ""}" else "Add Shots"
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
