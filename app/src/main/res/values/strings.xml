@@ -269,4 +269,5 @@
     <string name="label_no_notes_provided">No production notes provided.</string>
     <string name="label_break_details">BREAK DETAILS</string>
     <string name="label_production_note">PRODUCTION NOTE</string>
+    <string name="label_project_accent">PROJECT ACCENT</string>
 </resources>

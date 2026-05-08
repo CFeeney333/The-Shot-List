@@ -42,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/subtitle_project_details"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     android:fontFamily="monospace" />
 
@@ -78,8 +78,8 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:hint="@string/hint_projectTitle"
-                    app:boxStrokeColor="@color/sl_box_stroke"
-                    app:hintTextColor="@color/accent_primary">
+                    app:boxStrokeColor="?attr/projectAccentColor"
+                    app:hintTextColor="?attr/projectAccentColor">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/projectTitle"
@@ -99,8 +99,8 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:hint="@string/hint_projectDescription"
-                    app:boxStrokeColor="@color/sl_box_stroke"
-                    app:hintTextColor="@color/accent_primary">
+                    app:boxStrokeColor="?attr/projectAccentColor"
+                    app:hintTextColor="?attr/projectAccentColor">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/projectDescription"
@@ -112,6 +112,34 @@
                         android:minLines="3"
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8dp"
+                    android:layout_marginTop="16dp"
+                    android:fontFamily="monospace"
+                    android:text="@string/label_project_accent"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/colorPickerContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="4dp"
+                        android:paddingVertical="8dp">
+                        <!-- Colors will be added programmatically -->
+                    </LinearLayout>
+                </HorizontalScrollView>
 
                 <ImageView
                     android:id="@+id/projectImage"
@@ -129,7 +157,7 @@
                     android:layout_gravity="center_horizontal"
                     android:orientation="horizontal">
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSelectImage"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
@@ -138,11 +166,11 @@
                         android:layout_marginEnd="4dp"
                         android:fontFamily="monospace"
                         android:text="@string/button_selectImage"
-                        android:textColor="@color/accent_primary"
+                        android:textColor="?attr/projectAccentColor"
                         app:cornerRadius="2dp"
-                        app:strokeColor="@color/accent_primary" />
+                        app:strokeColor="?attr/projectAccentColor" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnClearImage"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="wrap_content"
@@ -151,17 +179,17 @@
                         android:layout_marginStart="4dp"
                         android:fontFamily="monospace"
                         android:text="@string/button_clearImage"
-                        android:textColor="@color/accent_primary"
+                        android:textColor="?attr/projectAccentColor"
                         app:cornerRadius="2dp"
-                        app:strokeColor="@color/accent_primary" />
+                        app:strokeColor="?attr/projectAccentColor" />
                 </LinearLayout>
 
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAdd"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="16dp"
-                    android:backgroundTint="@color/accent_primary"
+                    android:backgroundTint="?attr/projectAccentColor"
                     android:fontFamily="monospace"
                     android:padding="12dp"
                     android:stateListAnimator="@null"

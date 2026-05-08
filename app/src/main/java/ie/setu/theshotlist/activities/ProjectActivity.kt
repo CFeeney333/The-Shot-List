@@ -13,9 +13,14 @@ import com.google.android.material.snackbar.Snackbar
 import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityProjectBinding
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import ie.setu.theshotlist.helpers.copyImageToInternalStorage
+import ie.setu.theshotlist.helpers.getProjectAccentColor
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
+import com.google.android.material.card.MaterialCardView
+import android.widget.LinearLayout
+import android.content.res.ColorStateList
 
 class ProjectActivity : AppCompatActivity() {
 
@@ -24,17 +29,9 @@ class ProjectActivity : AppCompatActivity() {
     var project = ProjectModel()
     lateinit var app: MainApp
     private var isEditing = false
+    private val projectColors = listOf("Yellow", "Blue", "Mint", "Purple", "Peach", "Teal", "Rose", "Periwinkle", "Sage", "Coral", "Cyan")
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        binding = ActivityProjectBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayShowTitleEnabled(false)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_edit")) {
@@ -44,10 +41,25 @@ class ProjectActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project_edit")!!
             }
+        }
+        applyProjectTheme(this, project)
+
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityProjectBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        setSupportActionBar(binding.toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+
+        if (intent.hasExtra("project_edit")) {
             showEditMode(true)
         } else {
             showEditMode(false)
         }
+
+        setupColorPicker()
 
         binding.btnAdd.setOnClickListener {
             saveProject()
@@ -89,6 +101,7 @@ class ProjectActivity : AppCompatActivity() {
             binding.projectTitle.setText(project.title)
             binding.projectDescription.setText(project.description)
             binding.btnAdd.setText(R.string.button_updateProject)
+            updateButtonColors(project.accentColor)
             if (project.image != Uri.EMPTY) {
                 Picasso.get()
                     .load(project.image)
@@ -99,8 +112,55 @@ class ProjectActivity : AppCompatActivity() {
             binding.toolbarTitle.text = "NEW PROJECT"
             binding.toolbarSubtitle.text = "PRODUCTION SLATE"
             binding.btnAdd.setText(R.string.button_addProject)
+            updateButtonColors(project.accentColor)
         }
         invalidateOptionsMenu()
+    }
+
+    private fun setupColorPicker() {
+        binding.colorPickerContainer.removeAllViews()
+        projectColors.forEach { colorName ->
+            val card = MaterialCardView(this).apply {
+                val size = (40 * resources.displayMetrics.density).toInt()
+                val margin = (8 * resources.displayMetrics.density).toInt()
+                layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                    setMargins(margin, margin, margin, margin)
+                }
+                radius = size / 2f
+                cardElevation = 4f
+                setCardBackgroundColor(getColor(getProjectAccentColor(colorName)))
+                
+                // Add selection border if this color is chosen
+                if (project.accentColor == colorName) {
+                    strokeColor = getColor(R.color.text_primary)
+                    strokeWidth = (3 * resources.displayMetrics.density).toInt()
+                } else {
+                    strokeWidth = 0
+                }
+
+                setOnClickListener {
+                    project.accentColor = colorName
+                    setupColorPicker() // Refresh UI to show selection
+                    updateButtonColors(colorName)
+                }
+            }
+            binding.colorPickerContainer.addView(card)
+        }
+    }
+
+    private fun updateButtonColors(colorName: String) {
+        val colorInt = getColor(getProjectAccentColor(colorName))
+        val colorStateList = ColorStateList.valueOf(colorInt)
+        binding.btnAdd.backgroundTintList = colorStateList
+        binding.toolbarSubtitle.setTextColor(colorInt)
+        binding.btnSelectImage.setTextColor(colorInt)
+        binding.btnSelectImage.strokeColor = colorStateList
+        binding.btnClearImage.setTextColor(colorInt)
+        binding.btnClearImage.strokeColor = colorStateList
+        binding.projectTitleLayout.setBoxStrokeColor(colorInt)
+        binding.projectTitleLayout.hintTextColor = colorStateList
+        binding.projectDescriptionLayout.setBoxStrokeColor(colorInt)
+        binding.projectDescriptionLayout.hintTextColor = colorStateList
     }
 
     private fun saveProject() {

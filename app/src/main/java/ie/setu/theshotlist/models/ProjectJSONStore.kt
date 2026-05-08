@@ -47,6 +47,7 @@ class ProjectJSONStore(private val context: Context) : ProjectStore {
             foundProject.scheduledItems = project.scheduledItems
             foundProject.image = project.image
             foundProject.lastOpened = project.lastOpened
+            foundProject.accentColor = project.accentColor
             serialize()
         }
     }
