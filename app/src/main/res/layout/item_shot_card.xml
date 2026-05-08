@@ -55,6 +55,7 @@
             android:contentDescription="Mark as filmed"
             android:padding="4dp"
             android:src="@drawable/ic_clapperboard"
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/imageIcon" />
 

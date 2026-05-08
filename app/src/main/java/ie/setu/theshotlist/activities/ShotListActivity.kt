@@ -54,12 +54,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         toggleSelection(shot)
     }
 
-    override fun onShotToggleFilmed(shot: ShotModel) {
-        shot.isFilmed = !shot.isFilmed
-        app.projects.update(project)
-        applyFilters()
-    }
-
     private fun toggleSelection(shot: ShotModel) {
         val adapter = binding.recyclerView.adapter as ShotAdapter
         adapter.isSelectionMode = true
