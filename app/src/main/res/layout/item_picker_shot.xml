@@ -39,12 +39,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:background="@drawable/sl_box_stroke"
-            android:paddingHorizontal="6dp"
+            android:background="@drawable/sl_badge_background"
+            android:paddingHorizontal="8dp"
             android:paddingVertical="2dp"
             android:text="@string/label_scheduled"
-            android:textColor="?attr/colorError"
+            android:textColor="@color/white"
             android:textSize="10sp"
+            android:textStyle="bold"
             android:visibility="gone"
             tools:visibility="visible" />
 

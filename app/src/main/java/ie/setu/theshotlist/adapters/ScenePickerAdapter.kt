@@ -1,7 +1,9 @@
 package ie.setu.theshotlist.adapters
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ItemPickerSceneBinding
@@ -136,20 +138,29 @@ class ScenePickerAdapter(
             if (item.shot.isFilmed) {
                 binding.shotCheckbox.isChecked = true
                 binding.shotCheckbox.isEnabled = false
-                binding.scheduledBadge.text = binding.root.context.getString(R.string.label_filmed)
-                binding.scheduledBadge.setTextColor(binding.root.context.getColor(R.color.success_primary))
+                binding.scheduledBadge.text = context.getString(R.string.label_filmed)
+                
+                val successColor = ContextCompat.getColor(context, R.color.success_primary)
+                binding.scheduledBadge.backgroundTintList = ColorStateList.valueOf(successColor)
+                binding.scheduledBadge.setTextColor(ContextCompat.getColor(context, R.color.white))
+                
                 binding.scheduledBadge.visibility = android.view.View.VISIBLE
                 binding.root.alpha = 0.5f
                 binding.root.setOnClickListener(null)
             } else if (item.isScheduled) {
                 binding.shotCheckbox.isChecked = true
                 binding.shotCheckbox.isEnabled = false
-                binding.scheduledBadge.text = binding.root.context.getString(R.string.label_scheduled)
-                binding.scheduledBadge.setTextColor(binding.root.context.getColor(R.color.studio_error))
+                binding.scheduledBadge.text = context.getString(R.string.label_scheduled)
+                
+                val errorColor = ContextCompat.getColor(context, R.color.studio_error)
+                binding.scheduledBadge.backgroundTintList = ColorStateList.valueOf(errorColor)
+                binding.scheduledBadge.setTextColor(ContextCompat.getColor(context, R.color.white))
+                
                 binding.scheduledBadge.visibility = android.view.View.VISIBLE
                 binding.root.alpha = 0.5f
                 binding.root.setOnClickListener(null)
-            } else {
+            }
+else {
                 binding.shotCheckbox.isChecked = selectedShotIds.contains(item.shot.id)
                 binding.shotCheckbox.isEnabled = true
                 binding.scheduledBadge.visibility = android.view.View.GONE
