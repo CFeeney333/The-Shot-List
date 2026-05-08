@@ -21,6 +21,8 @@ class MainApp : Application() {
             }
 
             // Cinematic Placeholders from Unsplash
+            val imgHeistCover = Uri.parse("https://images.unsplash.com/photo-1514539079130-25950c84af65?q=80&w=800") // Moody Heist-style Urban Night
+            val imgVoltCover = Uri.parse("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=800") // High Energy Gym
             val imgDistrict = Uri.parse("https://images.unsplash.com/photo-1533107862482-0e6974b06ec4?q=80&w=800") // Neon city night
             val imgVan = Uri.parse("https://images.unsplash.com/photo-1551033406-611cf9a28f67?q=80&w=800") // Tech/surveillance interior
             val imgVault = Uri.parse("https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=800") // Industrial steel security
@@ -38,11 +40,12 @@ class MainApp : Application() {
             val imgBlackVanDark = Uri.parse("https://images.unsplash.com/photo-1469033011394-4a0b58393d7c?q=80&w=800") // Dark vehicle/van silhouette
             val imgBootsPavement = Uri.parse("https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=800") // Boots on ground
 
-            val imgJax = Uri.parse("https://images.unsplash.com/photo-1509460913899-515f1df34fea?q=80&w=400") // Determined female lead
-            val imgLeo = Uri.parse("https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400") // Sharp tech specialist
-            val imgMiller = Uri.parse("https://images.unsplash.com/photo-1463453091185-61582044d556?q=80&w=400") // Seasoned veteran
-            val imgBoss = Uri.parse("https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400") // Powerful mastermind
-            val imgPilot = Uri.parse("https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=400") // Focused professional
+            val imgJax = Uri.parse("https://images.unsplash.com/photo-1596215143922-eedeaba0d91c?q=80&w=400") // Leader: Cinematic, leather jacket
+            val imgLeo = Uri.parse("https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=400") // Hacker: Hooded, technical lighting
+            val imgMiller = Uri.parse("https://images.unsplash.com/photo-1504257432389-52343af06ae3?q=80&w=400") // Veteran: Rugged, gritty portrait
+            val imgBoss = Uri.parse("https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=400") // Mastermind: Keeping your preferred image
+            val imgPilot = Uri.parse("https://images.unsplash.com/photo-1612833603922-3bb8accfbe30?q=80&w=400") // Pilot: Professional, action-movie feel
+            val imgAthlete = Uri.parse("https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?q=80&w=400") // Intense athlete
 
             val loc1 = LocationModel(id = 1, name = "DIAMOND DISTRICT", address = "Hatton Garden, London", lat = 51.5185, lng = -0.1077, image = imgDistrict)
             val loc2 = LocationModel(id = 2, name = "ROOFTOP", address = "The Shard, London", lat = 51.5045, lng = -0.0865, image = imgRooftop)
@@ -90,7 +93,7 @@ class MainApp : Application() {
                 id = 1,
                 title = "The Midnight Heist",
                 description = "A high-stakes thriller set in the heart of the city's diamond district. The team has 60 minutes to bypass the vault's security before the morning guard shift arrives.",
-                image = imgDistrict,
+                image = imgHeistCover,
                 accentColor = "Blue",
                 scenes = mutableListOf(
                     SceneModel(
@@ -299,13 +302,14 @@ class MainApp : Application() {
             )
             projects.create(dummyProject)
 
-            val locGym = LocationModel(id = 8, name = "FITNESS HUB", address = "Industrial Estate, Sector 4", lat = 53.3498, lng = -6.2603, image = imgRooftop)
-            val castAthlete = CastModel(id = 6, scriptName = "RUNNER", realName = "Alex Rivera", age = 24, gender = "Male", heightCm = 178, phone = "0831112222", email = "alex@volt.com", image = imgLeo)
+            val locGym = LocationModel(id = 8, name = "FITNESS HUB", address = "Industrial Estate, Sector 4", lat = 53.3498, lng = -6.2603, image = imgVoltCover)
+            val castAthlete = CastModel(id = 6, scriptName = "RUNNER", realName = "Alex Rivera", age = 24, gender = "Male", heightCm = 178, phone = "0831112222", email = "alex@volt.com", image = imgAthlete)
 
             val commercialProject = ProjectModel(
                 id = 2,
                 title = "Volt Energy Drink",
                 description = "A 30-second high-energy commercial featuring our new sugar-free range. Fast cuts, heavy bass, and vibrant colors.",
+                image = imgVoltCover,
                 scenes = mutableListOf(
                     SceneModel(
                         id = 8,
@@ -314,11 +318,11 @@ class MainApp : Application() {
                         environment = "INT",
                         location = locGym,
                         timeOfDay = "DAY",
-                        image = imgRooftop,
+                        image = imgVoltCover,
                         shots = mutableListOf(
-                            ShotModel(id = 801, name = "", description = "Close up on the runner's eyes.", size = "ECU", movement = "STATIC", image = imgLeo),
-                            ShotModel(id = 802, name = "A", description = "Slow motion: Opening the Volt can. Condensation flies.", size = "CU", movement = "STATIC", image = imgKeypad),
-                            ShotModel(id = 803, name = "B", description = "Mid shot: Alex takes a long drink and looks at camera.", size = "MS", movement = "ZOOM", cast = mutableListOf(castAthlete), image = imgLeo)
+                            ShotModel(id = 801, name = "", description = "Close up on the runner's eyes.", size = "ECU", movement = "STATIC", image = imgAthlete),
+                            ShotModel(id = 802, name = "A", description = "Slow motion: Opening the Volt can. Condensation flies.", size = "CU", movement = "STATIC", image = imgVoltCover),
+                            ShotModel(id = 803, name = "B", description = "Mid shot: Alex takes a long drink and looks at camera.", size = "MS", movement = "ZOOM", cast = mutableListOf(castAthlete), image = imgAthlete)
                         )
                     )
                 ),
