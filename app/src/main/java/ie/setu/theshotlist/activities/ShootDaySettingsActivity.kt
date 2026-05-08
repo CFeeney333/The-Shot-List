@@ -14,6 +14,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ShootDayModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -27,16 +28,17 @@ class ShootDaySettingsActivity : AppCompatActivity() {
     private val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityShootDaySettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityShootDaySettingsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("shoot_day_edit")) {
             shootDay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

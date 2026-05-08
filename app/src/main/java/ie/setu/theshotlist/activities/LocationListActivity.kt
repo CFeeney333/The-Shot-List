@@ -16,6 +16,7 @@ import ie.setu.theshotlist.databinding.ActivityLocationListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class LocationListActivity : AppCompatActivity(), LocationListener {
 
@@ -27,16 +28,17 @@ class LocationListActivity : AppCompatActivity(), LocationListener {
     private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityLocationListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityLocationListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)

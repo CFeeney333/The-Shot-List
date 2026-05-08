@@ -19,6 +19,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShootDayModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -32,13 +33,14 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
     private val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app = application as MainApp
+        loadProject()
+        applyProjectTheme(this, project)
+
         super.onCreate(savedInstanceState)
         binding = ActivityScheduleListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        app = application as MainApp
-
-        loadProject()
         setupToolbar()
         setupRecyclerView()
 

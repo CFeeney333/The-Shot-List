@@ -12,6 +12,7 @@ import ie.setu.theshotlist.databinding.ActivityCastViewBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CastModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class CastViewActivity : AppCompatActivity() {
 
@@ -21,10 +22,6 @@ class CastViewActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCastViewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project")) {
@@ -34,7 +31,12 @@ class CastViewActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project")!!
             }
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCastViewBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("cast")) {
             cast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

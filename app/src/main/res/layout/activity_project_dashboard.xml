@@ -97,7 +97,7 @@
                                 android:contentDescription="@string/menu_edit_project"
                                 android:padding="8dp"
                                 android:src="@drawable/ic_edit"
-                                app:tint="@color/accent_primary" />
+                                app:tint="?attr/projectAccentColor" />
 
                         </RelativeLayout>
 
@@ -140,7 +140,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:src="@drawable/ic_schedule"
-                        app:tint="@color/accent_primary" />
+                        app:tint="?attr/projectAccentColor" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -164,7 +164,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="@string/label_day_count"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp"
                             tools:text="12 SHOOT DAYS" />
 
@@ -224,7 +224,7 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:src="@drawable/ic_clapperboard"
-                            app:tint="@color/accent_primary" />
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -242,7 +242,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -274,7 +274,7 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:src="@drawable/ic_location"
-                            app:tint="@color/accent_primary" />
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -292,7 +292,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -324,7 +324,7 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:src="@drawable/ic_cast"
-                            app:tint="@color/accent_primary" />
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -342,7 +342,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -374,7 +374,7 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:src="@drawable/ic_crew"
-                            app:tint="@color/accent_primary" />
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -392,7 +392,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
 
                     </LinearLayout>

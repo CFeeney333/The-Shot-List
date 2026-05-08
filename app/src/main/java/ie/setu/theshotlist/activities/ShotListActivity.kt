@@ -148,10 +148,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityShotListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
@@ -159,7 +155,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             project = app.projects.findById(projectId)!!
             val sceneId = intent.getLongExtra("scene_id", 0L)
             scene = project.scenes.find { it.id == sceneId }!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityShotListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)

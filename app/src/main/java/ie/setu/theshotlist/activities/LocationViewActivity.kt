@@ -18,6 +18,7 @@ import ie.setu.theshotlist.databinding.ActivityLocationViewBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class LocationViewActivity : AppCompatActivity(), OnMapReadyCallback {
 
@@ -28,16 +29,17 @@ class LocationViewActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var map: GoogleMap
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityLocationViewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId) ?: ProjectModel()
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityLocationViewBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("location")) {
             location = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

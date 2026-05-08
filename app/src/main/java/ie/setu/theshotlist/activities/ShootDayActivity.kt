@@ -24,6 +24,7 @@ import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShootDayModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -40,16 +41,17 @@ class ShootDayActivity : AppCompatActivity(), DailyScheduleListener {
     private lateinit var itemTouchHelper: ItemTouchHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityShootDayBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityShootDayBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("shoot_day")) {
             shootDay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

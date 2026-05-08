@@ -11,6 +11,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.R
 
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -21,15 +22,18 @@ class ProjectDashboardActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app = application as MainApp
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
+        }
+        
         super.onCreate(savedInstanceState)
         binding = ActivityProjectDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        app = application as MainApp
-
         if (intent.hasExtra("project_id")) {
-            val projectId = intent.getLongExtra("project_id", 0L)
-            project = app.projects.findById(projectId)!!
             updateUI()
         }
 
@@ -106,9 +110,17 @@ class ProjectDashboardActivity : AppCompatActivity() {
 
     private val getClickResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            // Refresh data if needed when coming back from scenes
-            project = app.projects.findById(project.id)!!
-            updateUI()
+            // Refresh data if needed when coming back from edit
+            val updatedProject = app.projects.findById(project.id)
+            if (updatedProject != null) {
+                if (updatedProject.accentColor != project.accentColor) {
+                    project = updatedProject
+                    recreate() // Apply new theme
+                } else {
+                    project = updatedProject
+                    updateUI()
+                }
+            }
         }
 
     override fun onSupportNavigateUp(): Boolean {

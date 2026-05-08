@@ -40,7 +40,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/subtitle_shot_details"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     android:fontFamily="monospace" />
 
@@ -77,8 +77,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:hint="@string/hint_shotName"
-                        app:boxStrokeColor="@color/sl_box_stroke"
-                        app:hintTextColor="@color/accent_primary">
+                        app:boxStrokeColor="?attr/projectAccentColor"
+                        app:hintTextColor="?attr/projectAccentColor">
 
                         <AutoCompleteTextView
                             android:id="@+id/shotName"
@@ -106,8 +106,8 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:hint="@string/hint_shotDescription"
-                    app:boxStrokeColor="@color/sl_box_stroke"
-                    app:hintTextColor="@color/accent_primary">
+                    app:boxStrokeColor="?attr/projectAccentColor"
+                    app:hintTextColor="?attr/projectAccentColor">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/shotDescription"
@@ -127,8 +127,8 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:hint="@string/hint_shotSize"
-                    app:boxStrokeColor="@color/sl_box_stroke"
-                    app:hintTextColor="@color/accent_primary">
+                    app:boxStrokeColor="?attr/projectAccentColor"
+                    app:hintTextColor="?attr/projectAccentColor">
 
                     <AutoCompleteTextView
                         android:id="@+id/shotSize"
@@ -147,8 +147,8 @@
                     android:layout_height="wrap_content"
                     android:layout_margin="8dp"
                     android:hint="@string/hint_shotMovement"
-                    app:boxStrokeColor="@color/sl_box_stroke"
-                    app:hintTextColor="@color/accent_primary">
+                    app:boxStrokeColor="?attr/projectAccentColor"
+                    app:hintTextColor="?attr/projectAccentColor">
 
                     <AutoCompleteTextView
                         android:id="@+id/shotMovement"
@@ -168,7 +168,7 @@
                     android:layout_marginEnd="8dp"
                     android:layout_marginBottom="4dp"
                     android:text="@string/label_cast"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     android:fontFamily="monospace" />
 
@@ -188,8 +188,8 @@
                     android:layout_marginHorizontal="8dp"
                     android:layout_marginBottom="8dp"
                     android:text="@string/label_assignCast"
-                    android:textColor="@color/accent_primary"
-                    app:strokeColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
+                    app:strokeColor="?attr/projectAccentColor"
                     app:cornerRadius="2dp"
                     android:fontFamily="monospace" />
 
@@ -217,8 +217,8 @@
                         android:layout_marginTop="8dp"
                         android:layout_marginEnd="4dp"
                         android:text="@string/button_selectImage"
-                        android:textColor="@color/accent_primary"
-                        app:strokeColor="@color/accent_primary"
+                        android:textColor="?attr/projectAccentColor"
+                        app:strokeColor="?attr/projectAccentColor"
                         app:cornerRadius="2dp"
                         android:fontFamily="monospace" />
 
@@ -230,8 +230,8 @@
                         android:layout_marginTop="8dp"
                         android:layout_marginStart="4dp"
                         android:text="@string/button_clearImage"
-                        android:textColor="@color/accent_primary"
-                        app:strokeColor="@color/accent_primary"
+                        android:textColor="?attr/projectAccentColor"
+                        app:strokeColor="?attr/projectAccentColor"
                         app:cornerRadius="2dp"
                         android:fontFamily="monospace" />
                 </LinearLayout>
@@ -247,7 +247,7 @@
                     android:textColor="@color/white"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    app:backgroundTint="@color/accent_primary"
+                    app:backgroundTint="?attr/projectAccentColor"
                     app:cornerRadius="2dp"
                     android:fontFamily="monospace" />
             </LinearLayout>

@@ -17,6 +17,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ScheduleItemType
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.util.Locale
 
 class SceneListActivity : AppCompatActivity(), SceneListener {
@@ -31,16 +32,17 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivitySceneListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivitySceneListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)

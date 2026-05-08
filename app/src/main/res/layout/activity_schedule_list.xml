@@ -39,7 +39,7 @@
                     android:id="@+id/toolbarSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     android:fontFamily="monospace"
                     tools:text="Project Name" />
@@ -61,7 +61,7 @@
             android:padding="8dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:textColor="@color/accent_primary"
+            android:textColor="?attr/projectAccentColor"
             android:textSize="11sp"
             android:textStyle="bold"
             android:fontFamily="monospace"
@@ -99,7 +99,7 @@
         android:layout_margin="16dp"
         android:contentDescription="@string/menu_addShootDay"
         android:src="@drawable/ic_add"
-        app:backgroundTint="@color/accent_primary"
+        app:backgroundTint="?attr/projectAccentColor"
         app:tint="@color/white" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

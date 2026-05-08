@@ -20,7 +20,7 @@
             android:id="@+id/shotCheckbox"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:buttonTint="@color/accent_primary"
+            android:buttonTint="?attr/projectAccentColor"
             android:visibility="gone" />
 
         <LinearLayout
@@ -46,7 +46,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="11sp"
                 tools:text="45m" />
         </LinearLayout>
@@ -72,7 +72,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="11sp"
                 tools:text="MS | STATIC" />
 
@@ -84,7 +84,7 @@
             android:layout_height="18dp"
             android:layout_marginStart="8dp"
             android:src="@drawable/ic_warning"
-            app:tint="@color/accent_primary"
+            app:tint="?attr/projectAccentColor"
             android:visibility="gone"
             tools:visibility="visible"
             android:contentDescription="@string/content_description_warning" />

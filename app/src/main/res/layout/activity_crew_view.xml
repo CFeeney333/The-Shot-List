@@ -38,7 +38,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="28sp"
                 android:textStyle="bold"
                 tools:text="Christopher Nolan" />
@@ -103,6 +103,6 @@
         android:layout_gravity="bottom|end"
         app:srcCompat="@drawable/ic_edit"
         app:tint="@color/white"
-        app:backgroundTint="@color/accent_primary" />
+        app:backgroundTint="?attr/projectAccentColor" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

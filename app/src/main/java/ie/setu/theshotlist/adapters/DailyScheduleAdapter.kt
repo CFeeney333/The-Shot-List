@@ -14,6 +14,7 @@ import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShotModel
 import ie.setu.theshotlist.helpers.getShotDisplayName
+import android.util.TypedValue
 
 interface DailyScheduleListener {
     fun onSceneClick(item: ScheduleItemModel)
@@ -511,7 +512,10 @@ class DailyScheduleAdapter(
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 binding.root.alpha = 0.5f
-                binding.btnFilmed.setColorFilter(context.getColor(R.color.accent_primary))
+                
+                val typedValue = TypedValue()
+                context.theme.resolveAttribute(R.attr.projectAccentColor, typedValue, true)
+                binding.btnFilmed.setColorFilter(typedValue.data)
             } else {
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()

@@ -37,7 +37,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     tools:text="DETAILS &amp; NOTES" />
             </LinearLayout>
@@ -82,7 +82,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/label_shot_specs"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp" />
@@ -128,7 +128,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/label_schedule_details"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp" />
@@ -189,7 +189,7 @@
                 android:text="@string/button_save_changes"
                 android:textColor="@color/white"
                 android:textStyle="bold"
-                app:backgroundTint="@color/accent_primary"
+                app:backgroundTint="?attr/projectAccentColor"
                 app:cornerRadius="2dp" />
 
         </LinearLayout>

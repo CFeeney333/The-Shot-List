@@ -39,7 +39,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/subtitle_crew_details"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     android:fontFamily="monospace" />
 
@@ -144,7 +144,7 @@
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                app:backgroundTint="@color/accent_primary"
+                app:backgroundTint="?attr/projectAccentColor"
                 app:cornerRadius="2dp"
                 android:fontFamily="monospace" />
         </LinearLayout>

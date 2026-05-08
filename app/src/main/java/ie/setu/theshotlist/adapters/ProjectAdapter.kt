@@ -10,6 +10,8 @@ import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ItemProjectCardBinding
 import ie.setu.theshotlist.databinding.ItemProjectListBinding
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.getProjectAccentColor
+import android.content.res.ColorStateList
 
 interface ProjectListener {
     fun onProjectClick(project: ProjectModel)
@@ -84,11 +86,16 @@ class ProjectAdapter(
     class ListViewHolder(private val binding: ItemProjectListBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(project: ProjectModel, listener: ProjectListener, isSelectionMode: Boolean, isSelected: Boolean) {
+            val context = binding.root.context
+            val accentColor = context.getColor(getProjectAccentColor(project.accentColor))
+            
             binding.projectTitle.text = project.title
             binding.projectDescription.text = project.description
+            binding.projectTitle.setTextColor(accentColor)
 
             binding.projectCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.projectCheckBox.isChecked = isSelected
+            binding.projectCheckBox.buttonTintList = ColorStateList.valueOf(accentColor)
 
             binding.root.setOnClickListener {
                 if (isSelectionMode) listener.onProjectLongClick(project) else listener.onProjectClick(project)
@@ -101,8 +108,12 @@ class ProjectAdapter(
     class CardViewHolder(private val binding: ItemProjectCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(project: ProjectModel, listener: ProjectListener, isSelectionMode: Boolean, isSelected: Boolean) {
+            val context = binding.root.context
+            val accentColor = context.getColor(getProjectAccentColor(project.accentColor))
+            
             binding.projectTitle.text = project.title
             binding.projectDescription.text = project.description
+            binding.projectTitle.setTextColor(accentColor)
 
             if (project.image != Uri.EMPTY) {
                 Picasso.get().load(project.image)
@@ -115,6 +126,7 @@ class ProjectAdapter(
             
             binding.projectCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.projectCheckBox.isChecked = isSelected
+            binding.projectCheckBox.buttonTintList = ColorStateList.valueOf(accentColor)
 
             binding.root.setOnClickListener {
                 if (isSelectionMode) listener.onProjectLongClick(project) else listener.onProjectClick(project)

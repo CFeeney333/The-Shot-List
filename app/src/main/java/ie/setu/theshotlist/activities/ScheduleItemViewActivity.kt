@@ -14,6 +14,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.util.*
 
 class ScheduleItemViewActivity : AppCompatActivity() {
@@ -24,16 +25,17 @@ class ScheduleItemViewActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityScheduleItemViewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityScheduleItemViewBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("schedule_item")) {
             item = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -13,6 +13,7 @@ import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityCastBinding
 import ie.setu.theshotlist.helpers.copyImageToInternalStorage
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CastModel
 import ie.setu.theshotlist.models.ProjectModel
@@ -26,10 +27,6 @@ class CastActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCastBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project")) {
@@ -39,7 +36,12 @@ class CastActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project")!!
             }
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCastBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbarAdd)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

@@ -10,6 +10,7 @@ import ie.setu.theshotlist.databinding.ActivityCrewViewBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CrewModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class CrewViewActivity : AppCompatActivity() {
 
@@ -19,10 +20,6 @@ class CrewViewActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCrewViewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project")) {
@@ -32,7 +29,12 @@ class CrewViewActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project")!!
             }
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCrewViewBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("crew")) {
             crew = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

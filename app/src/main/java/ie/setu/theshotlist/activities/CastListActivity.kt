@@ -17,6 +17,7 @@ import ie.setu.theshotlist.databinding.ActivityCastListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CastModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class CastListActivity : AppCompatActivity(), CastListener {
 
@@ -37,6 +38,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
 
         setSupportActionBar(binding.toolbar)

@@ -32,10 +32,6 @@ class ShotActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityShotBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         // Retrieve Hierarchy
@@ -46,7 +42,12 @@ class ShotActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project")!!
             }
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityShotBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("scene")) {
             scene = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

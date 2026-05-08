@@ -17,6 +17,7 @@ import ie.setu.theshotlist.databinding.ActivityCrewListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CrewModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class CrewListActivity : AppCompatActivity(), CrewListener {
 
@@ -27,16 +28,17 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
     private var currentSearchText: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCrewListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCrewListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
