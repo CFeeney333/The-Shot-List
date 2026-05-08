@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ItemPickerSceneBinding
 import ie.setu.theshotlist.databinding.ItemPickerShotBinding
+import ie.setu.theshotlist.helpers.getShotDisplayName
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 
@@ -22,7 +23,7 @@ class ScenePickerAdapter(
 
     sealed class PickerItem {
         data class SceneHeader(val scene: SceneModel) : PickerItem()
-        data class Shot(val shot: ShotModel, val sceneId: Long, val isScheduled: Boolean) : PickerItem()
+        data class Shot(val shot: ShotModel, val sceneId: Long, val sceneNumber: Int, val isScheduled: Boolean) : PickerItem()
     }
 
     init {
@@ -35,7 +36,7 @@ class ScenePickerAdapter(
             displayItems.add(PickerItem.SceneHeader(scene))
             if (expandedSceneIds.contains(scene.id)) {
                 for (shot in scene.shots) {
-                    displayItems.add(PickerItem.Shot(shot, scene.id, alreadyScheduledShotIds.contains(shot.id)))
+                    displayItems.add(PickerItem.Shot(shot, scene.id, scene.number, alreadyScheduledShotIds.contains(shot.id)))
                 }
             }
         }
@@ -126,7 +127,9 @@ class ScenePickerAdapter(
 
     inner class ShotViewHolder(val binding: ItemPickerShotBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: PickerItem.Shot) {
-            binding.shotTitle.text = "${item.shot.name} - ${item.shot.size}"
+            val context = binding.root.context
+            val displayName = getShotDisplayName(item.shot.name)
+            binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, displayName) + " - ${item.shot.size}"
             
             binding.shotCheckbox.setOnCheckedChangeListener(null)
             
