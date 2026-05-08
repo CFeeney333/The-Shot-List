@@ -32,6 +32,12 @@ class MainApp : Application() {
             val imgLasers = Uri.parse("https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=800") // Tech/Lasers
             val imgGoggles = Uri.parse("https://images.unsplash.com/photo-1573164713988-8665fc963095?q=80&w=800") // Night Vision
 
+            // Scene 1 Specifics
+            val imgRainyStreet = Uri.parse("https://images.unsplash.com/photo-1534235826818-4a43c9bb8965?q=80&w=800") // Rainy neon street
+            val imgLondonWide = Uri.parse("https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=800") // London wide rainy
+            val imgBlackVanDark = Uri.parse("https://images.unsplash.com/photo-1469033011394-4a0b58393d7c?q=80&w=800") // Dark vehicle/van silhouette
+            val imgBootsPavement = Uri.parse("https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=800") // Boots on ground
+
             val imgJax = Uri.parse("https://images.unsplash.com/photo-1509460913899-515f1df34fea?q=80&w=400") // Determined female lead
             val imgLeo = Uri.parse("https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400") // Sharp tech specialist
             val imgMiller = Uri.parse("https://images.unsplash.com/photo-1463453091185-61582044d556?q=80&w=400") // Seasoned veteran
@@ -94,15 +100,15 @@ class MainApp : Application() {
                         environment = "EXT",
                         location = loc1,
                         timeOfDay = "NIGHT",
-                        image = imgDistrict,
+                        image = imgRainyStreet,
                         shots = mutableListOf(
-                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC", isFilmed = true, image = imgDistrict),
+                            ShotModel(id = 101, name = "", description = "Establishing wide shot of the district.", size = "WS", movement = "STATIC", isFilmed = true, image = imgLondonWide),
                             ShotModel(id = 1011, name = "i", description = "INSERT: Street sign 'Hatton Garden'.", size = "CU", movement = "STATIC", isFilmed = true, image = imgDistrict),
-                            ShotModel(id = 102, name = "A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN", image = imgVan),
+                            ShotModel(id = 102, name = "A", description = "The van pulls into frame and stops.", size = "WS", movement = "PAN", image = imgBlackVanDark),
                             ShotModel(id = 1021, name = "Ai", description = "INSERT: Van license plate.", size = "CU", movement = "STATIC", image = imgVan),
                             ShotModel(id = 103, name = "B", description = "Close-up of the driver's side mirror, reflecting the vault entrance.", size = "CU", movement = "STATIC", image = imgVan),
                             ShotModel(id = 104, name = "C", description = "Medium shot of the side door sliding open.", size = "MS", movement = "STATIC", image = imgVan),
-                            ShotModel(id = 105, name = "D", description = "Low angle shot of boots stepping onto the pavement.", size = "LA", movement = "STATIC", image = imgVan)
+                            ShotModel(id = 105, name = "D", description = "Low angle shot of boots stepping onto the pavement.", size = "LA", movement = "STATIC", image = imgBootsPavement)
                         )
                     ),
                     SceneModel(
