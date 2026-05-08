@@ -3,6 +3,7 @@ package ie.setu.theshotlist.main
 import android.app.Application
 import android.net.Uri
 import ie.setu.theshotlist.models.*
+import java.util.*
 
 class MainApp : Application() {
 
@@ -13,6 +14,12 @@ class MainApp : Application() {
         projects = ProjectJSONStore(applicationContext)
 
         if (projects.findAll().isEmpty()) {
+            fun getNextDate(days: Int): Date {
+                val cal = Calendar.getInstance()
+                cal.add(Calendar.DAY_OF_YEAR, days)
+                return cal.time
+            }
+
             // Cinematic Placeholders from Unsplash
             val imgDistrict = Uri.parse("https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=800") // City at night
             val imgVan = Uri.parse("https://images.unsplash.com/photo-1518606137553-979920199047?q=80&w=800") // Dark van
@@ -211,8 +218,11 @@ class MainApp : Application() {
                 cast = mutableListOf(castJax, castLeo, castMiller, castBoss, castPilot),
                 crew = crewMembers,
                 schedule = mutableListOf(
-                    ShootDayModel(id = 1, callTime = "07:00"),
-                    ShootDayModel(id = 2, callTime = "08:00")
+                    ShootDayModel(id = 1, date = getNextDate(0), callTime = "07:00"),
+                    ShootDayModel(id = 2, date = getNextDate(1), callTime = "08:00"),
+                    ShootDayModel(id = 3, date = getNextDate(2), callTime = "07:30"),
+                    ShootDayModel(id = 4, date = getNextDate(3), callTime = "09:00"),
+                    ShootDayModel(id = 5, date = getNextDate(4), callTime = "08:00")
                 ),
                 scheduledItems = mutableListOf(
                     // Day 1: The Heist Setup & Exterior
@@ -242,9 +252,43 @@ class MainApp : Application() {
                     // End of Day 1: Prep for Day 2 Vault Entrance
                     ScheduleItemModel(id = 17, shootDayId = 1, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 301, notes = "Dusk lighting transition."),
 
-                    // Day 2
-                    ScheduleItemModel(id = 18, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302, notes = "Hand signal needs to be clear for the edit."),
-                    ScheduleItemModel(id = 19, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 303, notes = "Macro lens for the keypad.")
+                    // Day 2: Vault Entrance
+                    ScheduleItemModel(id = 18, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 302, durationMinutes = 40, notes = "Hand signal needs to be clear for the edit."),
+                    ScheduleItemModel(id = 19, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 303, durationMinutes = 30, notes = "Macro lens for the keypad."),
+                    ScheduleItemModel(id = 20, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 304, durationMinutes = 20),
+                    ScheduleItemModel(id = 21, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 305, durationMinutes = 45),
+                    ScheduleItemModel(id = 22, shootDayId = 2, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    ScheduleItemModel(id = 23, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 306, durationMinutes = 30),
+                    ScheduleItemModel(id = 24, shootDayId = 2, type = ScheduleItemType.SCENE, sceneId = 3, shotId = 307, durationMinutes = 25),
+
+                    // Day 3: Security Corridor
+                    ScheduleItemModel(id = 25, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 4, shotId = 401, durationMinutes = 60, notes = "Deep focus required."),
+                    ScheduleItemModel(id = 26, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 4, shotId = 402, durationMinutes = 90, notes = "Coordination with laser lighting team."),
+                    ScheduleItemModel(id = 27, shootDayId = 3, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    ScheduleItemModel(id = 28, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 4, shotId = 403, durationMinutes = 40),
+                    ScheduleItemModel(id = 29, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 4, shotId = 404, durationMinutes = 45),
+                    ScheduleItemModel(id = 30, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 4, shotId = 405, durationMinutes = 20),
+                    ScheduleItemModel(id = 31, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 4, shotId = 406, durationMinutes = 30),
+
+                    // Day 4: Antechamber & Main Vault
+                    ScheduleItemModel(id = 32, shootDayId = 4, type = ScheduleItemType.SCENE, sceneId = 5, shotId = 501, durationMinutes = 45),
+                    ScheduleItemModel(id = 33, shootDayId = 4, type = ScheduleItemType.SCENE, sceneId = 5, shotId = 502, durationMinutes = 60),
+                    ScheduleItemModel(id = 34, shootDayId = 4, type = ScheduleItemType.SCENE, sceneId = 5, shotId = 503, durationMinutes = 20),
+                    ScheduleItemModel(id = 35, shootDayId = 4, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    ScheduleItemModel(id = 36, shootDayId = 4, type = ScheduleItemType.SCENE, sceneId = 6, shotId = 601, durationMinutes = 90, notes = "Dolly setup will take time."),
+                    ScheduleItemModel(id = 37, shootDayId = 4, type = ScheduleItemType.SCENE, sceneId = 6, shotId = 602, durationMinutes = 40),
+                    ScheduleItemModel(id = 38, shootDayId = 4, type = ScheduleItemType.SCENE, sceneId = 6, shotId = 603, durationMinutes = 30),
+
+                    // Day 5: The Rooftop Escape
+                    ScheduleItemModel(id = 39, shootDayId = 5, type = ScheduleItemType.NOTE, title = "HELI ARRIVAL: 10:00 AM"),
+                    ScheduleItemModel(id = 40, shootDayId = 5, type = ScheduleItemType.SCENE, sceneId = 7, shotId = 701, durationMinutes = 60),
+                    ScheduleItemModel(id = 41, shootDayId = 5, type = ScheduleItemType.SCENE, sceneId = 7, shotId = 702, durationMinutes = 45),
+                    ScheduleItemModel(id = 42, shootDayId = 5, type = ScheduleItemType.SCENE, sceneId = 7, shotId = 703, durationMinutes = 60),
+                    ScheduleItemModel(id = 43, shootDayId = 5, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
+                    ScheduleItemModel(id = 44, shootDayId = 5, type = ScheduleItemType.SCENE, sceneId = 7, shotId = 704, durationMinutes = 30),
+                    ScheduleItemModel(id = 45, shootDayId = 5, type = ScheduleItemType.SCENE, sceneId = 7, shotId = 705, durationMinutes = 20),
+                    ScheduleItemModel(id = 46, shootDayId = 5, type = ScheduleItemType.SCENE, sceneId = 7, shotId = 706, durationMinutes = 90),
+                    ScheduleItemModel(id = 47, shootDayId = 5, type = ScheduleItemType.SCENE, sceneId = 7, shotId = 707, durationMinutes = 45)
                 )
             )
             projects.create(dummyProject)
@@ -276,14 +320,19 @@ class MainApp : Application() {
                 cast = mutableListOf(castAthlete),
                 crew = mutableListOf(crewMembers[0], crewMembers[1], crewMembers[11]),
                 schedule = mutableListOf(
-                    ShootDayModel(id = 3, callTime = "06:00")
+                    ShootDayModel(id = 3, date = getNextDate(0), callTime = "06:00"),
+                    ShootDayModel(id = 6, date = getNextDate(1), callTime = "09:00"),
+                    ShootDayModel(id = 7, date = getNextDate(2), callTime = "14:00")
                 ),
                 scheduledItems = mutableListOf(
                     ScheduleItemModel(id = 20, shootDayId = 3, type = ScheduleItemType.NOTE, title = "Ensure gym is pre-cooled to 16 degrees."),
                     ScheduleItemModel(id = 21, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 8, shotId = 801, durationMinutes = 60),
                     ScheduleItemModel(id = 22, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 8, shotId = 802, durationMinutes = 90, notes = "Need 50 cans on standby for 'the spray'."),
                     ScheduleItemModel(id = 23, shootDayId = 3, type = ScheduleItemType.BREAK, title = "LUNCH", durationMinutes = 60),
-                    ScheduleItemModel(id = 24, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 8, shotId = 803, durationMinutes = 45)
+                    ScheduleItemModel(id = 24, shootDayId = 3, type = ScheduleItemType.SCENE, sceneId = 8, shotId = 803, durationMinutes = 45),
+                    
+                    ScheduleItemModel(id = 48, shootDayId = 6, type = ScheduleItemType.NOTE, title = "Pickup shots for product labels."),
+                    ScheduleItemModel(id = 49, shootDayId = 7, type = ScheduleItemType.NOTE, title = "Color grading session prep.")
                 )
             )
             projects.create(commercialProject)
