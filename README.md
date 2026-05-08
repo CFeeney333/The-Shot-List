@@ -6,7 +6,7 @@ App for directors to track scenes and shots before, during, and after the filmin
 
 **The Shot List** is an Android application designed for filmmakers, cinematographers, and production assistants to plan, document, and manage film productions from pre-production through to the shoot. Productions are organised as **Projects**, each containing **Scenes**, **Shots**, **Cast**, **Crew**, **Locations**, and a **Schedule**. All data is saved to the device and persists between app sessions.
 
-A sample project is created automatically the first time the app is run on a new device, so you can explore the interface straight away.
+Two sample projects — **"The Midnight Heist"** (a 7-scene heist thriller with a fully populated cast, crew, locations, and 5-day shoot schedule) and **"Volt Energy Drink"** (a 3-scene commercial) — are created automatically the first time the app is run on a new device, so you can explore all features straight away.
 
 ---
 
@@ -48,14 +48,14 @@ The **Scene List** displays all scenes for a project in a scrollable list or car
 
 | Field | Input Type | Description |
 |-------|------------|-------------|
-| Scene Number | Auto-incremented | Assigned automatically |
-| Description | Text field | Brief description of the scene |
+| Scene Number | Number field | Suggested automatically (next available); editable — must be a unique positive integer |
+| Description | Text field | Brief description of the scene (optional) |
 | Location | Dropdown | Select from the project's scouted locations |
 | Environment | Dropdown | `INT`, `EXT`, or `INT/EXT` |
 | Time of Day | Dropdown | e.g. `DAY`, `NIGHT`, `MAGIC HOUR`, `DUSK` (19 options) |
 | Cover Image | Image picker | Optional scene image |
 
-> **Note:** Description, Location, Environment, and Time of Day are all required.
+> **Note:** Location, Environment, and Time of Day are required. Scene Number must be a unique positive integer.
 
 Tap a scene card to open its **Shot List**. Long-press to enter multi-select mode for bulk deletion. Tap the 🔍 icon to search scenes by description or location.
 
@@ -152,9 +152,9 @@ Each day's call sheet lists schedule items in order. Items can be dragged to reo
 
 | Item Type | Description |
 |-----------|-------------|
-| Scene | Add a scene from the project's scene list |
+| Scenes/Shots | Opens a scene picker — select a scene to add all its shots, or expand to pick individual shots |
 | Break | Add a titled break (e.g. `LUNCH`) with a duration in minutes |
-| Note | Add a production note |
+| Note | Add a free-text production note |
 
 Tap any item to view or edit its production notes and estimated duration. Tap the ⋮ menu to move an item to a different shoot day.
 
