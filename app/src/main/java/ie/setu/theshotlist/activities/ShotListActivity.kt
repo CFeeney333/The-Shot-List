@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.ArrayAdapter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -187,7 +186,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
             recreate()
         } else {
-            setupFilters()
             applyFilters()
         }
     }
@@ -203,27 +201,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
     private fun updateHeader() {
         updateUI()
-    }
-
-    private fun setupFilters() {
-        val allLabel = getString(R.string.label_all)
-        val shotSizes = resources.getStringArray(R.array.shot_sizes).toMutableList()
-        shotSizes[0] = allLabel
-        val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
-        binding.spinnerSizeFilter.setAdapter(sizeAdapter)
-        if (binding.spinnerSizeFilter.text.isEmpty()) {
-            binding.spinnerSizeFilter.setText(allLabel, false)
-        }
-        binding.spinnerSizeFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
-
-        val shotMovements = resources.getStringArray(R.array.shot_movements).toMutableList()
-        shotMovements[0] = allLabel
-        val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
-        binding.spinnerMovementFilter.setAdapter(movementAdapter)
-        if (binding.spinnerMovementFilter.text.isEmpty()) {
-            binding.spinnerMovementFilter.setText(allLabel, false)
-        }
-        binding.spinnerMovementFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -314,10 +291,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 applyFilters()
                 true
             }
-            R.id.item_filter -> {
-                toggleFilters()
-                true
-            }
             android.R.id.home -> {
                 if (isSelectionMode) {
                     exitSelectionMode()
@@ -341,10 +314,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun applyFilters() {
-        val allLabel = getString(R.string.label_all)
-        val selectedSize = binding.spinnerSizeFilter.text.toString()
-        val selectedMovement = binding.spinnerMovementFilter.text.toString()
-        
         // Dynamic Sort: Industry Standard Slate Order
         val allShots = scene.shots.sortedWith(shotSlateComparator)
         val filteredList = ArrayList<ShotModel>()
@@ -360,10 +329,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 shot.movement.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize == allLabel || selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
-            val matchesMovement = selectedMovement == allLabel || selectedMovement == "-" || selectedMovement.isEmpty() || shot.movement == selectedMovement
-
-            if (matchesSearch && matchesSize && matchesMovement) {
+            if (matchesSearch) {
                 filteredList.add(shot)
             }
         }
@@ -378,18 +344,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 this.isSelectionMode = this@ShotListActivity.isSelectionMode
                 adapter.selectedShotIds.forEach { this.selectedShotIds.add(it) }
             }
-        }
-    }
-
-    private fun toggleFilters() {
-        val allLabel = getString(R.string.label_all)
-        if (binding.filterLayout.isGone) {
-            binding.filterLayout.visibility = View.VISIBLE
-        } else {
-            binding.filterLayout.visibility = View.GONE
-            binding.spinnerSizeFilter.setText(allLabel, false)
-            binding.spinnerMovementFilter.setText(allLabel, false)
-            applyFilters()
         }
     }
 
