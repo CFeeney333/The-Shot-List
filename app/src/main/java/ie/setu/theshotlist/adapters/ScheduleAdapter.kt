@@ -25,6 +25,7 @@ data class BacklogData(
 class ScheduleAdapter(
     private var shootDays: List<Pair<ShootDayModel, Int>>,
     private val backlog: BacklogData?,
+    private val totalDaysInProject: Int,
     private val listener: ScheduleListener
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -57,7 +58,7 @@ class ScheduleAdapter(
             val actualPos = if (backlog != null) position - 1 else position
             val (shootDay, dayNumber) = shootDays[actualPos]
             val isSelected = selectedDayIds.contains(shootDay.id)
-            holder.bind(shootDay, dayNumber, listener, isSelectionMode, isSelected)
+            holder.bind(shootDay, dayNumber, totalDaysInProject, listener, isSelectionMode, isSelected)
         }
     }
 
@@ -91,9 +92,10 @@ class ScheduleAdapter(
     class ViewHolder(private val binding: ItemScheduleDayBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(shootDay: ShootDayModel, dayNumber: Int, listener: ScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
+        fun bind(shootDay: ShootDayModel, dayNumber: Int, totalDays: Int, listener: ScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
             binding.dayNumber.text = context.getString(R.string.label_day_num, dayNumber)
+            binding.dayTotal.text = context.getString(R.string.label_day_total, totalDays)
             
             val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
             binding.dayDate.text = sdf.format(shootDay.date).uppercase()

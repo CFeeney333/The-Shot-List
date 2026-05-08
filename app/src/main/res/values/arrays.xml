@@ -11,6 +11,29 @@
         <item>Medium Close Up</item>
         <item>Close Up</item>
         <item>Extreme Close Up</item>
+        <item>Long Shot</item>
+        <item>Low Angle</item>
+        <item>High Angle</item>
+        <item>Over the Shoulder</item>
+        <item>Point of View</item>
+    </string-array>
+
+    <string-array name="shot_size_codes">
+        <item>-</item>
+        <item>EWS</item>
+        <item>WS</item>
+        <item>FS</item>
+        <item>MWS</item>
+        <item>CS</item>
+        <item>MS</item>
+        <item>MCU</item>
+        <item>CU</item>
+        <item>ECU</item>
+        <item>LS</item>
+        <item>LA</item>
+        <item>HA</item>
+        <item>OTS</item>
+        <item>POV</item>
     </string-array>
 
     <string-array name="shot_movements">
@@ -29,6 +52,7 @@
         <item>Dolly Zoom</item>
         <item>Tracking</item>
         <item>Whip Pan</item>
+        <item>Aerial</item>
     </string-array>
 
     <string-array name="scene_times">

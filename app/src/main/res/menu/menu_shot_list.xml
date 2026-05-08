@@ -12,13 +12,4 @@
         android:icon="@drawable/ic_view_list"
         android:title="@string/menu_toggle_view"
         app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/item_edit_scene"
-        android:icon="@drawable/ic_edit"
-        android:title="Edit Scene"
-        app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/item_filter"
-        android:title="@string/toggle_filters"
-        app:showAsAction="never" />
 </menu>

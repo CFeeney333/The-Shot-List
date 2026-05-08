@@ -9,7 +9,7 @@
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_primary">
+        android:background="@color/studio_surface">
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
@@ -92,12 +92,13 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_alignParentEnd="true"
-                                android:layout_centerVertical="true"
+                                android:layout_alignTop="@id/projectTitle"
+                                android:layout_marginTop="-4dp"
                                 android:background="?android:attr/selectableItemBackground"
                                 android:contentDescription="@string/menu_edit_project"
                                 android:padding="8dp"
                                 android:src="@drawable/ic_edit"
-                                app:tint="@color/accent_primary" />
+                                app:tint="?attr/projectAccentColor" />
 
                         </RelativeLayout>
 
@@ -111,6 +112,82 @@
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
                     </LinearLayout>
+
+                </LinearLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Schedule Card (Prominent) -->
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardSchedule"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                app:cardBackgroundColor="@color/bg_primary"
+                app:cardCornerRadius="0dp"
+                app:cardElevation="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/sl_box_stroke"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="24dp">
+
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:src="@drawable/ic_schedule"
+                        app:tint="?attr/projectAccentColor" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="24dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="@string/label_schedule"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/scheduleCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="@string/label_day_count"
+                            android:textColor="?attr/projectAccentColor"
+                            android:textSize="12sp"
+                            tools:text="12 SHOOT DAYS" />
+
+                        <TextView
+                            android:id="@+id/nextShootDay"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="monospace"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp"
+                            android:visibility="gone"
+                            tools:text="NEXT: DAY 01 - 24 OCT"
+                            tools:visibility="visible" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_expand"
+                        android:rotation="-90"
+                        app:tint="@color/border_primary" />
 
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
@@ -148,7 +225,7 @@
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:src="@drawable/ic_clapperboard"
-                            app:tint="@color/accent_primary" />
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -157,7 +234,7 @@
                             android:fontFamily="monospace"
                             android:text="@string/label_scenes"
                             android:textColor="@color/text_primary"
-                            android:textSize="14sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -166,7 +243,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -197,8 +274,8 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@android:drawable/ic_dialog_map"
-                            app:tint="@color/accent_primary" />
+                            android:src="@drawable/ic_location"
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -207,7 +284,7 @@
                             android:fontFamily="monospace"
                             android:text="@string/label_locations"
                             android:textColor="@color/text_primary"
-                            android:textSize="14sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -216,7 +293,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -247,8 +324,8 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@android:drawable/ic_menu_myplaces"
-                            app:tint="@color/accent_primary" />
+                            android:src="@drawable/ic_cast"
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -257,7 +334,7 @@
                             android:fontFamily="monospace"
                             android:text="@string/label_cast"
                             android:textColor="@color/text_primary"
-                            android:textSize="14sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -266,7 +343,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
 
                     </LinearLayout>
@@ -297,8 +374,8 @@
                         <ImageView
                             android:layout_width="48dp"
                             android:layout_height="48dp"
-                            android:src="@android:drawable/ic_menu_set_as"
-                            app:tint="@color/accent_primary" />
+                            android:src="@drawable/ic_crew"
+                            app:tint="?attr/projectAccentColor" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -307,7 +384,7 @@
                             android:fontFamily="monospace"
                             android:text="@string/label_crew"
                             android:textColor="@color/text_primary"
-                            android:textSize="14sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -316,59 +393,8 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
                             android:text="0"
-                            android:textColor="@color/accent_primary"
+                            android:textColor="?attr/projectAccentColor"
                             android:textSize="12sp" />
-
-                    </LinearLayout>
-                </androidx.cardview.widget.CardView>
-
-                <!-- Schedule Card -->
-                <androidx.cardview.widget.CardView
-                    android:id="@+id/cardSchedule"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_columnWeight="1"
-                    android:layout_margin="8dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    app:cardBackgroundColor="@color/bg_primary"
-                    app:cardCornerRadius="0dp"
-                    app:cardElevation="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/sl_box_stroke"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="24dp">
-
-                        <ImageView
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:src="@android:drawable/ic_menu_today"
-                            app:tint="@color/accent_primary" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:fontFamily="monospace"
-                            android:text="@string/label_schedule"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/scheduleCount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="monospace"
-                            android:text="@string/label_day_count"
-                            android:textColor="@color/accent_primary"
-                            android:textSize="12sp"
-                            tools:text="0 DAYS" />
 
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>

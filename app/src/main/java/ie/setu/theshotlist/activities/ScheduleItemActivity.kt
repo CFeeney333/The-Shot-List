@@ -3,6 +3,8 @@ package ie.setu.theshotlist.activities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.squareup.picasso.Picasso
@@ -13,6 +15,7 @@ import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShotModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class ScheduleItemActivity : AppCompatActivity() {
 
@@ -22,16 +25,17 @@ class ScheduleItemActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityScheduleItemBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityScheduleItemBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("schedule_item")) {
             item = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -51,6 +55,11 @@ class ScheduleItemActivity : AppCompatActivity() {
         binding.btnSave.setOnClickListener {
             saveChanges()
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_shot, menu)
+        return super.onCreateOptionsMenu(menu)
     }
 
     private fun displayItemDetails() {
@@ -101,18 +110,33 @@ class ScheduleItemActivity : AppCompatActivity() {
         if (item.type == ScheduleItemType.BREAK || item.type == ScheduleItemType.NOTE) {
             item.title = binding.editTitle.text.toString()
         }
-        item.durationMinutes = binding.editDuration.text.toString().toIntOrNull() ?: 30
+        item.durationMinutes = binding.editDuration.text.toString().toIntOrNull() ?: 0
         item.notes = binding.editNotes.text.toString()
 
         // Update in project
         val index = project.scheduledItems.indexOfFirst { it.id == item.id }
         if (index != -1) {
             project.scheduledItems[index] = item
-            app.projects.update(project)
+        } else {
+            // Item not in scheduledItems yet (e.g., virtual backlog item)
+            project.scheduledItems.add(item)
         }
+        app.projects.update(project)
 
         setResult(RESULT_OK)
         finish()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.item_cancel -> {
+                finish()
+            }
+            android.R.id.home -> {
+                finish()
+            }
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onSupportNavigateUp(): Boolean {

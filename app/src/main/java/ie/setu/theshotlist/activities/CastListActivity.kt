@@ -17,6 +17,7 @@ import ie.setu.theshotlist.databinding.ActivityCastListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CastModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class CastListActivity : AppCompatActivity(), CastListener {
 
@@ -28,16 +29,17 @@ class CastListActivity : AppCompatActivity(), CastListener {
     private var currentSearchText: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCastListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCastListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -110,6 +112,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? CastAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
         loadCast()
     }
@@ -118,8 +121,8 @@ class CastListActivity : AppCompatActivity(), CastListener {
         if (isSelectionMode) {
             toggleSelection(cast)
         } else {
-            val launcherIntent = Intent(this, CastActivity::class.java)
-            launcherIntent.putExtra("cast_edit", cast)
+            val launcherIntent = Intent(this, CastViewActivity::class.java)
+            launcherIntent.putExtra("cast", cast)
             launcherIntent.putExtra("project", project)
             getResult.launch(launcherIntent)
         }
@@ -173,6 +176,7 @@ class CastListActivity : AppCompatActivity(), CastListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_cast_list, menu)
@@ -230,6 +234,21 @@ class CastListActivity : AppCompatActivity(), CastListener {
                 showDeleteSelectedConfirmationDialog()
                 true
             }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as CastAdapter
+                val selectedId = adapter.selectedCastIds.firstOrNull()
+                if (selectedId != null) {
+                    val castToEdit = project.cast.find { it.id == selectedId }
+                    if (castToEdit != null) {
+                        val launcherIntent = Intent(this, CastActivity::class.java)
+                        launcherIntent.putExtra("cast_edit", castToEdit)
+                        launcherIntent.putExtra("project", project)
+                        getResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
+                true
+            }
             android.R.id.home -> {
                 finish()
                 true
@@ -238,13 +257,23 @@ class CastListActivity : AppCompatActivity(), CastListener {
         }
     }
 
-    private val getResult =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (it.resultCode == RESULT_OK) {
-                project = app.projects.findById(project.id)!!
+    override fun onResume() {
+        super.onResume()
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+            if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+                recreate()
+            } else {
                 loadCast()
                 updateUI()
             }
+        }
+    }
+
+    private val getResult =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            // onResume handles refresh
         }
 
     override fun onSupportNavigateUp(): Boolean {

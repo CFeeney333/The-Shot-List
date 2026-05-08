@@ -19,7 +19,7 @@ data class ScheduleItemModel(
     var sceneId: Long? = null,
     var shotId: Long? = null,
     var title: String = "", // For breaks like "LUNCH"
-    var durationMinutes: Int = 30,
+    var durationMinutes: Int = 0,
     var notes: String = "",
     var isExpanded: Boolean = true // Default to true for flat list
 ) : Parcelable

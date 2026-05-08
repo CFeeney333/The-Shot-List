@@ -85,10 +85,8 @@ class CastAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(cast: CastModel, listener: CastListener, isSelectionMode: Boolean, isSelected: Boolean) {
-            val context = binding.root.context
             binding.scriptName.text = cast.scriptName
             binding.realName.text = cast.realName
-            binding.castDetails.text = context.getString(R.string.label_cast_details, cast.gender, cast.age, cast.heightCm)
             
             if (cast.image != Uri.EMPTY) {
                 Picasso.get().load(cast.image)
@@ -112,10 +110,8 @@ class CastAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(cast: CastModel, listener: CastListener, isSelectionMode: Boolean, isSelected: Boolean) {
-            val context = binding.root.context
             binding.scriptName.text = cast.scriptName
             binding.realName.text = cast.realName
-            binding.castDetails.text = context.getString(R.string.label_cast_details, cast.gender, cast.age, cast.heightCm)
             
             if (cast.image != Uri.EMPTY) {
                 Picasso.get().load(cast.image)

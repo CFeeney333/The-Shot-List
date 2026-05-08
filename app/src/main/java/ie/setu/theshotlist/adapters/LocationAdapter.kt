@@ -86,7 +86,6 @@ class LocationAdapter(
         fun bind(location: LocationModel, listener: LocationListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.locationName.text = location.name.uppercase()
             binding.locationAddress.text = location.address
-            binding.locationCoords.text = binding.root.context.getString(R.string.label_location_coords, location.lat, location.lng)
 
             binding.locationCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.locationCheckBox.isChecked = isSelected
@@ -104,7 +103,6 @@ class LocationAdapter(
         fun bind(location: LocationModel, listener: LocationListener, isSelectionMode: Boolean, isSelected: Boolean) {
             binding.locationName.text = location.name.uppercase()
             binding.locationAddress.text = location.address
-            binding.locationCoords.text = binding.root.context.getString(R.string.label_location_coords, location.lat, location.lng)
             
             if (location.image != Uri.EMPTY) {
                 Picasso.get().load(location.image)

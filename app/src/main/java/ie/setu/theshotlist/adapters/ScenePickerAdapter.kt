@@ -1,11 +1,14 @@
 package ie.setu.theshotlist.adapters
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ItemPickerSceneBinding
 import ie.setu.theshotlist.databinding.ItemPickerShotBinding
+import ie.setu.theshotlist.helpers.getShotDisplayName
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 
@@ -22,7 +25,7 @@ class ScenePickerAdapter(
 
     sealed class PickerItem {
         data class SceneHeader(val scene: SceneModel) : PickerItem()
-        data class Shot(val shot: ShotModel, val sceneId: Long, val isScheduled: Boolean) : PickerItem()
+        data class Shot(val shot: ShotModel, val sceneId: Long, val sceneNumber: Int, val isScheduled: Boolean) : PickerItem()
     }
 
     init {
@@ -35,7 +38,7 @@ class ScenePickerAdapter(
             displayItems.add(PickerItem.SceneHeader(scene))
             if (expandedSceneIds.contains(scene.id)) {
                 for (shot in scene.shots) {
-                    displayItems.add(PickerItem.Shot(shot, scene.id, alreadyScheduledShotIds.contains(shot.id)))
+                    displayItems.add(PickerItem.Shot(shot, scene.id, scene.number, alreadyScheduledShotIds.contains(shot.id)))
                 }
             }
         }
@@ -126,27 +129,38 @@ class ScenePickerAdapter(
 
     inner class ShotViewHolder(val binding: ItemPickerShotBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: PickerItem.Shot) {
-            binding.shotTitle.text = "${item.shot.name} - ${item.shot.size}"
+            val context = binding.root.context
+            val displayName = getShotDisplayName(item.shot.name)
+            binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, displayName) + " - ${item.shot.size}"
             
             binding.shotCheckbox.setOnCheckedChangeListener(null)
             
             if (item.shot.isFilmed) {
                 binding.shotCheckbox.isChecked = true
                 binding.shotCheckbox.isEnabled = false
-                binding.scheduledBadge.text = binding.root.context.getString(R.string.label_filmed)
-                binding.scheduledBadge.setTextColor(binding.root.context.getColor(R.color.success_primary))
+                binding.scheduledBadge.text = context.getString(R.string.label_filmed)
+                
+                val successColor = ContextCompat.getColor(context, R.color.success_primary)
+                binding.scheduledBadge.backgroundTintList = ColorStateList.valueOf(successColor)
+                binding.scheduledBadge.setTextColor(ContextCompat.getColor(context, R.color.white))
+                
                 binding.scheduledBadge.visibility = android.view.View.VISIBLE
                 binding.root.alpha = 0.5f
                 binding.root.setOnClickListener(null)
             } else if (item.isScheduled) {
                 binding.shotCheckbox.isChecked = true
                 binding.shotCheckbox.isEnabled = false
-                binding.scheduledBadge.text = binding.root.context.getString(R.string.label_scheduled)
-                binding.scheduledBadge.setTextColor(binding.root.context.getColor(R.color.studio_error))
+                binding.scheduledBadge.text = context.getString(R.string.label_scheduled)
+                
+                val errorColor = ContextCompat.getColor(context, R.color.studio_error)
+                binding.scheduledBadge.backgroundTintList = ColorStateList.valueOf(errorColor)
+                binding.scheduledBadge.setTextColor(ContextCompat.getColor(context, R.color.white))
+                
                 binding.scheduledBadge.visibility = android.view.View.VISIBLE
                 binding.root.alpha = 0.5f
                 binding.root.setOnClickListener(null)
-            } else {
+            }
+else {
                 binding.shotCheckbox.isChecked = selectedShotIds.contains(item.shot.id)
                 binding.shotCheckbox.isEnabled = true
                 binding.scheduledBadge.visibility = android.view.View.GONE

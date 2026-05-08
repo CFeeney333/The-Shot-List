@@ -17,6 +17,7 @@ import ie.setu.theshotlist.databinding.ActivityCrewListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CrewModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class CrewListActivity : AppCompatActivity(), CrewListener {
 
@@ -27,16 +28,17 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
     private var currentSearchText: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCrewListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCrewListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -109,6 +111,7 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? CrewAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
         loadCrew()
     }
@@ -117,8 +120,8 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
         if (isSelectionMode) {
             toggleSelection(crew)
         } else {
-            val launcherIntent = Intent(this, CrewActivity::class.java)
-            launcherIntent.putExtra("crew_edit", crew)
+            val launcherIntent = Intent(this, CrewViewActivity::class.java)
+            launcherIntent.putExtra("crew", crew)
             launcherIntent.putExtra("project", project)
             getResult.launch(launcherIntent)
         }
@@ -172,6 +175,7 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_crew_list, menu)
@@ -218,6 +222,21 @@ class CrewListActivity : AppCompatActivity(), CrewListener {
             }
             R.id.item_delete_selected -> {
                 showDeleteSelectedConfirmationDialog()
+                true
+            }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as CrewAdapter
+                val selectedId = adapter.selectedCrewIds.firstOrNull()
+                if (selectedId != null) {
+                    val crewToEdit = project.crew.find { it.id == selectedId }
+                    if (crewToEdit != null) {
+                        val launcherIntent = Intent(this, CrewActivity::class.java)
+                        launcherIntent.putExtra("crew_edit", crewToEdit)
+                        launcherIntent.putExtra("project", project)
+                        getResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             android.R.id.home -> {

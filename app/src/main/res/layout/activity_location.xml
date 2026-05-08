@@ -11,7 +11,7 @@
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_primary"
+        android:background="@color/studio_surface"
         android:fitsSystemWindows="true"
         app:elevation="0dip">
 
@@ -41,13 +41,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/subtitle_location_details"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     android:fontFamily="monospace" />
 
             </LinearLayout>
 
         </androidx.appcompat.widget.Toolbar>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/border_primary" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -156,9 +161,9 @@
                     android:layout_marginEnd="4dp"
                     android:fontFamily="monospace"
                     android:text="@string/button_selectImage"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     app:cornerRadius="2dp"
-                    app:strokeColor="@color/accent_primary" />
+                    app:strokeColor="?attr/projectAccentColor" />
 
                 <Button
                     android:id="@+id/btnClearImage"
@@ -169,9 +174,9 @@
                     android:layout_marginStart="4dp"
                     android:fontFamily="monospace"
                     android:text="@string/button_clearImage"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     app:cornerRadius="2dp"
-                    app:strokeColor="@color/accent_primary" />
+                    app:strokeColor="?attr/projectAccentColor" />
             </LinearLayout>
 
             <Button
@@ -185,7 +190,7 @@
                 android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                app:backgroundTint="@color/accent_primary"
+                app:backgroundTint="?attr/projectAccentColor"
                 app:cornerRadius="2dp"
                 android:fontFamily="monospace" />
 

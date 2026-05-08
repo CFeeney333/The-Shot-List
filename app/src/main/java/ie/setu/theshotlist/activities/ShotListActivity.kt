@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.ArrayAdapter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -18,14 +17,11 @@ import ie.setu.theshotlist.databinding.ActivityShotListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.helpers.*
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.SceneModel
 import ie.setu.theshotlist.models.ShotModel
 import java.util.*
 import androidx.core.view.isGone
-import com.google.android.material.snackbar.Snackbar
-import ie.setu.theshotlist.models.ScheduleItemModel
-import ie.setu.theshotlist.models.ScheduleItemType
-import ie.setu.theshotlist.models.ShootDayModel
 
 class ShotListActivity : AppCompatActivity(), ShotListener {
 
@@ -41,8 +37,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         if (isSelectionMode) {
             toggleSelection(shot)
         } else {
-            val launcherIntent = Intent(this, ShotActivity::class.java)
-            launcherIntent.putExtra("shot_edit", shot)
+            val launcherIntent = Intent(this, ShotViewActivity::class.java)
+            launcherIntent.putExtra("shot", shot)
             launcherIntent.putExtra("scene", scene)
             launcherIntent.putExtra("project", project)
             getClickResult.launch(launcherIntent)
@@ -55,12 +51,6 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             invalidateOptionsMenu()
         }
         toggleSelection(shot)
-    }
-
-    override fun onShotToggleFilmed(shot: ShotModel) {
-        shot.isFilmed = !shot.isFilmed
-        app.projects.update(project)
-        applyFilters()
     }
 
     private fun toggleSelection(shot: ShotModel) {
@@ -99,7 +89,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
-                finish()
+                onBackPressedDispatcher.onBackPressed()
             }
         }
 
@@ -110,6 +100,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? ShotAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
     }
 
@@ -117,14 +108,25 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val adapter = binding.recyclerView.adapter as ShotAdapter
         val selectedIds = adapter.selectedShotIds.toList()
         
+        val isScheduled = project.scheduledItems.any { item -> 
+            item.type == ScheduleItemType.SCENE && selectedIds.contains(item.shotId)
+        }
+
         val builder = AlertDialog.Builder(this)
         builder.setTitle(R.string.dialog_delete_shots_title)
-        builder.setMessage(getString(R.string.dialog_delete_shots_message, selectedIds.size))
+        
+        var message = getString(R.string.dialog_delete_shots_message, selectedIds.size)
+        if (isScheduled) {
+            message += "\n\n" + getString(R.string.dialog_delete_shots_scheduled_warning)
+        }
+        builder.setMessage(message)
+
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             selectedIds.forEach { id ->
                 val shotToDelete = scene.shots.find { it.id == id }
                 if (shotToDelete != null) {
                     scene.shots.remove(shotToDelete)
+                    project.scheduledItems.removeAll { it.shotId == id }
                 }
             }
             app.projects.update(project)
@@ -140,15 +142,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
+                refreshData()
                 applyFilters()
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityShotListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
@@ -156,7 +155,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             project = app.projects.findById(projectId)!!
             val sceneId = intent.getLongExtra("scene_id", 0L)
             scene = project.scenes.find { it.id == sceneId }!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityShotListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)
@@ -179,8 +183,11 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     override fun onResume() {
         super.onResume()
         refreshData()
-        setupFilters()
-        applyFilters()
+        if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+            recreate()
+        } else {
+            applyFilters()
+        }
     }
 
     private fun refreshData() {
@@ -188,32 +195,12 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         project = app.projects.findById(projectId)!!
         val sceneId = intent.getLongExtra("scene_id", 0L)
         scene = project.scenes.find { it.id == sceneId }!!
+        scene.shots.sortWith(shotSlateComparator)
         updateHeader()
     }
 
     private fun updateHeader() {
         updateUI()
-    }
-
-    private fun setupFilters() {
-        val allLabel = getString(R.string.label_all)
-        val shotSizes = resources.getStringArray(R.array.shot_sizes).toMutableList()
-        shotSizes[0] = allLabel
-        val sizeAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotSizes)
-        binding.spinnerSizeFilter.setAdapter(sizeAdapter)
-        if (binding.spinnerSizeFilter.text.isEmpty()) {
-            binding.spinnerSizeFilter.setText(allLabel, false)
-        }
-        binding.spinnerSizeFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
-
-        val shotMovements = resources.getStringArray(R.array.shot_movements).toMutableList()
-        shotMovements[0] = allLabel
-        val movementAdapter = ArrayAdapter(this, R.layout.shot_dropdown_item, shotMovements)
-        binding.spinnerMovementFilter.setAdapter(movementAdapter)
-        if (binding.spinnerMovementFilter.text.isEmpty()) {
-            binding.spinnerMovementFilter.setText(allLabel, false)
-        }
-        binding.spinnerMovementFilter.setOnItemClickListener { _, _, _, _ -> applyFilters() }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -229,8 +216,8 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
-            menu.findItem(R.id.item_schedule_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_shot_list, menu)
             
@@ -240,6 +227,20 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
             val searchItem = menu.findItem(R.id.item_search)
             val searchView = searchItem.actionView as SearchView
+
+            searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.GONE
+                    binding.toolbarSubtitle.visibility = View.GONE
+                    return true
+                }
+
+                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.VISIBLE
+                    binding.toolbarSubtitle.visibility = View.VISIBLE
+                    return true
+                }
+            })
 
             searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String?): Boolean {
@@ -268,8 +269,20 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 showDeleteSelectedConfirmationDialog()
                 true
             }
-            R.id.item_schedule_selected -> {
-                showDayPickerDialog()
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as ShotAdapter
+                val selectedId = adapter.selectedShotIds.firstOrNull()
+                if (selectedId != null) {
+                    val shotToEdit = scene.shots.find { it.id == selectedId }
+                    if (shotToEdit != null) {
+                        val launcherIntent = Intent(this, ShotActivity::class.java)
+                        launcherIntent.putExtra("shot_edit", shotToEdit)
+                        launcherIntent.putExtra("scene", scene)
+                        launcherIntent.putExtra("project", project)
+                        getClickResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             R.id.item_toggle_view -> {
@@ -278,23 +291,21 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 applyFilters()
                 true
             }
-            R.id.item_edit_scene -> {
-                val launcherIntent = Intent(this, SceneActivity::class.java)
-                launcherIntent.putExtra("scene_edit", scene)
-                launcherIntent.putExtra("project", project)
-                getResult.launch(launcherIntent)
-                true
-            }
-            R.id.item_filter -> {
-                toggleFilters()
-                true
-            }
             android.R.id.home -> {
-                finish()
+                if (isSelectionMode) {
+                    exitSelectionMode()
+                } else {
+                    onBackPressedDispatcher.onBackPressed()
+                }
                 true
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
     }
 
     private fun loadData() {
@@ -303,81 +314,37 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
     }
 
     private fun applyFilters() {
-        val allLabel = getString(R.string.label_all)
-        val selectedSize = binding.spinnerSizeFilter.text.toString()
-        val selectedMovement = binding.spinnerMovementFilter.text.toString()
-        
         // Dynamic Sort: Industry Standard Slate Order
         val allShots = scene.shots.sortedWith(shotSlateComparator)
         val filteredList = ArrayList<ShotModel>()
 
         for (shot in allShots) {
-            val matchesSearch = shot.description.lowercase(Locale.getDefault())
+            val fullShotId = "${scene.number}${shot.name}"
+            val matchesSearch = fullShotId.lowercase(Locale.getDefault())
+                .contains(currentSearchText.lowercase(Locale.getDefault())) ||
+                shot.description.lowercase(Locale.getDefault())
+                .contains(currentSearchText.lowercase(Locale.getDefault())) ||
+                shot.size.lowercase(Locale.getDefault())
+                .contains(currentSearchText.lowercase(Locale.getDefault())) ||
+                shot.movement.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
-            val matchesSize = selectedSize == allLabel || selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
-            val matchesMovement = selectedMovement == allLabel || selectedMovement == "-" || selectedMovement.isEmpty() || shot.movement == selectedMovement
-
-            if (matchesSearch && matchesSize && matchesMovement) {
+            if (matchesSearch) {
                 filteredList.add(shot)
             }
         }
         
-        binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView)
-    }
-
-    private fun toggleFilters() {
-        val allLabel = getString(R.string.label_all)
-        if (binding.filterLayout.isGone) {
-            binding.filterLayout.visibility = View.VISIBLE
-        } else {
-            binding.filterLayout.visibility = View.GONE
-            binding.spinnerSizeFilter.setText(allLabel, false)
-            binding.spinnerMovementFilter.setText(allLabel, false)
-            applyFilters()
-        }
-    }
-
-    private fun showDayPickerDialog() {
-        val adapter = binding.recyclerView.adapter as? ShotAdapter ?: return
-        val selectedIds = adapter.selectedShotIds.toList()
-        if (selectedIds.isEmpty()) return
-
-        if (project.schedule.isEmpty()) {
-            Snackbar.make(binding.root, "No shoot days created yet. Go to Schedule to add one.", Snackbar.LENGTH_LONG).show()
-            return
-        }
-
-        val dayStrings = project.schedule.mapIndexed { index, day ->
-            val sdf = java.text.SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-            "Day ${index + 1} - ${sdf.format(day.date)}"
-        }.toTypedArray()
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.title_select_day)
-            .setItems(dayStrings) { _, which ->
-                val targetDay = project.schedule[which]
-                scheduleShots(selectedIds, targetDay)
+        val adapter = binding.recyclerView.adapter as? ShotAdapter
+        if (adapter == null) {
+            binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView).apply {
+                this.isSelectionMode = this@ShotListActivity.isSelectionMode
             }
-            .setNegativeButton(R.string.dialog_negative_cancel, null)
-            .show()
-    }
-
-    private fun scheduleShots(shotIds: List<Long>, targetDay: ShootDayModel) {
-        var timestamp = System.currentTimeMillis()
-        shotIds.forEach { shotId ->
-            val newItem = ScheduleItemModel(
-                id = timestamp++,
-                shootDayId = targetDay.id,
-                type = ScheduleItemType.SCENE,
-                sceneId = scene.id,
-                shotId = shotId
-            )
-            project.scheduledItems.add(newItem)
+        } else {
+            binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView).apply {
+                this.isSelectionMode = this@ShotListActivity.isSelectionMode
+                adapter.selectedShotIds.forEach { this.selectedShotIds.add(it) }
+            }
         }
-        app.projects.update(project)
-        exitSelectionMode()
-        Snackbar.make(binding.root, "Scheduled ${shotIds.size} shots for Day ${project.schedule.indexOf(targetDay) + 1}", Snackbar.LENGTH_LONG).show()
     }
 
     private val getResult =
@@ -385,6 +352,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
+                refreshData()
                 applyFilters()
             }
         }

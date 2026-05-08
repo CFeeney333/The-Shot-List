@@ -11,6 +11,10 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.R
 
+import ie.setu.theshotlist.helpers.applyProjectTheme
+import java.text.SimpleDateFormat
+import java.util.Locale
+
 class ProjectDashboardActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityProjectDashboardBinding
@@ -18,15 +22,18 @@ class ProjectDashboardActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app = application as MainApp
+        if (intent.hasExtra("project_id")) {
+            val projectId = intent.getLongExtra("project_id", 0L)
+            project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
+        }
+        
         super.onCreate(savedInstanceState)
         binding = ActivityProjectDashboardBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        app = application as MainApp
-
         if (intent.hasExtra("project_id")) {
-            val projectId = intent.getLongExtra("project_id", 0L)
-            project = app.projects.findById(projectId)!!
             updateUI()
         }
 
@@ -81,6 +88,16 @@ class ProjectDashboardActivity : AppCompatActivity() {
         binding.crewCount.text = project.crew.size.toString()
         binding.scheduleCount.text = getString(R.string.label_day_count, project.schedule.size)
 
+        if (project.schedule.isNotEmpty()) {
+            val nextDay = project.schedule.find { it.date.after(java.util.Date()) } ?: project.schedule.first()
+            val dayNum = project.schedule.indexOf(nextDay) + 1
+            val sdf = SimpleDateFormat("dd MMM", Locale.getDefault())
+            binding.nextShootDay.text = getString(R.string.label_next_shoot_day, dayNum, sdf.format(nextDay.date).uppercase())
+            binding.nextShootDay.visibility = android.view.View.VISIBLE
+        } else {
+            binding.nextShootDay.visibility = android.view.View.GONE
+        }
+
         if (project.image != Uri.EMPTY) {
             Picasso.get()
                 .load(project.image)
@@ -93,10 +110,22 @@ class ProjectDashboardActivity : AppCompatActivity() {
 
     private val getClickResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            // Refresh data if needed when coming back from scenes
-            project = app.projects.findById(project.id)!!
-            updateUI()
+            // updateUI will be called in onResume
         }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh project data and check if theme needs update
+        val updatedProject = app.projects.findById(project.id)
+        if (updatedProject != null) {
+            project = updatedProject
+            if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+                recreate()
+            } else {
+                updateUI()
+            }
+        }
+    }
 
     override fun onSupportNavigateUp(): Boolean {
         onBackPressed()

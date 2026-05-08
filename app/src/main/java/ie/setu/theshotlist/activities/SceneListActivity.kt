@@ -16,10 +16,8 @@ import ie.setu.theshotlist.databinding.ActivitySceneListBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
-import com.google.android.material.snackbar.Snackbar
-import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
-import ie.setu.theshotlist.models.ShootDayModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.util.Locale
 
 class SceneListActivity : AppCompatActivity(), SceneListener {
@@ -34,16 +32,17 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     private var isListView = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivitySceneListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivitySceneListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayShowTitleEnabled(false)
@@ -112,7 +111,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
-                finish()
+                onBackPressedDispatcher.onBackPressed()
             }
         }
 
@@ -123,6 +122,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? SceneAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateUI()
     }
 
@@ -130,14 +130,25 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         val adapter = binding.recyclerView.adapter as SceneAdapter
         val selectedIds = adapter.selectedSceneIds.toList()
         
+        val isScheduled = project.scheduledItems.any { item -> 
+            item.type == ScheduleItemType.SCENE && selectedIds.contains(item.sceneId)
+        }
+
         val builder = AlertDialog.Builder(this)
         builder.setTitle(R.string.dialog_delete_scenes_title)
-        builder.setMessage(getString(R.string.dialog_delete_scenes_message, selectedIds.size))
+        
+        var message = getString(R.string.dialog_delete_scenes_message, selectedIds.size)
+        if (isScheduled) {
+            message += "\n\n" + getString(R.string.dialog_delete_scenes_scheduled_warning)
+        }
+        builder.setMessage(message)
+
         builder.setPositiveButton(R.string.dialog_positive_delete) { _, _ ->
             selectedIds.forEach { id ->
                 val sceneToDelete = project.scenes.find { it.id == id }
                 if (sceneToDelete != null) {
                     project.scenes.remove(sceneToDelete)
+                    project.scheduledItems.removeAll { it.sceneId == id }
                 }
             }
             app.projects.update(project)
@@ -153,6 +164,7 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
             ActivityResultContracts.StartActivityForResult()
         ) {
             if (it.resultCode == RESULT_OK) {
+                refreshProject()
                 loadScenes()
             }
         }
@@ -161,13 +173,18 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
         registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
         ) {
+            refreshProject()
             loadScenes()
         }
 
     override fun onResume() {
         super.onResume()
         refreshProject()
-        loadScenes()
+        if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+            recreate()
+        } else {
+            loadScenes()
+        }
     }
 
     private fun refreshProject() {
@@ -180,68 +197,30 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
     }
 
     private fun loadScenes() {
-        refreshProject()
         val allScenes = project.scenes.sortedBy { it.number }
-        if (currentSearchText.isEmpty()) {
-            showScenes(allScenes)
+        val filteredScenes = if (currentSearchText.isEmpty()) {
+            allScenes
         } else {
-            val filteredScenes = allScenes.filter {
+            allScenes.filter {
+                "Scene ${it.number}".lowercase().contains(currentSearchText.lowercase()) ||
                 it.description.lowercase().contains(currentSearchText.lowercase()) ||
                 it.location.name.lowercase().contains(currentSearchText.lowercase()) ||
                 it.environment.lowercase().contains(currentSearchText.lowercase()) ||
                 it.timeOfDay.lowercase().contains(currentSearchText.lowercase())
             }
-            showScenes(filteredScenes)
-        }
-    }
-
-    fun showScenes(scenes: List<SceneModel>) {
-        binding.recyclerView.adapter = SceneAdapter(scenes, this, isListView)
-    }
-
-    private fun showDayPickerDialog() {
-        val adapter = binding.recyclerView.adapter as? SceneAdapter ?: return
-        val selectedIds = adapter.selectedSceneIds.toList()
-        if (selectedIds.isEmpty()) return
-
-        if (project.schedule.isEmpty()) {
-            Snackbar.make(binding.root, "No shoot days created yet. Go to Schedule to add one.", Snackbar.LENGTH_LONG).show()
-            return
         }
 
-        val dayStrings = project.schedule.mapIndexed { index, day ->
-            val sdf = java.text.SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-            "Day ${index + 1} - ${sdf.format(day.date)}"
-        }.toTypedArray()
-
-        AlertDialog.Builder(this)
-            .setTitle(R.string.title_select_day)
-            .setItems(dayStrings) { _, which ->
-                val targetDay = project.schedule[which]
-                scheduleScenes(selectedIds, targetDay)
+        val adapter = binding.recyclerView.adapter as? SceneAdapter
+        if (adapter == null) {
+            binding.recyclerView.adapter = SceneAdapter(filteredScenes, this, isListView).apply {
+                this.isSelectionMode = this@SceneListActivity.isSelectionMode
             }
-            .setNegativeButton(R.string.dialog_negative_cancel, null)
-            .show()
-    }
-
-    private fun scheduleScenes(sceneIds: List<Long>, targetDay: ShootDayModel) {
-        var timestamp = System.currentTimeMillis()
-        sceneIds.forEach { sceneId ->
-            val scene = project.scenes.find { it.id == sceneId }
-            scene?.shots?.forEach { shot ->
-                val newItem = ScheduleItemModel(
-                    id = timestamp++,
-                    shootDayId = targetDay.id,
-                    type = ScheduleItemType.SCENE,
-                    sceneId = sceneId,
-                    shotId = shot.id
-                )
-                project.scheduledItems.add(newItem)
+        } else {
+            binding.recyclerView.adapter = SceneAdapter(filteredScenes, this, isListView).apply {
+                this.isSelectionMode = this@SceneListActivity.isSelectionMode
+                adapter.selectedSceneIds.forEach { this.selectedSceneIds.add(it) }
             }
         }
-        app.projects.update(project)
-        exitSelectionMode()
-        Snackbar.make(binding.root, "Scheduled ${sceneIds.size} scenes for Day ${project.schedule.indexOf(targetDay) + 1}", Snackbar.LENGTH_LONG).show()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -257,8 +236,8 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
-            menu.findItem(R.id.item_schedule_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_scene_list, menu)
             
@@ -268,6 +247,20 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
 
             val searchItem = menu.findItem(R.id.item_search_scenes)
             val searchView = searchItem.actionView as SearchView
+
+            searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = android.view.View.GONE
+                    binding.toolbarSubtitle.visibility = android.view.View.GONE
+                    return true
+                }
+
+                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = android.view.View.VISIBLE
+                    binding.toolbarSubtitle.visibility = android.view.View.VISIBLE
+                    return true
+                }
+            })
 
             searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String?): Boolean {
@@ -296,8 +289,19 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 showDeleteSelectedConfirmationDialog()
                 true
             }
-            R.id.item_schedule_selected -> {
-                showDayPickerDialog()
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as SceneAdapter
+                val selectedId = adapter.selectedSceneIds.firstOrNull()
+                if (selectedId != null) {
+                    val sceneToEdit = project.scenes.find { it.id == selectedId }
+                    if (sceneToEdit != null) {
+                        val launcherIntent = Intent(this, SceneActivity::class.java)
+                        launcherIntent.putExtra("scene_edit", sceneToEdit)
+                        launcherIntent.putExtra("project", project)
+                        getResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
                 true
             }
             R.id.item_toggle_view -> {
@@ -306,18 +310,20 @@ class SceneListActivity : AppCompatActivity(), SceneListener {
                 loadScenes()
                 true
             }
-            R.id.item_edit_project -> {
-                val launcherIntent = Intent(this, ProjectActivity::class.java)
-                launcherIntent.putExtra("project_edit", project)
-                launcherIntent.putExtra("edit_mode", true)
-                getResult.launch(launcherIntent)
-                true
-            }
             android.R.id.home -> {
-                finish()
+                if (isSelectionMode) {
+                    exitSelectionMode()
+                } else {
+                    onBackPressedDispatcher.onBackPressed()
+                }
                 true
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
     }
 }

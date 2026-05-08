@@ -64,7 +64,6 @@ class CrewAdapter(
         fun bind(crew: CrewModel, isSelected: Boolean) {
             binding.crewName.text = crew.name
             binding.crewRole.text = crew.role
-            binding.crewContact.text = "${crew.email} | ${crew.phone}"
             
             binding.crewCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.crewCheckBox.isChecked = isSelected

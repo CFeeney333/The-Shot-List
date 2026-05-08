@@ -5,10 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.TheShotList.Card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="4dp"
-    app:cardBackgroundColor="@color/studio_surface">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -21,7 +18,7 @@
             android:id="@+id/breakCheckbox"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:buttonTint="@color/accent_primary"
+            android:buttonTint="?attr/projectAccentColor"
             android:visibility="gone" />
 
         <LinearLayout
@@ -37,7 +34,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 tools:text="13:00" />
@@ -47,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="11sp"
                 tools:text="60m" />
         </LinearLayout>
@@ -59,7 +56,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:fontFamily="monospace"
-            android:textColor="@color/accent_primary"
+            android:textColor="?attr/projectAccentColor"
             android:textSize="12sp"
             android:textStyle="bold"
             tools:text="--- LUNCH ---" />
@@ -70,7 +67,7 @@
             android:layout_height="24dp"
             android:src="@drawable/ic_drag_handle"
             android:alpha="0.5"
-            app:tint="@color/accent_primary" />
+            app:tint="?attr/projectAccentColor" />
 
     </LinearLayout>
 

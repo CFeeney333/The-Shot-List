@@ -19,6 +19,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.SceneModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class SceneActivity : AppCompatActivity() {
 
@@ -30,10 +31,6 @@ class SceneActivity : AppCompatActivity() {
     private lateinit var locationAdapter: ArrayAdapter<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivitySceneBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project")) {
@@ -43,7 +40,12 @@ class SceneActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project")!!
             }
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivitySceneBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("scene_edit")) {
             scene = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

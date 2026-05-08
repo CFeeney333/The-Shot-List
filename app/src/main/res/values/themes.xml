@@ -18,6 +18,9 @@
         <!-- Monospace font configuration -->
         <item name="android:fontFamily">monospace</item>
 
+        <!-- Custom Accent Color -->
+        <item name="projectAccentColor">@color/accent_primary</item>
+
         <!-- ToolBar and Popup Menu styling -->
         <item name="actionBarTheme">@style/ThemeOverlay.TheShotList.Toolbar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.TheShotList.Popup</item>
@@ -45,7 +48,7 @@
     </style>
 
     <style name="TextAppearance.TheShotList.ActionMode.Title" parent="TextAppearance.AppCompat.Widget.ActionMode.Title">
-        <item name="android:textColor">@color/accent_primary</item>
+        <item name="android:textColor">?attr/projectAccentColor</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
@@ -53,8 +56,8 @@
 
     <!-- Custom TextInputLayout Style -->
     <style name="Widget.TheShotList.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-        <item name="boxStrokeColor">@color/accent_primary</item>
-        <item name="hintTextColor">@color/accent_primary</item>
+        <item name="boxStrokeColor">?attr/projectAccentColor</item>
+        <item name="hintTextColor">?attr/projectAccentColor</item>
         <item name="android:textColorHint">@color/text_secondary</item>
         <item name="boxStrokeWidth">1dp</item>
         <item name="fontFamily">monospace</item>
@@ -97,6 +100,8 @@
         <item name="cardElevation">0dp</item>
         <item name="strokeColor">@color/border_primary</item>
         <item name="strokeWidth">1dp</item>
+        <item name="android:layout_marginHorizontal">@dimen/card_margin_horizontal</item>
+        <item name="android:layout_marginVertical">@dimen/card_margin_vertical</item>
     </style>
 
     <style name="ThemeOverlay.ShotList.FilterBar" parent="">
@@ -106,5 +111,67 @@
     <style name="ThemeOverlay.ShotList.Spinner" parent="ThemeOverlay.Material3">
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:fontFamily">monospace</item>
+    </style>
+
+    <!-- Project Accent Overlays -->
+    <style name="Theme.ShotList.Grey" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_grey</item>
+        <item name="colorPrimary">@color/project_grey</item>
+        <item name="colorAccent">@color/project_grey</item>
+    </style>
+    <style name="Theme.ShotList.Yellow" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_yellow</item>
+        <item name="colorPrimary">@color/project_yellow</item>
+        <item name="colorAccent">@color/project_yellow</item>
+    </style>
+    <style name="Theme.ShotList.Blue" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_blue</item>
+        <item name="colorPrimary">@color/project_blue</item>
+        <item name="colorAccent">@color/project_blue</item>
+    </style>
+    <style name="Theme.ShotList.Mint" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_mint</item>
+        <item name="colorPrimary">@color/project_mint</item>
+        <item name="colorAccent">@color/project_mint</item>
+    </style>
+    <style name="Theme.ShotList.Purple" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_purple</item>
+        <item name="colorPrimary">@color/project_purple</item>
+        <item name="colorAccent">@color/project_purple</item>
+    </style>
+    <style name="Theme.ShotList.Peach" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_peach</item>
+        <item name="colorPrimary">@color/project_peach</item>
+        <item name="colorAccent">@color/project_peach</item>
+    </style>
+    <style name="Theme.ShotList.Teal" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_teal</item>
+        <item name="colorPrimary">@color/project_teal</item>
+        <item name="colorAccent">@color/project_teal</item>
+    </style>
+    <style name="Theme.ShotList.Rose" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_rose</item>
+        <item name="colorPrimary">@color/project_rose</item>
+        <item name="colorAccent">@color/project_rose</item>
+    </style>
+    <style name="Theme.ShotList.Periwinkle" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_periwinkle</item>
+        <item name="colorPrimary">@color/project_periwinkle</item>
+        <item name="colorAccent">@color/project_periwinkle</item>
+    </style>
+    <style name="Theme.ShotList.Sage" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_sage</item>
+        <item name="colorPrimary">@color/project_sage</item>
+        <item name="colorAccent">@color/project_sage</item>
+    </style>
+    <style name="Theme.ShotList.Coral" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_coral</item>
+        <item name="colorPrimary">@color/project_coral</item>
+        <item name="colorAccent">@color/project_coral</item>
+    </style>
+    <style name="Theme.ShotList.Cyan" parent="Theme.TheShotList">
+        <item name="projectAccentColor">@color/project_cyan</item>
+        <item name="colorPrimary">@color/project_cyan</item>
+        <item name="colorAccent">@color/project_cyan</item>
     </style>
 </resources>

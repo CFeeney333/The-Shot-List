@@ -4,6 +4,8 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.os.Build
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
 import ie.setu.theshotlist.R
@@ -12,6 +14,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ShootDayModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -25,16 +28,17 @@ class ShootDaySettingsActivity : AppCompatActivity() {
     private val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityShootDaySettingsBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId)!!
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityShootDaySettingsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("shoot_day_edit")) {
             shootDay = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -61,6 +65,11 @@ class ShootDaySettingsActivity : AppCompatActivity() {
         binding.btnSave.setOnClickListener {
             saveShootDay()
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_shot, menu)
+        return super.onCreateOptionsMenu(menu)
     }
 
     private fun updateUI() {
@@ -115,6 +124,18 @@ class ShootDaySettingsActivity : AppCompatActivity() {
         app.projects.update(project)
         setResult(RESULT_OK)
         finish()
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.item_cancel -> {
+                finish()
+            }
+            android.R.id.home -> {
+                finish()
+            }
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onSupportNavigateUp(): Boolean {

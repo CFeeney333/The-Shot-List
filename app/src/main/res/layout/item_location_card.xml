@@ -5,8 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.TheShotList.Card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_margin="8dp">
+    android:layout_height="wrap_content">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -29,7 +28,7 @@
             android:layout_height="wrap_content"
             android:layout_margin="8dp"
             android:visibility="gone"
-            android:buttonTint="@color/accent_primary"
+            android:buttonTint="?attr/projectAccentColor"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:visibility="visible" />
@@ -39,7 +38,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
-            android:textColor="@color/accent_primary"
+            android:textColor="?attr/projectAccentColor"
             android:textSize="18sp"
             android:textStyle="bold"
             android:fontFamily="monospace"
@@ -55,28 +54,14 @@
             android:layout_marginTop="4dp"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:fontFamily="monospace"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/locationName"
             tools:text="123 Studio Way, Hollywood" />
-
-        <TextView
-            android:id="@+id/locationCoords"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginBottom="16dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp"
-            android:fontFamily="monospace"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/locationAddress"
-            tools:text="34.0522, -118.2437" />
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

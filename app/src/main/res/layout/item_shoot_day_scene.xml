@@ -5,15 +5,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Widget.TheShotList.Card"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="4dp">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:padding="16dp"
+        android:padding="@dimen/card_padding"
         android:gravity="center_vertical">
 
         <ImageView
@@ -22,7 +20,7 @@
             android:layout_height="24dp"
             android:layout_marginEnd="8dp"
             android:src="@drawable/ic_check_box_blank"
-            app:tint="@color/accent_primary"
+            app:tint="?attr/projectAccentColor"
             android:visibility="gone"
             android:contentDescription="Select Scene" />
 
@@ -49,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="10sp"
                 tools:text="120m" />
         </LinearLayout>
@@ -75,11 +73,22 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="12sp"
                 tools:text="DIAMOND DISTRICT | 8 SHOTS" />
 
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/warningIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="8dp"
+            android:src="@drawable/ic_warning"
+            app:tint="?attr/projectAccentColor"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:contentDescription="@string/content_description_warning" />
 
         <ImageView
             android:id="@+id/expandIcon"

@@ -34,6 +34,7 @@ import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
 import ie.setu.theshotlist.databinding.ActivityLocationBinding
 import ie.setu.theshotlist.helpers.copyImageToInternalStorage
+import ie.setu.theshotlist.helpers.applyProjectTheme
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.LocationModel
 import ie.setu.theshotlist.models.ProjectModel
@@ -64,19 +65,21 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityLocationBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        Timber.i("Location Activity started")
 
         // Retrieve Hierarchy
         if (intent.hasExtra("project_id")) {
             val projectId = intent.getLongExtra("project_id", 0L)
             project = app.projects.findById(projectId) ?: ProjectModel()
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityLocationBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        Timber.i("Location Activity started")
 
         // Action Toolbar
         setSupportActionBar(binding.toolbar)
@@ -310,6 +313,7 @@ class LocationActivity : AppCompatActivity(), OnMapReadyCallback {
                 if (index != -1) {
                     project.locations[index] = location.copy()
                 }
+                ie.setu.theshotlist.helpers.syncLocationUpdates(project, location)
             } else {
                 location.id = System.currentTimeMillis()
                 project.locations.add(location.copy())

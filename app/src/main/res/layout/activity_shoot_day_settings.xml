@@ -11,7 +11,7 @@
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_primary"
+        android:background="@color/studio_surface"
         app:elevation="0dp">
 
         <androidx.appcompat.widget.Toolbar
@@ -39,7 +39,7 @@
                     android:id="@+id/toolbarSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     android:fontFamily="monospace"
                     tools:text="Project Name" />
@@ -71,7 +71,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:text="@string/label_day_details"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="16dp" />
@@ -115,7 +115,7 @@
                 android:id="@+id/btnSave"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:backgroundTint="@color/accent_primary"
+                android:backgroundTint="?attr/projectAccentColor"
                 android:fontFamily="monospace"
                 android:padding="16dp"
                 android:text="@string/button_save_shoot_day"

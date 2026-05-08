@@ -19,6 +19,7 @@ import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShootDayModel
+import ie.setu.theshotlist.helpers.*
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -32,13 +33,14 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
     private val sdf = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        app = application as MainApp
+        loadProject()
+        applyProjectTheme(this, project)
+
         super.onCreate(savedInstanceState)
         binding = ActivityScheduleListBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        app = application as MainApp
-
-        loadProject()
         setupToolbar()
         setupRecyclerView()
 
@@ -108,27 +110,39 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
             }
         }
 
-        val scheduledShotIds = project.scheduledItems
-            .filter { it.type == ScheduleItemType.SCENE }
+        val backlogItems = project.scheduledItems.filter { it.shootDayId == -1L }
+        val dayShotIds = project.scheduledItems
+            .filter { it.shootDayId != -1L && it.type == ScheduleItemType.SCENE }
             .mapNotNull { it.shotId }
             .toSet()
 
-        val unscheduledShots = project.scenes.flatMap { it.shots }.filter { !scheduledShotIds.contains(it.id) }
+        val backlogShots = project.scenes
+            .sortedBy { it.number }
+            .flatMap { scene ->
+                scene.shots
+                    .filter { !dayShotIds.contains(it.id) }
+                    .sortedWith(shotSlateComparator)
+            }
         
-        val backlogData = if (unscheduledShots.isNotEmpty()) {
-            // Assume 15 mins per shot if not specified? 
-            // Actually ScheduleItemModel has duration, but these aren't items yet.
-            // Let's just count shots for now.
-            BacklogData(unscheduledShots.size, unscheduledShots.size * 15)
+        var totalBacklogDuration = 0
+        backlogShots.forEach { shot ->
+            val pItem = backlogItems.find { it.shotId == shot.id }
+            totalBacklogDuration += pItem?.durationMinutes ?: 15
+        }
+        // Add duration of breaks in backlog
+        totalBacklogDuration += backlogItems.filter { it.type == ScheduleItemType.BREAK }.sumOf { it.durationMinutes }
+        
+        val backlogData = if (backlogShots.isNotEmpty()) {
+            BacklogData(backlogShots.size, totalBacklogDuration)
         } else null
         
         val adapter = binding.recyclerView.adapter as? ScheduleAdapter
         if (adapter == null) {
-            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, this).apply {
+            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, project.schedule.size, this).apply {
                 this.isSelectionMode = this@ScheduleListActivity.isSelectionMode
             }
         } else {
-            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, this).apply {
+            binding.recyclerView.adapter = ScheduleAdapter(filteredDays, backlogData, project.schedule.size, this).apply {
                 this.isSelectionMode = this@ScheduleListActivity.isSelectionMode
                 adapter.selectedDayIds.forEach { this.selectedDayIds.add(it) }
             }
@@ -139,6 +153,7 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
         isSelectionMode = false
         val adapter = binding.recyclerView.adapter as? ScheduleAdapter
         adapter?.clearSelection()
+        adapter?.isSelectionMode = false
         updateToolbar()
         loadSchedule()
     }
@@ -212,6 +227,7 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
                     item.setIcon(R.drawable.ic_select_all)
                 }
             }
+            menu.findItem(R.id.item_edit_selected)?.isVisible = count == 1
             menu.findItem(R.id.item_delete_selected)?.isEnabled = count > 0
         } else {
             menuInflater.inflate(R.menu.menu_schedule_list, menu)
@@ -260,6 +276,21 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
                 showDeleteSelectedConfirmationDialog()
                 true
             }
+            R.id.item_edit_selected -> {
+                val adapter = binding.recyclerView.adapter as ScheduleAdapter
+                val selectedId = adapter.selectedDayIds.firstOrNull()
+                if (selectedId != null) {
+                    val dayToEdit = project.schedule.find { it.id == selectedId }
+                    if (dayToEdit != null) {
+                        val launcherIntent = Intent(this, ShootDaySettingsActivity::class.java)
+                        launcherIntent.putExtra("project_id", project.id)
+                        launcherIntent.putExtra("shoot_day_edit", dayToEdit)
+                        getClickResult.launch(launcherIntent)
+                        exitSelectionMode()
+                    }
+                }
+                true
+            }
             android.R.id.home -> {
                 if (isSelectionMode) {
                     exitSelectionMode()
@@ -274,10 +305,19 @@ class ScheduleListActivity : AppCompatActivity(), ScheduleListener {
 
     private val getClickResult =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            project = app.projects.findById(project.id)!!
+            // onResume handles refresh
+        }
+
+    override fun onResume() {
+        super.onResume()
+        project = app.projects.findById(project.id)!!
+        if (ie.setu.theshotlist.helpers.isThemeChanged(this, project)) {
+            recreate()
+        } else {
             updateToolbar()
             loadSchedule()
         }
+    }
 
     override fun onSupportNavigateUp(): Boolean {
         onBackPressedDispatcher.onBackPressed()

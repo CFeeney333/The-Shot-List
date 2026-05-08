@@ -2,6 +2,7 @@ package ie.setu.theshotlist.activities
 
 import android.os.Build
 import android.os.Bundle
+import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.snackbar.Snackbar
@@ -10,6 +11,7 @@ import ie.setu.theshotlist.databinding.ActivityCrewBinding
 import ie.setu.theshotlist.main.MainApp
 import ie.setu.theshotlist.models.CrewModel
 import ie.setu.theshotlist.models.ProjectModel
+import ie.setu.theshotlist.helpers.applyProjectTheme
 
 class CrewActivity : AppCompatActivity() {
 
@@ -19,10 +21,6 @@ class CrewActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCrewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project")) {
@@ -32,7 +30,12 @@ class CrewActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project")!!
             }
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCrewBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbarAdd)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -53,6 +56,11 @@ class CrewActivity : AppCompatActivity() {
         binding.btnAdd.setOnClickListener {
             saveCrew()
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_shot, menu)
+        return super.onCreateOptionsMenu(menu)
     }
 
     private fun showEditMode(isUpdate: Boolean) {
@@ -99,6 +107,9 @@ class CrewActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
+            R.id.item_cancel -> {
+                finish()
+            }
             android.R.id.home -> {
                 finish()
             }

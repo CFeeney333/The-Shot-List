@@ -13,6 +13,8 @@ import ie.setu.theshotlist.models.ProjectModel
 import ie.setu.theshotlist.models.ScheduleItemModel
 import ie.setu.theshotlist.models.ScheduleItemType
 import ie.setu.theshotlist.models.ShotModel
+import ie.setu.theshotlist.helpers.getShotDisplayName
+import android.util.TypedValue
 
 interface DailyScheduleListener {
     fun onSceneClick(item: ScheduleItemModel)
@@ -24,7 +26,7 @@ interface DailyScheduleListener {
 }
 
 class DailyScheduleAdapter(
-    private val project: ProjectModel,
+    private var project: ProjectModel,
     private val items: MutableList<ScheduleItemModel>,
     private val callTime: String,
     private val listener: DailyScheduleListener,
@@ -79,7 +81,8 @@ class DailyScheduleAdapter(
             val totalDuration: Int = 0,
             val startTime: String = "",
             val isContinuation: Boolean = false,
-            val isExpanded: Boolean = true
+            val isExpanded: Boolean = true,
+            val hasWarning: Boolean = false
         ) : DisplayItem()
         data class Shot(
             val item: ScheduleItemModel,
@@ -156,9 +159,12 @@ class DailyScheduleAdapter(
                     currentSceneShotCount++
                     currentSceneDuration += item.durationMinutes
                     
+                    val hasWarning = header.hasWarning || item.durationMinutes <= 0
+                    
                     displayItems[headerIndex] = header.copy(
                         shotCount = currentSceneShotCount,
-                        totalDuration = currentSceneDuration
+                        totalDuration = currentSceneDuration,
+                        hasWarning = hasWarning
                     )
                     currentTime = addMinutesToTime(currentTime, item.durationMinutes)
                 }
@@ -273,6 +279,7 @@ class DailyScheduleAdapter(
         } else {
             expandedHeaderIds.add(headerId)
         }
+        // Force a fresh lookup of shots in case project state changed
         updateDisplayItems()
         notifyDataSetChanged()
     }
@@ -341,7 +348,17 @@ class DailyScheduleAdapter(
         return allHeaderIds.isNotEmpty() && expandedHeaderIds.containsAll(allHeaderIds)
     }
 
-    fun refresh() {
+    fun refresh(newProject: ProjectModel? = null) {
+        if (newProject != null) {
+            this.project = newProject
+        }
+        updateDisplayItems()
+        notifyDataSetChanged()
+    }
+
+    fun setItems(newItems: List<ScheduleItemModel>) {
+        items.clear()
+        items.addAll(newItems)
         updateDisplayItems()
         notifyDataSetChanged()
     }
@@ -414,6 +431,8 @@ class DailyScheduleAdapter(
             binding.sceneTitle.text = title
             binding.sceneSubtitle.text = "${item.locationName.uppercase()} | ${item.shotCount} SHOTS"
             
+            binding.warningIcon.visibility = if (item.hasWarning && !adapter.isBacklog) View.VISIBLE else View.GONE
+            
             if (adapter.isBacklog) {
                 binding.timeColumn.visibility = View.GONE
             } else {
@@ -473,7 +492,8 @@ class DailyScheduleAdapter(
     class ShotViewHolder(val binding: ItemShootDayShotBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: DisplayItem.Shot, adapter: DailyScheduleAdapter, listener: DailyScheduleListener, isSelectionMode: Boolean, isSelected: Boolean) {
             val context = binding.root.context
-            binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, item.shot.name) + " - ${item.shot.size}"
+            val displayName = getShotDisplayName(item.shot.name)
+            binding.shotTitle.text = context.getString(R.string.label_shot_id, item.sceneNumber, displayName) + " - ${item.shot.size}"
             binding.shotSubtitle.text = "${item.shot.size} | ${item.shot.movement}"
             
             if (adapter.isBacklog) {
@@ -486,20 +506,43 @@ class DailyScheduleAdapter(
                 binding.duration.text = "${item.item.durationMinutes}m"
             }
             
+            binding.warningIcon.visibility = if (item.item.durationMinutes <= 0 && !adapter.isBacklog) View.VISIBLE else View.GONE
+            
             binding.shotCheckbox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
             binding.shotCheckbox.isChecked = isSelected
 
-            // Strikethrough logic
-            if (item.shot.isFilmed && !adapter.isBacklog) {
+            // Strikethrough and Transparency logic
+            if (item.shot.isFilmed) {
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-                binding.root.alpha = 0.5f
-                binding.btnFilmed.setColorFilter(context.getColor(R.color.accent_primary))
+                
+                // Dimming the content specifically as requested
+                binding.shotTitle.alpha = 0.5f
+                binding.shotSubtitle.alpha = 0.5f
+                binding.startTime.alpha = 0.5f
+                binding.duration.alpha = 0.5f
+                binding.btnFilmed.alpha = 0.5f
+                
+                // Keep the card root at full alpha to maintain visual consistency of the grid/list structure
+                binding.root.alpha = 1.0f
+                
+                binding.btnFilmed.setImageResource(R.drawable.ic_check_circle)
+                binding.btnFilmed.setColorFilter(androidx.core.content.ContextCompat.getColor(context, R.color.success_primary))
             } else {
                 binding.shotTitle.paintFlags = binding.shotTitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                 binding.shotSubtitle.paintFlags = binding.shotSubtitle.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                
+                binding.shotTitle.alpha = 1.0f
+                binding.shotSubtitle.alpha = 1.0f
+                binding.startTime.alpha = 1.0f
+                binding.duration.alpha = 1.0f
+                binding.btnFilmed.alpha = 1.0f
                 binding.root.alpha = 1.0f
-                binding.btnFilmed.clearColorFilter()
+                
+                binding.btnFilmed.setImageResource(R.drawable.ic_circle_outline)
+                val typedValue = TypedValue()
+                context.theme.resolveAttribute(R.attr.projectAccentColor, typedValue, true)
+                binding.btnFilmed.setColorFilter(typedValue.data)
             }
 
             binding.btnFilmed.setOnClickListener {

@@ -32,10 +32,6 @@ class ShotActivity : AppCompatActivity() {
     lateinit var app: MainApp
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityShotBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         // Retrieve Hierarchy
@@ -46,7 +42,12 @@ class ShotActivity : AppCompatActivity() {
                 @Suppress("DEPRECATION")
                 intent.getParcelableExtra("project")!!
             }
+            applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityShotBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         if (intent.hasExtra("scene")) {
             scene = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -170,8 +171,19 @@ class ShotActivity : AppCompatActivity() {
             updateToolbarCode()
             
             binding.shotDescription.setText(shot.description)
-            binding.shotSize.setText(shot.size, false)
-            binding.shotMovement.setText(shot.movement, false)
+            
+            // Map code to full label for Size
+            val sizeCodes = resources.getStringArray(R.array.shot_size_codes)
+            val sizeLabels = resources.getStringArray(R.array.shot_sizes)
+            val sizeIndex = sizeCodes.indexOf(shot.size)
+            val sizeDisplay = if (sizeIndex != -1) sizeLabels[sizeIndex] else shot.size
+            binding.shotSize.setText(sizeDisplay, false)
+
+            // Map stored uppercase to display Title Case for Movement
+            val movementLabels = resources.getStringArray(R.array.shot_movements)
+            val movementDisplay = movementLabels.find { it.equals(shot.movement, ignoreCase = true) } ?: shot.movement
+            binding.shotMovement.setText(movementDisplay, false)
+
             updateCastChips()
             binding.btnAdd.setText(R.string.button_updateShot)
             
@@ -242,13 +254,21 @@ class ShotActivity : AppCompatActivity() {
 
     private fun saveShot() {
         val baseSuffix = binding.shotName.text.toString().trim()
-        val suffix = if (baseSuffix == "- (Master)" || baseSuffix.isEmpty()) "" else baseSuffix.uppercase()
+        val suffix = if (baseSuffix.equals("Master", ignoreCase = true) || baseSuffix.isEmpty()) "" else baseSuffix.uppercase()
         val insert = if (binding.switchInsert.isChecked) "i" else ""
         
         shot.name = "${suffix}${insert}"
         shot.description = binding.shotDescription.text.toString()
-        shot.size = binding.shotSize.text.toString()
-        shot.movement = binding.shotMovement.text.toString()
+        
+        // Map label back to code for Size
+        val sizeLabels = resources.getStringArray(R.array.shot_sizes)
+        val sizeCodes = resources.getStringArray(R.array.shot_size_codes)
+        val selectedSize = binding.shotSize.text.toString()
+        val sizeIndex = sizeLabels.indexOf(selectedSize)
+        shot.size = if (sizeIndex != -1) sizeCodes[sizeIndex] else selectedSize
+
+        // Map movement back to uppercase
+        shot.movement = binding.shotMovement.text.toString().uppercase()
 
         val isUpdate = intent.hasExtra("shot_edit") || shot.id != 0L
         
