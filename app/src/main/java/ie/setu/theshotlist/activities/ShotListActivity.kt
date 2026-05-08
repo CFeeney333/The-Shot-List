@@ -95,7 +95,7 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
 
             binding.toolbar.setNavigationIcon(R.drawable.ic_back)
             binding.toolbar.setNavigationOnClickListener { 
-                finish()
+                onBackPressedDispatcher.onBackPressed()
             }
         }
 
@@ -238,6 +238,20 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             val searchItem = menu.findItem(R.id.item_search)
             val searchView = searchItem.actionView as SearchView
 
+            searchItem.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.GONE
+                    binding.toolbarSubtitle.visibility = View.GONE
+                    return true
+                }
+
+                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+                    binding.toolbarTitle.visibility = View.VISIBLE
+                    binding.toolbarSubtitle.visibility = View.VISIBLE
+                    return true
+                }
+            })
+
             searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
                 override fun onQueryTextSubmit(query: String?): Boolean {
                     return false
@@ -292,11 +306,20 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
                 true
             }
             android.R.id.home -> {
-                finish()
+                if (isSelectionMode) {
+                    exitSelectionMode()
+                } else {
+                    onBackPressedDispatcher.onBackPressed()
+                }
                 true
             }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
     }
 
     private fun loadData() {
@@ -314,7 +337,14 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
         val filteredList = ArrayList<ShotModel>()
 
         for (shot in allShots) {
-            val matchesSearch = shot.description.lowercase(Locale.getDefault())
+            val fullShotId = "${scene.number}${shot.name}"
+            val matchesSearch = fullShotId.lowercase(Locale.getDefault())
+                .contains(currentSearchText.lowercase(Locale.getDefault())) ||
+                shot.description.lowercase(Locale.getDefault())
+                .contains(currentSearchText.lowercase(Locale.getDefault())) ||
+                shot.size.lowercase(Locale.getDefault())
+                .contains(currentSearchText.lowercase(Locale.getDefault())) ||
+                shot.movement.lowercase(Locale.getDefault())
                 .contains(currentSearchText.lowercase(Locale.getDefault()))
             
             val matchesSize = selectedSize == allLabel || selectedSize == "-" || selectedSize.isEmpty() || shot.size == selectedSize
@@ -325,7 +355,17 @@ class ShotListActivity : AppCompatActivity(), ShotListener {
             }
         }
         
-        binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView)
+        val adapter = binding.recyclerView.adapter as? ShotAdapter
+        if (adapter == null) {
+            binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView).apply {
+                this.isSelectionMode = this@ShotListActivity.isSelectionMode
+            }
+        } else {
+            binding.recyclerView.adapter = ShotAdapter(filteredList, this, scene.number, isListView).apply {
+                this.isSelectionMode = this@ShotListActivity.isSelectionMode
+                adapter.selectedShotIds.forEach { this.selectedShotIds.add(it) }
+            }
+        }
     }
 
     private fun toggleFilters() {
