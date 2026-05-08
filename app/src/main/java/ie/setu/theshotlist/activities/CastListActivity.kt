@@ -29,10 +29,6 @@ class CastListActivity : AppCompatActivity(), CastListener {
     private var currentSearchText: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        binding = ActivityCastListBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         app = application as MainApp
 
         if (intent.hasExtra("project_id")) {
@@ -40,6 +36,10 @@ class CastListActivity : AppCompatActivity(), CastListener {
             project = app.projects.findById(projectId)!!
             applyProjectTheme(this, project)
         }
+
+        super.onCreate(savedInstanceState)
+        binding = ActivityCastListBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

@@ -37,7 +37,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:textColor="@color/accent_primary"
+                    android:textColor="?attr/projectAccentColor"
                     android:textSize="12sp"
                     tools:text="DETAILS &amp; NOTES" />
             </LinearLayout>
@@ -83,7 +83,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/label_shot_specs"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp" />
@@ -130,7 +130,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/label_schedule_details"
-                android:textColor="@color/accent_primary"
+                android:textColor="?attr/projectAccentColor"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp" />
@@ -166,7 +166,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/label_production_notes"
-                        android:textColor="@color/accent_primary"
+                        android:textColor="?attr/projectAccentColor"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:layout_marginBottom="4dp" />
@@ -192,7 +192,7 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:src="@drawable/ic_edit"
-        app:backgroundTint="@color/accent_primary"
+        app:backgroundTint="?attr/projectAccentColor"
         app:tint="@color/white"
         android:contentDescription="@string/label_edit" />
 
