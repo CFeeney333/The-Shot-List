@@ -1,29 +1,60 @@
 package ie.setu.theshotlist.adapters
 
+import android.net.Uri
 import android.text.Html
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.squareup.picasso.Picasso
 import ie.setu.theshotlist.R
-import ie.setu.theshotlist.databinding.CardShotBinding
+import ie.setu.theshotlist.databinding.ItemShotCardBinding
+import ie.setu.theshotlist.databinding.ItemShotListBinding
+import ie.setu.theshotlist.helpers.getShotDisplayName
 import ie.setu.theshotlist.models.ShotModel
 
 interface ShotListener {
     fun onShotClick(shot: ShotModel)
-    fun onDeleteClick(shot: ShotModel)
+    fun onShotLongClick(shot: ShotModel)
 }
 
-class ShotAdapter(private var shots: List<ShotModel>, private val listener: ShotListener) :
-    RecyclerView.Adapter<ShotAdapter.MainHolder>() {
+class ShotAdapter(
+    private var shots: List<ShotModel>, 
+    private val listener: ShotListener,
+    private val sceneNumber: Int,
+    var isListView: Boolean = true
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MainHolder {
-        val binding = CardShotBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return MainHolder(binding)
+    var isSelectionMode = false
+    val selectedShotIds = mutableSetOf<Long>()
+
+    companion object {
+        const val VIEW_TYPE_LIST = 0
+        const val VIEW_TYPE_CARD = 1
     }
 
-    override fun onBindViewHolder(holder: MainHolder, position: Int) {
+    override fun getItemViewType(position: Int): Int {
+        return if (isListView) VIEW_TYPE_LIST else VIEW_TYPE_CARD
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        return if (viewType == VIEW_TYPE_LIST) {
+            val binding = ItemShotListBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            ListViewHolder(binding)
+        } else {
+            val binding = ItemShotCardBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            CardViewHolder(binding)
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val shot = shots[holder.adapterPosition]
-        holder.bind(shot, listener)
+        val isSelected = selectedShotIds.contains(shot.id)
+        if (holder is ListViewHolder) {
+            holder.bind(shot, listener, isSelectionMode, isSelected, sceneNumber)
+        } else if (holder is CardViewHolder) {
+            holder.bind(shot, listener, isSelectionMode, isSelected, sceneNumber)
+        }
     }
 
     override fun getItemCount(): Int = shots.size
@@ -33,11 +64,37 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
         notifyDataSetChanged()
     }
 
-    class MainHolder(private val binding: CardShotBinding) :
+    fun toggleSelection(shotId: Long) {
+        if (selectedShotIds.contains(shotId)) {
+            selectedShotIds.remove(shotId)
+        } else {
+            selectedShotIds.add(shotId)
+        }
+        notifyDataSetChanged()
+    }
+
+    fun selectAll() {
+        if (selectedShotIds.size == shots.size) {
+            selectedShotIds.clear()
+        } else {
+            selectedShotIds.clear()
+            shots.forEach { selectedShotIds.add(it.id) }
+        }
+        notifyDataSetChanged()
+    }
+
+    fun clearSelection() {
+        isSelectionMode = false
+        selectedShotIds.clear()
+        notifyDataSetChanged()
+    }
+
+    class ListViewHolder(private val binding: ItemShotListBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        fun bind(shot: ShotModel, listener: ShotListener) {
+        fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
             val context = binding.root.context
-            binding.shotName.text = shot.name
+            val displayName = getShotDisplayName(shot.name)
+            binding.shotName.text = context.getString(R.string.label_shot_id, sceneNumber, displayName)
             
             if (shot.description.isEmpty()) {
                 binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)
@@ -48,8 +105,66 @@ class ShotAdapter(private var shots: List<ShotModel>, private val listener: Shot
             binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
             binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
 
-            binding.root.setOnClickListener { listener.onShotClick(shot) }
-            binding.btnDelete.setOnClickListener { listener.onDeleteClick(shot) }
+            if (shot.cast.isNotEmpty()) {
+                val castList = shot.cast.joinToString(", ") { it.scriptName }
+                binding.shotCast.text = Html.fromHtml(context.getString(R.string.label_shotCast, castList), Html.FROM_HTML_MODE_LEGACY)
+                binding.shotCast.visibility = View.VISIBLE
+            } else {
+                binding.shotCast.visibility = View.GONE
+            }
+
+            binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.shotCheckBox.isChecked = isSelected
+
+            binding.btnFilmed.visibility = View.GONE
+
+            binding.root.setOnClickListener { if (isSelectionMode) listener.onShotLongClick(shot) else listener.onShotClick(shot) }
+            binding.root.setOnLongClickListener { listener.onShotLongClick(shot); true }
+            binding.shotCheckBox.setOnClickListener { listener.onShotLongClick(shot) }
+        }
+    }
+
+    class CardViewHolder(private val binding: ItemShotCardBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+        fun bind(shot: ShotModel, listener: ShotListener, isSelectionMode: Boolean, isSelected: Boolean, sceneNumber: Int) {
+            val context = binding.root.context
+            val displayName = getShotDisplayName(shot.name)
+            binding.shotName.text = context.getString(R.string.label_shot_id, sceneNumber, displayName)
+            
+            if (shot.description.isEmpty()) {
+                binding.shotDescription.text = Html.fromHtml(context.getString(R.string.label_noDescription), Html.FROM_HTML_MODE_LEGACY)
+            } else {
+                binding.shotDescription.text = shot.description
+            }
+
+            binding.shotSize.text = Html.fromHtml(context.getString(R.string.label_shotSize, shot.size), Html.FROM_HTML_MODE_LEGACY)
+            binding.shotMovement.text = Html.fromHtml(context.getString(R.string.label_shotMovement, shot.movement), Html.FROM_HTML_MODE_LEGACY)
+
+            if (shot.cast.isNotEmpty()) {
+                val castList = shot.cast.joinToString(", ") { it.scriptName }
+                binding.shotCast.text = Html.fromHtml(context.getString(R.string.label_shotCast, castList), Html.FROM_HTML_MODE_LEGACY)
+                binding.shotCast.visibility = View.VISIBLE
+            } else {
+                binding.shotCast.visibility = View.GONE
+            }
+
+            if (shot.image != Uri.EMPTY) {
+                Picasso.get().load(shot.image)
+                    .placeholder(R.drawable.ic_shot_placeholder)
+                    .error(R.drawable.ic_shot_placeholder)
+                    .into(binding.imageIcon)
+            } else {
+                binding.imageIcon.setImageResource(R.drawable.ic_shot_placeholder)
+            }
+
+            binding.shotCheckBox.visibility = if (isSelectionMode) View.VISIBLE else View.GONE
+            binding.shotCheckBox.isChecked = isSelected
+
+            binding.btnFilmed.visibility = View.GONE
+
+            binding.root.setOnClickListener { if (isSelectionMode) listener.onShotLongClick(shot) else listener.onShotClick(shot) }
+            binding.root.setOnLongClickListener { listener.onShotLongClick(shot); true }
+            binding.shotCheckBox.setOnClickListener { listener.onShotLongClick(shot) }
         }
     }
 }

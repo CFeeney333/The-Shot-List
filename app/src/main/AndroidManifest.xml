@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:name=".main.MainApp"
         android:allowBackup="true"
@@ -11,11 +16,20 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.TheShotList">
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
+
         <activity
-            android:name=".activities.ShotActivity"
+            android:name=".activities.ProjectActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.ShotListActivity"
+            android:name=".activities.ProjectDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ProjectListActivity"
+            android:label="@string/title_activity_project_list"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,8 +38,63 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MainActivity"
+            android:name=".activities.SceneActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.SceneListActivity"
+            android:label="@string/title_activity_scenes"
             android:exported="true" />
+        <activity
+            android:name=".activities.ShotActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ShotViewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ShotListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LocationListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LocationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.LocationViewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CastListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CastActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CastViewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CrewListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CrewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.CrewViewActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ScheduleListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ShootDayActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ShootDaySettingsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ScheduleItemActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ScheduleItemViewActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

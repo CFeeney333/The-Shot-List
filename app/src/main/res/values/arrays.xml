@@ -11,6 +11,29 @@
         <item>Medium Close Up</item>
         <item>Close Up</item>
         <item>Extreme Close Up</item>
+        <item>Long Shot</item>
+        <item>Low Angle</item>
+        <item>High Angle</item>
+        <item>Over the Shoulder</item>
+        <item>Point of View</item>
+    </string-array>
+
+    <string-array name="shot_size_codes">
+        <item>-</item>
+        <item>EWS</item>
+        <item>WS</item>
+        <item>FS</item>
+        <item>MWS</item>
+        <item>CS</item>
+        <item>MS</item>
+        <item>MCU</item>
+        <item>CU</item>
+        <item>ECU</item>
+        <item>LS</item>
+        <item>LA</item>
+        <item>HA</item>
+        <item>OTS</item>
+        <item>POV</item>
     </string-array>
 
     <string-array name="shot_movements">
@@ -29,5 +52,38 @@
         <item>Dolly Zoom</item>
         <item>Tracking</item>
         <item>Whip Pan</item>
+        <item>Aerial</item>
+    </string-array>
+
+    <string-array name="scene_times">
+        <item>INT</item>
+        <item>EXT</item>
+        <item>INT/EXT</item>
+    </string-array>
+
+    <string-array name="scene_times_of_day">
+        <item>DAY</item>
+        <item>NIGHT</item>
+        <item>MORNING</item>
+        <item>AFTERNOON</item>
+        <item>EVENING</item>
+        <item>DAWN</item>
+        <item>DUSK</item>
+        <item>SUNRISE</item>
+        <item>SUNSET</item>
+        <item>MAGIC HOUR</item>
+        <item>BLUE HOUR</item>
+        <item>TWILIGHT</item>
+        <item>NOON</item>
+        <item>CONTINUOUS</item>
+        <item>MOMENTS LATER</item>
+        <item>LATER</item>
+        <item>SAME</item>
+        <item>FLASHBACK</item>
+        <item>DREAM</item>
+    </string-array>
+    <string-array name="gender_options">
+        <item>Male</item>
+        <item>Female</item>
     </string-array>
 </resources>
